@@ -342,16 +342,23 @@ ready(async () => {
      "contract with Medicare isn't renewed") is named ONLY for the crosswalk's
      Terminated/Non-renewed Contract status — a plan that is merely missing
      from this county's next-year file is not a nonrenewal. Wording mirrors the
-     approved copy on /medicare-plan-changes; the dates come from aep.json,
-     never typed here. Every interpolated value is escaped. */
+     approved copy on /medicare-plan-changes (the tool lists Medicare Advantage
+     plans only, so the Original Medicare default applies as written there),
+     plus the Extra Help exception: CMS reassigns Extra Help enrollees in a
+     non-renewing plan to a drug plan (§40.1.9; Medicare.gov "Reassignment
+     Notice - Plan Termination"). It says "may" and promises no coverage, and
+     it never says a nonrenewal means losing drug coverage. The dates come from
+     aep.json, never typed here. Every interpolated value is escaped. */
   const SEP_URL = "https://www.medicare.gov/basics/get-started-with-medicare/get-more-coverage/joining-a-plan/special-enrollment-periods";
+  const REASSIGN_URL = "https://www.medicare.gov/basics/forms-publications-mailings/mailings/help-with-costs/drug-plan-changing-plan-termination";
   function noSuccessorMessage(diff) {
     const year = escapeHtml(meta.nextYear);
     const aep = meta.aep || {};
     if (diff.status === "termination" && aep.windowEndLabel && aep.nonrenewalSepStartLabel) {
       return `This plan is not offered in ${year}. You can choose a new plan during Open Enrollment, which ends ${escapeHtml(aep.windowEndLabel)}. ` +
         `Because the plan isn't renewing, Medicare also gives you a Special Enrollment Period from ${escapeHtml(aep.nonrenewalSepStartLabel)} through the last day in February to switch to another plan. ` +
-        `If you don't pick a new plan before your current one ends, Medicare Advantage members return to Original Medicare, and you'll have no drug coverage unless you also join a Part D plan. If you have a stand-alone Part D plan, you'll lose drug coverage. ` +
+        `You'll be enrolled in Original Medicare if you don't join another Medicare Advantage Plan before your current plan ends. ` +
+        `If you get Extra Help, Medicare may reassign you to a new Medicare drug plan and sends a <a href="${REASSIGN_URL}" rel="nofollow noopener" target="_blank">reassignment notice</a> if it does; you can still choose a plan yourself. ` +
         `See Medicare's official <a href="${SEP_URL}" rel="nofollow noopener" target="_blank">Special Enrollment Periods</a> page.`;
     }
     return `This plan is not offered in ${year}. Use Medicare Plan Finder or your county's plan list to choose a replacement during Open Enrollment.`;
