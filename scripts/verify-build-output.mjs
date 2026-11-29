@@ -24,6 +24,7 @@
 import { readFileSync, readdirSync, existsSync, statSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
+import { auditNonrenewalCopy } from "./lib/nonrenewal-copy.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const DIST = join(ROOT, "dist");
@@ -276,6 +277,18 @@ console.log("\nPWA manifest icons");
       ? ok(`${icon.src} exists`)
       : bad(`${icon.src} is declared in the manifest but missing from dist/ — installability fails on a 404 icon`);
   }
+}
+
+/* ---- 7. Nonrenewal copy (stale-copy regression) ----------------------- */
+/* The same audit `npm run build` ends with, repeated here so the COLA-flip
+   rehearsal (which calls build.mjs directly) and CI both see it. #41 put the
+   blanket "you'll lose drug coverage" copy back after #43 removed it; the
+   rules and their sources are in scripts/lib/nonrenewal-copy.mjs. */
+console.log("\nNonrenewal copy (built FAQs, JSON-LD, plan tool, control page)");
+{
+  const problems = auditNonrenewalCopy(DIST);
+  if (problems.length) for (const p of problems) bad(p);
+  else ok("no stale phrasing; visible FAQs match their JSON-LD; the tool and the control agree");
 }
 
 console.log(
