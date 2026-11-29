@@ -4,6 +4,9 @@
    `npm run build` and in verify-build-output.mjs), phrasings its regex misses,
    visible-FAQ / JSON-LD parity, and the plan tool agreeing with the FAQs.
 
+   The file name sorts after plandiff.test.mjs so test 126 keeps its number
+   in the TAP output.
+
    Background: #41 was branched before #43 and merged after it without a
    conflict, which put the blanket drug-coverage sentences back on two pages
    and in the tool. CI failed, but Cloudflare's Git integration (build only, no

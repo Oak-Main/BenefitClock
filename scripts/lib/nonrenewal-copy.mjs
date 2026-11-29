@@ -22,6 +22,22 @@
    - CMS CY 2027 MA & Part D Enrollment and Disenrollment Guidance §30.6.10
      (the nonrenewal SEP; consolidations are not nonrenewals) and §40.1.9
      (LIS reassignment from non-renewing MA plans and PDPs).
+
+   Limits, on purpose:
+   - STALE has the same reach as test 126 (tests/plandiff.test.mjs) plus the
+     phrasings listed below. It ignores context, so copy that legitimately
+     needs "lose drug coverage" (for example, losing employer drug coverage,
+     which is a real SEP) fails the build. Change test 126 and STALE together,
+     in one reviewed PR. A failure blocks every deploy path; it never ships.
+   - It does not catch every rewording ("losing drug coverage", "no Part D
+     coverage", a phrase split across JS string concatenation). The REQUIRED
+     sentences are what pin the three guarded surfaces to the approved copy.
+   - The FAQ questions and the tool's `diff.status === "termination"` branch
+     are found by exact text. Renaming either fails the build with a clear
+     "not found" message rather than skipping the check.
+   - The tool's Original Medicare sentence is unscoped because the dataset is
+     Medicare Advantage only (owner decision, 2026-10-29). If stand-alone PDP
+     rows are ever added, scope it like the FAQs.
    ========================================================================== */
 import { readFileSync, readdirSync, existsSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
