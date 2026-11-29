@@ -16,7 +16,7 @@ import { tmpdir } from "node:os";
 import { fileURLToPath } from "node:url";
 import { toRows, deriveAep } from "../scripts/build-aep-data.mjs";
 import {
-  STALE, REQUIRED, findStale, textOf, faqAnswers, checkFaqAnswer,
+  STALE, REQUIRED, findStale, stripTags, textOf, faqAnswers, checkFaqAnswer,
   toolTerminationText, checkToolText, auditNonrenewalCopy,
 } from "../scripts/lib/nonrenewal-copy.mjs";
 
@@ -68,7 +68,7 @@ test("the guard flags every nonrenewal phrasing that has shipped before", () => 
   for (const [id, samples] of Object.entries(shipped)) {
     for (const s of samples) {
       const asPage = `<p>${s}</p>`;
-      const asJsonLd = `<script type="application/ld+json">{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Q","acceptedAnswer":{"@type":"Answer","text":"${s.replace(/<[^>]+>/g, "")}"}}]}</script>`;
+      const asJsonLd = `<script type="application/ld+json">{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Q","acceptedAnswer":{"@type":"Answer","text":"${stripTags(s)}"}}]}</script>`;
       const asJs = "const m = `" + s + "`;";
       assert.ok(findStale(asPage, "html").some((h) => h.id === id), `page copy not flagged as ${id}: ${s}`);
       assert.ok(findStale(asJsonLd, "html").some((h) => h.id === id), `JSON-LD not flagged as ${id}: ${s}`);
@@ -83,6 +83,13 @@ test("the guard ignores the explanation in code and HTML comments", () => {
   assert.match(core, /you lose drug coverage/, "fixture: the doc comment still quotes the old claim");
   assert.deepEqual(findStale(core, "js"), []);
   assert.deepEqual(findStale(`<!-- never say "you'll lose drug coverage" --><p>Fine.</p>`, "html"), []);
+});
+
+test("stripTags removes markup but leaves comparisons in code alone", () => {
+  assert.equal(stripTags('Medicare may <em>reassign</em> you; see <a href="/x">the notice</a>.'), "Medicare may reassign you; see the notice.");
+  assert.equal(stripTags("for (let i = 0; i < n; i++) {}"), "for (let i = 0; i < n; i++) {}");
+  assert.equal(stripTags("<!-- note --><p>Text</p>"), "Text");
+  assert.equal(stripTags("an unclosed <b"), "an unclosed <b");
 });
 
 test("the guard passes the approved wording", () => {

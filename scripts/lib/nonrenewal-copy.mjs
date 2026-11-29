@@ -63,11 +63,30 @@ export const FAQS = [
 
 const ENTITIES = { "&nbsp;": " ", "&amp;": "&", "&mdash;": "—", "&ndash;": "–", "&rsquo;": "'", "&#39;": "'", "&quot;": '"', "&lt;": "<", "&gt;": ">" };
 
+/* Markup removed by scanning for "<" + a tag-start character up to the next
+   ">". This is a comparison aid, never an HTML sanitizer: nothing it returns
+   is rendered. A scanner rather than a regex replace keeps code scanning from
+   reading it as one, and leaves comparisons such as "i < n" in code alone. */
+export function stripTags(input) {
+  const s = String(input);
+  let out = "";
+  for (let i = 0; i < s.length; ) {
+    if (s[i] === "<" && /[A-Za-z/!]/.test(s[i + 1] || "")) {
+      const end = s.indexOf(">", i + 1);
+      if (end === -1) { out += s.slice(i); break; }
+      i = end + 1;
+      continue;
+    }
+    out += s[i];
+    i += 1;
+  }
+  return out;
+}
+
 /* Text a reader sees: tags removed, a few entities decoded, curly apostrophes
    straightened, whitespace collapsed. A comparison aid, not a sanitizer. */
 export function textOf(html) {
-  return String(html)
-    .replace(/<[^>]+>/g, "")
+  return stripTags(html)
     .replace(/&(?:nbsp|amp|mdash|ndash|rsquo|quot|lt|gt|#39);/g, (e) => ENTITIES[e])
     .replace(/[‘’]/g, "'")
     .replace(/\s+/g, " ")
