@@ -186,3 +186,12 @@ test("auditNonrenewalCopy fails a built site carrying the #41 copy, a JSON-LD dr
     } finally { rmSync(dir, { recursive: true, force: true }); }
   }
 });
+
+test("/guides/medicare-aep-2026: the do-nothing FAQ scopes the MA default and carries the Extra Help exception, visible = JSON-LD", () => {
+  const { visible, structured } = sourceFaq("src/pages/guide-aep.html", "What happens if I do nothing during Open Enrollment?");
+  assert.ok(visible && structured, "FAQ not found");
+  assert.equal(structured, visible);
+  assert.ok(visible.includes(REQUIRED.maDefaultScoped));
+  assert.ok(visible.includes(REQUIRED.extraHelp));
+  assert.deepEqual(findStale(visible, "html"), []);
+});

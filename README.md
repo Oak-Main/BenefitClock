@@ -186,10 +186,13 @@ visitor could get up to **8 days** of new HTML rendered against old CSS. If asse
 filenames ever gain content hashes, switch those blocks to
 `max-age=31536000, immutable` (there is a note in `_headers` at the spot).
 
-There are two ways to deploy; either alone is sufficient:
+There are two deploy paths. Either can publish on its own, but **only the CI deploy (2) is enabled for production**:
+
+> **Current setup (2026-11-29):** only the CI deploy (2) publishes to production. The Pages project keeps its Git integration for preview deployments, but "Enable automatic production branch deployments" is off, because that path runs `npm run build` without the tests and published copy CI had already failed (bf6f18d7, Nov 28). Turning it back on makes CI advisory again for production.
 
 1. **Cloudflare Git integration** — connect the Pages project to this GitHub repo
-   (production branch `main`) with the build command/output directory above.
+   (production branch `main`) with the build command/output directory above. Used for **preview
+   deployments only**; its automatic production branch deployments are turned off.
 2. **CI deploy (`.github/workflows/deploy.yml`)** — pushes `dist/` to Pages with
    wrangler on every push to `main`, independent of the Git integration. Enable it
    by adding two repository secrets: `CLOUDFLARE_API_TOKEN` (Pages: Edit permission)
