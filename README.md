@@ -188,6 +188,8 @@ filenames ever gain content hashes, switch those blocks to
 
 There are two ways to deploy; either alone is sufficient:
 
+> **Current setup (2026-11-29):** only the CI deploy (2) publishes to production. The Pages project keeps its Git integration for preview deployments, but "Enable automatic production branch deployments" is off, because that path runs `npm run build` without the tests and published copy CI had already failed (bf6f18d7, Nov 28). Turning it back on makes CI advisory again for production.
+
 1. **Cloudflare Git integration** — connect the Pages project to this GitHub repo
    (production branch `main`) with the build command/output directory above.
 2. **CI deploy (`.github/workflows/deploy.yml`)** — pushes `dist/` to Pages with
