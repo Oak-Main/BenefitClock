@@ -105,6 +105,22 @@ console.log("\nBuilt pages agree with the data layer");
     ? ok(`Part B premium $${premium} from the data appears on the calculator`)
     : bad(`medicare-figures.json says partBPremium=${premium}, absent from cola-calculator.html`);
 
+  /* Once CMS has announced the coming year's Part B premium, the calculator has
+     to start from it. A blank "next year" field falls back to the current
+     premium — "assume it stays the same" — which overstates the raise that
+     reaches the bank account by exactly the premium increase, while the guides
+     and the enrollment page already print the announced figure. */
+  const announcedNext = (figures.history || [])
+    .filter((r) => Number(r.year) > Number(figures.currentYear) && r.partBPremium != null)
+    .sort((a, b) => Number(b.year) - Number(a.year))[0];
+  if (announcedNext) {
+    const nextPremium = Number(announcedNext.partBPremium).toFixed(2);
+    const nextInput = calc.match(/<input[^>]*id="f-partb-next"[^>]*>/);
+    nextInput && nextInput[0].includes(`value="${nextPremium}"`)
+      ? ok(`${announcedNext.year} Part B premium $${nextPremium} is prefilled in the calculator's next-year field`)
+      : bad(`medicare-figures.json has a ${announcedNext.year} Part B premium of ${nextPremium} but #f-partb-next is not prefilled with it — the calculator would assume Part B stays the same`);
+  }
+
   /* The dollar-impact examples are keyed to the determination cycle, so the
      guide's money table must carry the cycle figure, the cycle badge, and the
      recomputed average-check math — whichever state the CSV is in. If the

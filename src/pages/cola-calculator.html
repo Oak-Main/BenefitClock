@@ -73,13 +73,16 @@ changefreq: weekly
             </div>
 
             <div class="field">
-              <label for="f-partb-next">Next year's Part B premium <span class="muted">(optional)</span></label>
+              <!-- Prefilled from the announced next-year figure (PART_B_PREMIUM_NEXT), not
+                   left blank: once CMS has published the premium, "assume it stays the
+                   same" overstates the raise that reaches the bank account. -->
+              <label for="f-partb-next">Your {{PLAN_YEAR_NEXT}} Part B premium</label>
               <div class="input-group">
                 <span class="input-group__addon" aria-hidden="true">$</span>
-                <input class="input" id="f-partb-next" name="partbNext" type="text" inputmode="decimal" placeholder="Leave blank if unknown" autocomplete="off" aria-describedby="f-partb-next-hint f-partb-next-error">
+                <input class="input" id="f-partb-next" name="partbNext" type="text" inputmode="decimal" value="{{PART_B_PREMIUM_NEXT}}" autocomplete="off" aria-describedby="f-partb-next-hint f-partb-next-error">
               </div>
-              <span class="hint" id="f-partb-next-hint">If Part B goes up, it eats into your raise. Leave blank to assume it stays the same.</span>
-              <p class="error-text" id="f-partb-next-error" hidden>Please use numbers only, like {{PART_B_PREMIUM}}.</p>
+              <span class="hint" id="f-partb-next-hint">CMS set the standard {{PLAN_YEAR_NEXT}} premium at ${{PART_B_PREMIUM_NEXT}} a month, up from ${{PART_B_PREMIUM}} in {{PLAN_YEAR_CURRENT}}, and that is what we start with. If you pay an income-related amount, change it to match what CMS has told you.</span>
+              <p class="error-text" id="f-partb-next-error" hidden>Please use numbers only, like {{PART_B_PREMIUM_NEXT}}.</p>
             </div>
           </div>
 
