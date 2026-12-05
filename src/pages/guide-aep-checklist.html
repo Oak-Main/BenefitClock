@@ -15,6 +15,7 @@ changefreq: weekly
     <p class="eyebrow">Guide · Medicare enrollment</p>
     <h1>Medicare AEP checklist 2026: 9 steps before {{AEP_END_MONTH}} {{AEP_END_DAY}}</h1>
     <p class="lead prose">The Annual Enrollment Period runs {{AEP_WINDOW_RANGE_LONG}}. You don't need to do anything if your coverage still fits — but if it doesn't, this is the one window all year to switch. Nine steps, in order, each one small.</p>
+    {{> last-updated}}
     <p class="prose"><span class="badge badge--info">Deadline: coverage changes must be made by {{AEP_WINDOW_END_LONG}}</span> <span class="muted">New coverage starts {{AEP_COVERAGE_START_LONG}}.</span></p>
   </div>
 </section>
@@ -115,12 +116,9 @@ changefreq: weekly
   "datePublished": "{{PAGE_PUBLISHED}}",
   "dateModified": "{{PAGE_MODIFIED}}",
   "image": "{{SITE_URL}}/assets/img/og-default.png",
-  "author": { "@id": "{{SITE_URL}}/#org" },
-  "publisher": { "@id": "{{SITE_URL}}/#org" },
-  "mainEntityOfPage": {
-    "@type": "WebPage",
-    "@id": "{{SITE_URL}}/guides/aep-checklist"
-  }
+  "author": { "@type": "Organization", "@id": "{{SITE_URL}}/#org", "name": "{{SITE_NAME}}", "url": "{{SITE_URL}}/" },
+  "publisher": { "@type": "Organization", "@id": "{{SITE_URL}}/#org", "name": "{{SITE_NAME}}", "url": "{{SITE_URL}}/" },
+  "mainEntityOfPage": "{{SITE_URL}}/guides/aep-checklist"
 }
 </script>
 <script type="application/ld+json">

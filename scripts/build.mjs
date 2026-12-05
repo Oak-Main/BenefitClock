@@ -476,6 +476,18 @@ ${exampleRows.map((r) => `          <tr>
   const pagesDir = join(SRC, "pages");
   const pageFiles = readdirSync(pagesDir).filter((f) => f.endsWith(".html"));
 
+  /* Each source page's own last content change, so one page can date
+     another page it links to (the guides hub lists the six guides). The
+     token name comes from the SOURCE FILE, not the slug: a guide's slug
+     carries its year and changes with it, its file name does not. An
+     unknown token fails the build loudly, so a renamed guide cannot
+     silently keep another guide's date. */
+  const pageDateTokens = {};
+  for (const file of pageFiles) {
+    const key = basename(file, ".html").replace(/[^a-z0-9]+/gi, "_").toUpperCase();
+    pageDateTokens[`MODIFIED_${key}`] = lastCommitDate(join(pagesDir, file)) || SITE.buildDate;
+  }
+
   /* Enrolment dates typed into markup instead of drawn from aep.csv. The season
      rolls every autumn, so a literal is a date that silently goes on being
      displayed a year after it stopped being true — and because the tokens below
@@ -544,6 +556,11 @@ ${exampleRows.map((r) => `          <tr>
       PAGE_PUBLISHED: firstCommitDate(join(pagesDir, file)) || SITE.buildDate,
       PAGE_MODIFIED: lastCommitDate(join(pagesDir, file)) || SITE.buildDate,
     };
+    /* The same two dates in the long form the page copy uses elsewhere
+       ("November 19, 2026"), so a visible revision date can be rendered
+       from the same source the JSON-LD dateModified uses. */
+    pageDates.PAGE_PUBLISHED_LONG = longDate(pageDates.PAGE_PUBLISHED);
+    pageDates.PAGE_MODIFIED_LONG = longDate(pageDates.PAGE_MODIFIED);
     const fm = (value, fallback) =>
       applyTokens(String(value ?? fallback), { ...colaTokens, ...cycleTokens, ...SITE_TOKENS, ...pageDates, CANONICAL: canonical }, cycle.status, planIsSample);
 
@@ -563,6 +580,8 @@ ${exampleRows.map((r) => `          <tr>
       BUILD_DATE: SITE.buildDate,
       BUILD_YEAR: String(SITE.buildYear),
       PAGE_SCRIPTS: scripts,
+      // Other pages' own last content change (see pageDateTokens above).
+      ...pageDateTokens,
       // Resolved like title/description — head: carries article:* meta that
       // needs the same tokens the body uses.
       HEAD_EXTRA: fm(meta.head, ""),

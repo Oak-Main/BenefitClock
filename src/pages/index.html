@@ -36,6 +36,7 @@ changefreq: weekly
 <section class="section">
   <div class="wrap">
     <h2 class="visually-hidden">Our two free tools</h2>
+    {{> last-updated}}
     <div class="grid grid--2">
       <a class="card card--link" href="/medicare-plan-changes">
         <div class="card__icon" aria-hidden="true"><svg class="icon" focusable="false"><use href="#ic-magnifier-diff" xlink:href="#ic-magnifier-diff"/></svg></div>
@@ -162,3 +163,21 @@ changefreq: weekly
     </div>
   </div>
 </section>
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": "Your raise and your Medicare plan — side by side.",
+  "name": "Your raise and your Medicare plan — side by side.",
+  "description": "Estimate your {{CYCLE_YEAR}} Social Security raise and see what changed in your Medicare plan. Independent and ad-supported — no sales calls, no data selling.",
+  "inLanguage": "en-US",
+  "isAccessibleForFree": true,
+  "datePublished": "{{PAGE_PUBLISHED}}",
+  "dateModified": "{{PAGE_MODIFIED}}",
+  "image": "{{SITE_URL}}/assets/img/og-default.png",
+  "author": { "@type": "Organization", "@id": "{{SITE_URL}}/#org", "name": "{{SITE_NAME}}", "url": "{{SITE_URL}}/" },
+  "publisher": { "@type": "Organization", "@id": "{{SITE_URL}}/#org", "name": "{{SITE_NAME}}", "url": "{{SITE_URL}}/" },
+  "mainEntityOfPage": "{{SITE_URL}}/"
+}
+</script>

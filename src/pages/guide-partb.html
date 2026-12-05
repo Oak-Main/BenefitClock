@@ -15,6 +15,7 @@ changefreq: monthly
     <p class="eyebrow">Guide · Social Security &amp; Medicare</p>
     <h1>How Medicare Part B eats into your Social Security COLA</h1>
     <p class="lead prose">Each fall you learn two numbers close together: your Social Security cost-of-living raise, and your new Medicare Part B premium. Because Part B is usually pulled straight out of your Social Security check, those two numbers land in the same place — your monthly deposit. This guide shows, in plain terms, why your raise can feel smaller than the headline, and how to figure out the amount you actually keep.</p>
+    {{> last-updated}}
     <p class="prose"><span class="badge badge--info">Worked example uses round numbers</span> <span class="muted">The standard Part B premium for {{MEDICARE_FIGURES_YEAR}} is ${{PART_B_PREMIUM}} a month; CMS resets it each fall. {{#projected}}The {{COLA_PROJECTED_YEAR}} COLA is expected {{COLA_ANNOUNCE_DATE_LONG}}.{{/projected}}{{#official}}The {{CYCLE_YEAR}} COLA was announced {{CYCLE_ANNOUNCE_DATE_LONG}}.{{/official}}</span></p>
     <figure class="lead-fig">
       <img src="/assets/img/guide-partb.jpg" width="1600" height="900" loading="lazy" decoding="async" alt="A stethoscope loosely coiled beside a neat stack of blank white paper on soft linen.">
@@ -183,12 +184,9 @@ changefreq: monthly
   "datePublished": "{{PAGE_PUBLISHED}}",
   "dateModified": "{{PAGE_MODIFIED}}",
   "image": "{{SITE_URL}}/assets/img/og-default.png",
-  "author": { "@id": "{{SITE_URL}}/#org" },
-  "publisher": { "@id": "{{SITE_URL}}/#org" },
-  "mainEntityOfPage": {
-    "@type": "WebPage",
-    "@id": "{{SITE_URL}}/guides/part-b-premium-and-your-cola"
-  }
+  "author": { "@type": "Organization", "@id": "{{SITE_URL}}/#org", "name": "{{SITE_NAME}}", "url": "{{SITE_URL}}/" },
+  "publisher": { "@type": "Organization", "@id": "{{SITE_URL}}/#org", "name": "{{SITE_NAME}}", "url": "{{SITE_URL}}/" },
+  "mainEntityOfPage": "{{SITE_URL}}/guides/part-b-premium-and-your-cola"
 }
 </script>
 <script type="application/ld+json">
