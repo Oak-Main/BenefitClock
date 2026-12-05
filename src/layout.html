@@ -65,23 +65,15 @@
         "url": "{{SITE_URL}}/",
         "description": "An independent, ad-supported public utility for Medicare and Social Security decisions. No phone numbers, no lead generation, no data sales.",
         "slogan": "No phone number. No sales calls. Just the numbers.",
-        "logo": {
-          "@type": "ImageObject",
-          "@id": "{{SITE_URL}}/#logo",
-          "url": "{{SITE_URL}}/apple-touch-icon.png",
-          "contentUrl": "{{SITE_URL}}/apple-touch-icon.png",
-          "width": 180,
-          "height": 180,
-          "caption": "{{SITE_NAME}}"
-        },
-        "image": { "@id": "{{SITE_URL}}/#logo" }
+        "logo": "{{SITE_URL}}/apple-touch-icon.png",
+        "image": "{{SITE_URL}}/apple-touch-icon.png"
       },
       {
         "@type": "WebSite",
         "@id": "{{SITE_URL}}/#site",
         "url": "{{SITE_URL}}/",
         "name": "{{SITE_NAME}}",
-        "publisher": { "@id": "{{SITE_URL}}/#org" },
+        "publisher": { "@type": "Organization", "@id": "{{SITE_URL}}/#org", "name": "{{SITE_NAME}}", "url": "{{SITE_URL}}/" },
         "inLanguage": "en-US"
       }
     ]

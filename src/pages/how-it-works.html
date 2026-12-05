@@ -13,6 +13,7 @@ changefreq: monthly
     <p class="eyebrow">Methodology · Data sources</p>
     <h1>How it works, and where our data comes from</h1>
     <p class="lead prose">BenefitDial is built on one simple rule: we use only public government files, and we show our math. Every number on this site traces back to a file that CMS, the Social Security Administration, or the Bureau of Labor Statistics publishes for anyone to download. We don't estimate in secret, and we don't add a thumb on the scale. This page walks through exactly how the calculations work — so a careful reader can check us.</p>
+    {{> last-updated}}
   </div>
 </section>
 
@@ -240,12 +241,9 @@ changefreq: monthly
   "datePublished": "{{PAGE_PUBLISHED}}",
   "dateModified": "{{PAGE_MODIFIED}}",
   "image": "{{SITE_URL}}/assets/img/og-default.png",
-  "author": { "@id": "{{SITE_URL}}/#org" },
-  "publisher": { "@id": "{{SITE_URL}}/#org" },
-  "mainEntityOfPage": {
-    "@type": "WebPage",
-    "@id": "{{SITE_URL}}/how-it-works"
-  }
+  "author": { "@type": "Organization", "@id": "{{SITE_URL}}/#org", "name": "{{SITE_NAME}}", "url": "{{SITE_URL}}/" },
+  "publisher": { "@type": "Organization", "@id": "{{SITE_URL}}/#org", "name": "{{SITE_NAME}}", "url": "{{SITE_URL}}/" },
+  "mainEntityOfPage": "{{SITE_URL}}/how-it-works"
 }
 </script>
 <script type="application/ld+json">

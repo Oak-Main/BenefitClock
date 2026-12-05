@@ -22,6 +22,7 @@ scripts: open-enrollment.js
     <p class="eyebrow">Medicare Annual Enrollment Period</p>
     <h1>Medicare Open Enrollment: {{AEP_WINDOW_RANGE_LONG}}</h1>
     <p class="lead">The once-a-year window to change your Medicare Advantage or Part&nbsp;D drug plan. Here is what you can do, what you can&rsquo;t, and a week-by-week checklist that walks you through it &mdash; in plain language, with no pressure and nothing to sell you.</p>
+    {{> last-updated}}
     <p class="oeh-cta">
       <a class="btn btn--primary btn--lg" href="#checklist">See the week-by-week checklist</a>
       <a class="btn btn--ghost" href="/medicare-plan-changes">Open the plan-comparison tool</a>
@@ -277,3 +278,31 @@ scripts: open-enrollment.js
     <p class="oeh-trust__links">Think something here is wrong? <a href="/about">How BenefitDial works</a> &middot; <a href="/how-it-works">methodology</a> &middot; <a href="/guides">all guides</a>. Data basis last verified {{DATA_UPDATED}}.</p>
   </div>
 </section>
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": "Medicare Open Enrollment: {{AEP_WINDOW_RANGE_LONG}}",
+  "name": "Medicare Open Enrollment: {{AEP_WINDOW_RANGE_LONG}}",
+  "description": "Medicare Open Enrollment runs {{AEP_WINDOW_RANGE_LONG}}. Key dates, what you can and can't change, a week-by-week checklist, and verified {{MEDICARE_FIGURES_YEAR}} costs — in plain language.",
+  "inLanguage": "en-US",
+  "isAccessibleForFree": true,
+  "datePublished": "{{PAGE_PUBLISHED}}",
+  "dateModified": "{{PAGE_MODIFIED}}",
+  "image": "{{SITE_URL}}/assets/img/og-open-enrollment.jpg",
+  "author": { "@type": "Organization", "@id": "{{SITE_URL}}/#org", "name": "{{SITE_NAME}}", "url": "{{SITE_URL}}/" },
+  "publisher": { "@type": "Organization", "@id": "{{SITE_URL}}/#org", "name": "{{SITE_NAME}}", "url": "{{SITE_URL}}/" },
+  "mainEntityOfPage": "{{SITE_URL}}/open-enrollment"
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    { "@type": "ListItem", "position": 1, "name": "Home", "item": "{{SITE_URL}}/" },
+    { "@type": "ListItem", "position": 2, "name": "Open Enrollment", "item": "{{SITE_URL}}/open-enrollment" }
+  ]
+}
+</script>

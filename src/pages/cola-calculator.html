@@ -13,6 +13,7 @@ changefreq: weekly
     <p class="eyebrow">Social Security · COLA {{CYCLE_YEAR}}</p>
     <h1>What will your {{CYCLE_YEAR}} Social Security raise actually be?</h1>
     <p class="lead prose">Enter your current monthly benefit and we'll apply the cost-of-living adjustment (COLA), then subtract your Medicare Part B premium — because that is the number that really lands in your bank account. Nothing you type ever leaves your device.</p>
+    {{> last-updated}}
   </div>
 </section>
 
@@ -206,7 +207,8 @@ changefreq: weekly
   "applicationCategory": "FinanceApplication",
   "operatingSystem": "Any (web browser)",
   "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
-  "description": "Estimate your Social Security COLA raise and subtract your Medicare Part B premium to see the amount you actually keep."
+  "description": "Estimate your Social Security COLA raise and subtract your Medicare Part B premium to see the amount you actually keep.",
+  "url": "{{SITE_URL}}/cola-calculator"
 }
 </script>
 <script type="application/ld+json">
@@ -218,6 +220,33 @@ changefreq: weekly
     { "@type": "Question", "name": "How is the COLA actually calculated?", "acceptedAnswer": { "@type": "Answer", "text": "By law, the COLA equals the percentage increase in the average CPI-W (the Consumer Price Index for Urban Wage Earners and Clerical Workers) for July, August, and September of this year compared with the same three months of the last year a COLA took effect — rounded to the nearest tenth of a percent. We walk through a worked example on our How it works page." } },
     { "@type": "Question", "name": "Why does my raise look smaller after Part B?", "acceptedAnswer": { "@type": "Answer", "text": "Because Medicare Part B is usually withheld from your Social Security payment. If your gross benefit goes up {{CYCLE_COLA}}% but your Part B premium also rises, the increase to your deposit is smaller than the headline COLA. That gap is exactly what this tool makes visible." } },
     { "@type": "Question", "name": "Do you store the numbers I enter?", "acceptedAnswer": { "@type": "Answer", "text": "No. The entire calculation runs in your web browser. We don't have a server that receives your benefit amount, we don't use it for advertising, and we never ask for your name, email, or phone number. See our privacy pledge." } }
+  ]
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": "What will your {{CYCLE_YEAR}} Social Security raise actually be?",
+  "name": "What will your {{CYCLE_YEAR}} Social Security raise actually be?",
+  "description": "Estimate your {{CYCLE_YEAR}} Social Security increase from the {{CYCLE_STATUS_LC}} COLA, then subtract your Medicare Part B premium to see the raise you actually keep.",
+  "inLanguage": "en-US",
+  "isAccessibleForFree": true,
+  "datePublished": "{{PAGE_PUBLISHED}}",
+  "dateModified": "{{PAGE_MODIFIED}}",
+  "image": "{{SITE_URL}}/assets/img/og-default.png",
+  "author": { "@type": "Organization", "@id": "{{SITE_URL}}/#org", "name": "{{SITE_NAME}}", "url": "{{SITE_URL}}/" },
+  "publisher": { "@type": "Organization", "@id": "{{SITE_URL}}/#org", "name": "{{SITE_NAME}}", "url": "{{SITE_URL}}/" },
+  "mainEntityOfPage": "{{SITE_URL}}/cola-calculator"
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    { "@type": "ListItem", "position": 1, "name": "Home", "item": "{{SITE_URL}}/" },
+    { "@type": "ListItem", "position": 2, "name": "COLA Calculator", "item": "{{SITE_URL}}/cola-calculator" }
   ]
 }
 </script>

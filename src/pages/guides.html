@@ -12,6 +12,7 @@ changefreq: monthly
     <p class="eyebrow">Guides · Social Security &amp; Medicare</p>
     <h1>Plain-language guides for the fall benefits season.</h1>
     <p class="lead prose">Every autumn brings a wave of announcements, deadlines, and mailings — and a lot of confusing language. These short guides explain what's happening in words anyone can follow, with no sales pitch and no jargon. Read the one you need, then use our free tools to see your own numbers.</p>
+    {{> last-updated}}
   </div>
 </section>
 
@@ -107,16 +108,23 @@ changefreq: monthly
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
-  "@type": "CollectionPage",
-  "name": "Plain-language guides to Social Security & Medicare",
+  "@type": "Article",
+  "headline": "Plain-language guides for the fall benefits season.",
+  "name": "Plain-language guides for the fall benefits season.",
   "description": "Clear, jargon-free guides to the {{CYCLE_YEAR}} Social Security COLA, Medicare Open Enrollment, what changed across Medicare, and how Part B affects your raise.",
+  "url": "{{SITE_URL}}/guides",
+  "datePublished": "{{PAGE_PUBLISHED}}",
+  "dateModified": "{{PAGE_MODIFIED}}",
+  "author": { "@type": "Organization", "@id": "{{SITE_URL}}/#org", "name": "{{SITE_NAME}}", "url": "{{SITE_URL}}/" },
+  "publisher": { "@type": "Organization", "@id": "{{SITE_URL}}/#org", "name": "{{SITE_NAME}}", "url": "{{SITE_URL}}/" },
+  "mainEntityOfPage": "{{SITE_URL}}/guides",
   "hasPart": [
-    { "@type": "Article", "name": "The {{CYCLE_YEAR}} Social Security COLA, explained", "url": "{{SITE_URL}}/guides/2027-social-security-cola" },
-    { "@type": "Article", "name": "Medicare Open Enrollment 2026: dates & how it works", "url": "{{SITE_URL}}/guides/medicare-aep-2026" },
-    { "@type": "Article", "name": "What changed across Medicare for {{PLAN_YEAR_NEXT}}", "url": "{{SITE_URL}}/guides/what-changed-medicare-2027" },
-    { "@type": "Article", "name": "How Medicare Part B eats into your COLA", "url": "{{SITE_URL}}/guides/part-b-premium-and-your-cola" },
-    { "@type": "Article", "name": "Medicare AEP checklist 2026: 9 steps, one window", "url": "{{SITE_URL}}/guides/aep-checklist" },
-    { "@type": "Article", "name": "Medicare Part B premium in 2027: the official amount", "url": "{{SITE_URL}}/guides/medicare-premiums-2027" }
+    { "@type": "Article", "headline": "The {{CYCLE_YEAR}} Social Security COLA, explained", "url": "{{SITE_URL}}/guides/2027-social-security-cola", "dateModified": "{{MODIFIED_GUIDE_COLA}}", "author": { "@type": "Organization", "@id": "{{SITE_URL}}/#org", "name": "{{SITE_NAME}}", "url": "{{SITE_URL}}/" }, "publisher": { "@type": "Organization", "@id": "{{SITE_URL}}/#org", "name": "{{SITE_NAME}}", "url": "{{SITE_URL}}/" } },
+    { "@type": "Article", "headline": "Medicare Open Enrollment {{AEP_SEASON_YEAR}}: dates, deadlines & how it works", "url": "{{SITE_URL}}/guides/medicare-aep-2026", "dateModified": "{{MODIFIED_GUIDE_AEP}}", "author": { "@type": "Organization", "@id": "{{SITE_URL}}/#org", "name": "{{SITE_NAME}}", "url": "{{SITE_URL}}/" }, "publisher": { "@type": "Organization", "@id": "{{SITE_URL}}/#org", "name": "{{SITE_NAME}}", "url": "{{SITE_URL}}/" } },
+    { "@type": "Article", "headline": "What changed across Medicare for {{PLAN_YEAR_NEXT}}", "url": "{{SITE_URL}}/guides/what-changed-medicare-2027", "dateModified": "{{MODIFIED_GUIDE_MEDICARE_CHANGES}}", "author": { "@type": "Organization", "@id": "{{SITE_URL}}/#org", "name": "{{SITE_NAME}}", "url": "{{SITE_URL}}/" }, "publisher": { "@type": "Organization", "@id": "{{SITE_URL}}/#org", "name": "{{SITE_NAME}}", "url": "{{SITE_URL}}/" } },
+    { "@type": "Article", "headline": "How Medicare Part B eats into your Social Security COLA", "url": "{{SITE_URL}}/guides/part-b-premium-and-your-cola", "dateModified": "{{MODIFIED_GUIDE_PARTB}}", "author": { "@type": "Organization", "@id": "{{SITE_URL}}/#org", "name": "{{SITE_NAME}}", "url": "{{SITE_URL}}/" }, "publisher": { "@type": "Organization", "@id": "{{SITE_URL}}/#org", "name": "{{SITE_NAME}}", "url": "{{SITE_URL}}/" } },
+    { "@type": "Article", "headline": "Medicare AEP checklist 2026: 9 steps before {{AEP_END_MONTH}} {{AEP_END_DAY}}", "url": "{{SITE_URL}}/guides/aep-checklist", "dateModified": "{{MODIFIED_GUIDE_AEP_CHECKLIST}}", "author": { "@type": "Organization", "@id": "{{SITE_URL}}/#org", "name": "{{SITE_NAME}}", "url": "{{SITE_URL}}/" }, "publisher": { "@type": "Organization", "@id": "{{SITE_URL}}/#org", "name": "{{SITE_NAME}}", "url": "{{SITE_URL}}/" } },
+    { "@type": "Article", "headline": "Medicare Part B premium in 2027: the official amount", "url": "{{SITE_URL}}/guides/medicare-premiums-2027", "dateModified": "{{MODIFIED_GUIDE_PREMIUMS}}", "author": { "@type": "Organization", "@id": "{{SITE_URL}}/#org", "name": "{{SITE_NAME}}", "url": "{{SITE_URL}}/" }, "publisher": { "@type": "Organization", "@id": "{{SITE_URL}}/#org", "name": "{{SITE_NAME}}", "url": "{{SITE_URL}}/" } }
   ]
 }
 </script>

@@ -12,6 +12,7 @@
 //                                                    pages that carry an affiliate link.
 import { readFileSync, writeFileSync, existsSync, mkdirSync, readdirSync, statSync } from 'node:fs'
 import path from 'node:path'
+import { execFileSync } from 'node:child_process'
 
 const root = process.cwd()
 const args = process.argv.slice(2)
@@ -39,13 +40,62 @@ const fill = (s) => s
     if (v === undefined) throw new Error(`legal-build: template token {{${k}}} has no config value`)
     return String(v)
   })
-const shell = (title, body) => `<!doctype html>
+/* The legal pages are indexable pages like any other, so they carry the same
+   machine-readable facts the site's own pages do: the Organization node, a
+   page-fitting type, a breadcrumb trail, and the date the legal text last
+   changed. The date comes from git, the same source scripts/build.mjs uses
+   for the site's own pages, so it is never a hand-typed literal. */
+function gitDate(file) {
+  try {
+    const out = execFileSync('git', ['log', '-1', '--format=%cs', '--', file], { cwd: root, stdio: ['ignore', 'pipe', 'ignore'] })
+      .toString().trim()
+    return /^\d{4}-\d{2}-\d{2}$/.test(out) ? out : null
+  } catch {
+    return null
+  }
+}
+const ENTITIES = { '&amp;': '&', '&lt;': '<', '&gt;': '>', '&nbsp;': ' ', '&mdash;': '—', '&rsquo;': '’' }
+const plainText = (s) => s.replace(/<[^>]+>/g, '').replace(/&(?:amp|lt|gt|nbsp|mdash|rsquo);/g, (v) => ENTITIES[v]).trim()
+const shell = (title, body, page) => {
+  const site = cfg.site_url.replace(/\/$/, '')
+  const canonical = `${site}/${cfg.slugs[title]}/`
+  const h1 = plainText((body.match(/<h1[^>]*>([\s\S]*?)<\/h1>/) || [])[1] || title)
+  const modified = gitDate(path.join(root, 'legal/templates', `${page}.html`))
+  const org = { '@type': 'Organization', '@id': `${site}/#org`, name: cfg.site_name, url: `${site}/` }
+  const ld = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      org,
+      {
+        '@type': 'Article',
+        headline: h1,
+        name: h1,
+        datePublished: modified,
+        dateModified: modified,
+        author: org,
+        publisher: org,
+        mainEntityOfPage: canonical,
+      },
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Home', item: `${site}/` },
+          { '@type': 'ListItem', position: 2, name: title, item: canonical },
+        ],
+      },
+    ],
+  }
+  return `<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="index, follow, max-image-preview:large">
 <title>${title} - ${cfg.site_name}</title>
-<link rel="canonical" href="${cfg.site_url.replace(/\/$/, '')}/${cfg.slugs[title]}/">
+<link rel="canonical" href="${canonical}">
+<script type="application/ld+json">
+${JSON.stringify(ld, null, 2)}
+</script>
 </head>
 <body>
 <main style="max-width:44rem;margin:3rem auto;padding:0 1rem;font-family:system-ui,sans-serif;line-height:1.6">
@@ -55,6 +105,21 @@ ${body}
 </body>
 </html>
 `
+}
+/* The legal page is indexable, so the sitemap has to list it like every other
+   indexable page — with a TRUE lastmod, taken from the legal template's own
+   last change in git. build.mjs writes the rest of the sitemap. */
+function addToSitemap(slug, modified) {
+  const sitemapPath = path.join(out, 'sitemap.xml')
+  if (!existsSync(sitemapPath)) { console.log('legal-build: no sitemap.xml to update'); return }
+  const loc = `${cfg.site_url.replace(/\/$/, '')}/${slug}/`
+  let xml = readFileSync(sitemapPath, 'utf8')
+  if (xml.includes(`<loc>${loc}</loc>`)) { console.log(`legal-build: ${slug} already in sitemap.xml`); return }
+  const entry = `  <url><loc>${loc}</loc><changefreq>yearly</changefreq><priority>0.3</priority>${modified ? `<lastmod>${modified}</lastmod>` : ''}</url>`
+  xml = xml.replace('</urlset>', `${entry}\n</urlset>`)
+  writeFileSync(sitemapPath, xml, 'utf8')
+  console.log(`legal-build: added ${loc} to sitemap.xml`)
+}
 const titles = { privacy: 'Privacy Policy', terms: 'Terms of Use', 'affiliate-disclosure': 'Affiliate Disclosure' }
 cfg.slugs = Object.fromEntries(Object.entries(titles).map(([k, t]) => [t, k]))
 for (const page of cfg.pages) {
@@ -62,7 +127,8 @@ for (const page of cfg.pages) {
   if (existsSync(dest) || existsSync(path.join(out, `${page}.html`))) { console.log(`legal-build: ${page} already built by the site; left alone`); continue }
   const tpl = readFileSync(path.join(root, 'legal/templates', `${page}.html`), 'utf8')
   mkdirSync(path.dirname(dest), { recursive: true })
-  writeFileSync(dest, shell(titles[page], fill(tpl)), 'utf8')
+  writeFileSync(dest, shell(titles[page], fill(tpl), page), 'utf8')
+  addToSitemap(page, gitDate(path.join(root, 'legal/templates', `${page}.html`)))
   console.log(`legal-build: wrote ${path.relative(root, dest)}`)
 }
 

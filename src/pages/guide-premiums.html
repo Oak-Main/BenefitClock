@@ -15,6 +15,7 @@ changefreq: monthly
     <p class="eyebrow">Guide · Medicare costs</p>
     <h1>Medicare Part B premium in 2027: the official amount</h1>
     <p class="lead prose">The government sets the standard Part B premium each fall, and the number lands in the same season as your Social Security raise — which is exactly why it matters. CMS announced the 2027 amounts on November 17, 2026. Here's what is official, how it compares with the earlier projection, and the rule that protects most people from the increase.</p>
+    {{> last-updated}}
     <p class="prose"><span class="badge badge--info">2027 official: ${{PART_B_PREMIUM_NEXT}}/month</span> <span class="muted">2026 premium: ${{PART_B_PREMIUM}}. The 2027 amount applies from January 2027.</span></p>
   </div>
 </section>
@@ -123,12 +124,9 @@ changefreq: monthly
   "datePublished": "{{PAGE_PUBLISHED}}",
   "dateModified": "{{PAGE_MODIFIED}}",
   "image": "{{SITE_URL}}/assets/img/og-default.png",
-  "author": { "@id": "{{SITE_URL}}/#org" },
-  "publisher": { "@id": "{{SITE_URL}}/#org" },
-  "mainEntityOfPage": {
-    "@type": "WebPage",
-    "@id": "{{SITE_URL}}/guides/medicare-premiums-2027"
-  }
+  "author": { "@type": "Organization", "@id": "{{SITE_URL}}/#org", "name": "{{SITE_NAME}}", "url": "{{SITE_URL}}/" },
+  "publisher": { "@type": "Organization", "@id": "{{SITE_URL}}/#org", "name": "{{SITE_NAME}}", "url": "{{SITE_URL}}/" },
+  "mainEntityOfPage": "{{SITE_URL}}/guides/medicare-premiums-2027"
 }
 </script>
 <script type="application/ld+json">
