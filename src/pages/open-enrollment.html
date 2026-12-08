@@ -21,13 +21,13 @@ scripts: open-enrollment.js
   <div class="wrap">
     <p class="eyebrow">Medicare Annual Enrollment Period</p>
     <h1>Medicare Open Enrollment: {{AEP_WINDOW_RANGE_LONG}}</h1>
-    <p class="lead">The once-a-year window to change your Medicare Advantage or Part&nbsp;D drug plan. Here is what you can do, what you can&rsquo;t, and a week-by-week checklist that walks you through it &mdash; in plain language, with no pressure and nothing to sell you.</p>
+    <p class="lead">{{AEP_FALL_SUMMARY}} The checklist below covers that fall window. The {{AEP_MA_OEP_RANGE_LONG}} window is only for people already enrolled in Medicare Advantage. Certain life events may qualify someone for a <a href="https://www.medicare.gov/basics/get-started-with-medicare/get-more-coverage/joining-a-plan/special-enrollment-periods">Special Enrollment Period</a>.</p>
     <p class="oeh-cta">
       <a class="btn btn--primary btn--lg" href="#checklist">See the week-by-week checklist</a>
       <a class="btn btn--ghost" href="/medicare-plan-changes">Open the plan-comparison tool</a>
     </p>
     <img src="/assets/img/open-enrollment.jpg" width="1600" height="900" loading="eager" decoding="async" alt="A small brass alarm clock beside a blank cream envelope and blank notecard on a warm walnut side table, with a dried maple leaf.">
-    <p class="oeh-note"><strong>A note on names:</strong> this is Medicare&rsquo;s enrollment window — different from the HealthCare.gov Marketplace open enrollment (Nov&nbsp;1&ndash;Jan&nbsp;15, with December&nbsp;15 the last day to enroll for coverage that starts January&nbsp;1). If you buy your own insurance and are <em>not</em> on Medicare, those dates are not yours. The full walkthrough lives in <a href="/guides/medicare-aep-{{AEP_SEASON_YEAR}}">the AEP guide</a>.</p>
+    <p class="oeh-note"><strong>A note on names:</strong> Medicare and the HealthCare.gov Marketplace have separate enrollment calendars. The dates in this guide apply to Medicare. The full walkthrough lives in <a href="/guides/medicare-aep-{{AEP_SEASON_YEAR}}">the AEP guide</a>.</p>
   </div>
 </section>
 
@@ -101,7 +101,7 @@ scripts: open-enrollment.js
 <section class="section oeh-checklist" aria-labelledby="oeh-checklist-title" id="checklist">
   <div class="wrap">
     <h2 id="oeh-checklist-title">Your week-by-week checklist</h2>
-    <p class="lead">Five steps from {{AEP_WINDOW_START}} to {{AEP_WINDOW_END}}. Take them in order &mdash; steady progress beats a December scramble. Your checks are saved in this browser only.</p>
+    <p class="lead">Five steps from {{AEP_WINDOW_START}} to {{AEP_WINDOW_END}}. Use this checklist as a reference for the fall window. Your checks are saved in this browser only.</p>
 
     <div class="oeh-week" data-week="1">
       <div class="oeh-week__header">
@@ -157,14 +157,14 @@ scripts: open-enrollment.js
       <div class="oeh-week__header">
         <span class="oeh-week__num" aria-hidden="true">4</span>
         <div class="oeh-week__heading">
-          <h3>{{AEP_WEEK4_RANGE}} &middot; Decide and enroll</h3>
-          <p>Pick the plan that fits and enroll. Don&rsquo;t wait until the last minute.</p>
+          <h3>{{AEP_WEEK4_RANGE}} &middot; Your fall plan decision</h3>
+          <p>Use this section to record the choice you made during fall Open Enrollment.</p>
         </div>
         <button class="oeh-week__toggle" type="button" aria-expanded="false" aria-controls="oeh-week-4-items">Toggle week 4 details<span aria-hidden="true"></span></button>
       </div>
       <div class="oeh-week__items" id="oeh-week-4-items" hidden>
-        <label class="oeh-check"><input type="checkbox" data-item="w4a"><span class="oeh-check__box" aria-hidden="true"></span><span>Choose your plan for {{AEP_COVERAGE_YEAR}} &mdash; or deliberately decide to keep your current one.</span></label>
-        <label class="oeh-check"><input type="checkbox" data-item="w4b"><span class="oeh-check__box" aria-hidden="true"></span><span>Enroll through Medicare.gov, your plan&rsquo;s website, or 1-800-MEDICARE.</span></label>
+        <label class="oeh-check"><input type="checkbox" data-item="w4a"><span class="oeh-check__box" aria-hidden="true"></span><span>Chose a plan for {{AEP_COVERAGE_YEAR}} or decided to keep my current plan.</span></label>
+        <label class="oeh-check"><input type="checkbox" data-item="w4b"><span class="oeh-check__box" aria-hidden="true"></span><span>Enrolled through Medicare.gov, my plan&rsquo;s website, or 1-800-MEDICARE during the fall window.</span></label>
         <a class="oeh-week__link" href="/guides/medicare-aep-{{AEP_SEASON_YEAR}}">Read the full AEP walkthrough &rarr;</a>
       </div>
     </div>
@@ -174,13 +174,13 @@ scripts: open-enrollment.js
         <span class="oeh-week__num" aria-hidden="true">5</span>
         <div class="oeh-week__heading">
           <h3>{{AEP_WEEK5_RANGE}} &middot; Confirm</h3>
-          <p>Verify the enrollment went through. {{AEP_WINDOW_END}} is the hard deadline.</p>
+          <p>Check the status of any request submitted during the fall window ending {{AEP_WINDOW_END_LONG}}.</p>
         </div>
         <button class="oeh-week__toggle" type="button" aria-expanded="false" aria-controls="oeh-week-5-items">Toggle week 5 details<span aria-hidden="true"></span></button>
       </div>
       <div class="oeh-week__items" id="oeh-week-5-items" hidden>
         <label class="oeh-check"><input type="checkbox" data-item="w5a"><span class="oeh-check__box" aria-hidden="true"></span><span>Log in to Medicare.gov or check your mail for a confirmation letter.</span></label>
-        <label class="oeh-check"><input type="checkbox" data-item="w5b"><span class="oeh-check__box" aria-hidden="true"></span><span>If anything looks wrong, call 1-800-MEDICARE before {{AEP_WINDOW_END}}.</span></label>
+        <label class="oeh-check"><input type="checkbox" data-item="w5b"><span class="oeh-check__box" aria-hidden="true"></span><span>I contacted 1-800-MEDICARE about any problems before the fall deadline.</span></label>
         <a class="oeh-week__link" href="/key-dates">See all key dates &rarr;</a>
       </div>
     </div>
