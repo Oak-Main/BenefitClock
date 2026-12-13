@@ -1,6 +1,6 @@
 <!--
 title: Medicare & Social Security Key Dates 2026–{{CYCLE_YEAR}} | BenefitDial
-description: A plain-language calendar of the fall benefits season: when the {{CYCLE_YEAR}} COLA is announced, when Medicare Open Enrollment runs, and when changes take effect.
+description: Official 2026–{{CYCLE_YEAR}} Medicare and Social Security calendar: {{CYCLE_COLA}}% COLA, ${{PART_B_PREMIUM_NEXT}} Part B premium, Fall AEP closed, and {{AEP_MA_OEP_RANGE_LONG}} MA OEP.
 slug: key-dates
 nav: dates
 ogtype: article
@@ -10,159 +10,151 @@ head: <meta property="article:published_time" content="{{PAGE_PUBLISHED}}"><meta
 priority: 0.8
 changefreq: monthly
 -->
-<section class="section" style="padding-bottom:1.5rem;">
-  <div class="wrap">
-    <p class="eyebrow">Your fall calendar, in one place</p>
-    <h1>Key Medicare &amp; Social Security dates for fall 2026 into {{CYCLE_YEAR}}</h1>
-    <p class="lead prose">Every autumn, two of the biggest numbers in your year land almost on top of each other. You learn your Social Security cost-of-living raise, and — at the very same time — you get the window to change your Medicare plan. This page lays out the whole overlap, in order, so nothing sneaks up on you.</p>
-    <figure class="lead-fig">
-      <img src="/assets/img/key-dates.jpg" width="1600" height="900" loading="lazy" decoding="async" alt="A wall calendar with completely blank pages hanging on a muted teal wall, with a small vase of dried autumn grass on a side table below.">
-    </figure>
-  </div>
-</section>
+<article id="key-dates">
+  <header class="section" style="padding-bottom:1.5rem;">
+    <div class="wrap">
+      <div class="eyebrow">2026–{{CYCLE_YEAR}} Official Benefits Calendar · Fall AEP Closed</div>
+      <h1>Key Medicare &amp; Social Security dates for 2026 into {{CYCLE_YEAR}}</h1>
+      <p class="aeo-meta">Last updated: <time datetime="2026-12-13">2026-12-13</time> · Fall {{AEP_SEASON_YEAR}} AEP is closed; spotlighting {{AEP_MA_OEP_RANGE_LONG}} MA OEP and January {{CYCLE_YEAR}} benefit start.</p>
+      <p class="lead prose aeo-bluf"><strong>{{AEP_FALL_SUMMARY}}</strong> Both the official <strong>{{CYCLE_COLA}}% Social Security COLA</strong> and the official <strong>${{PART_B_PREMIUM_NEXT}}/month CMS Medicare Part B premium</strong> take effect in January {{CYCLE_YEAR}} alongside any AEP plan elections. Your next national enrollment window is the <strong>Medicare Advantage Open Enrollment Period ({{AEP_MA_OEP_RANGE_LONG}})</strong> for current Medicare Advantage enrollees.</p>
+      <aside class="aeo-key-facts prose" aria-label="Key facts">
+        <div class="aeo-key-facts__title">Verified 2026–2027 Key Dates &amp; Status</div>
+        <ul>
+          <li><strong>{{CYCLE_ANNOUNCE_DATE_LONG}} (Official):</strong> SSA announced the {{CYCLE_YEAR}} Social Security COLA of {{CYCLE_COLA}}% — <a href="https://www.ssa.gov/cola/" rel="nofollow noopener" target="_blank">SSA.gov COLA</a>.</li>
+          <li><strong>November 17, 2026 (Official):</strong> CMS announced the 2027 standard Part B premium (${{PART_B_PREMIUM_NEXT}}/mo), ${{PART_B_DEDUCTIBLE_NEXT}} Part B deductible, and $1,776 Part A deductible — <a href="https://www.cms.gov/newsroom/fact-sheets/2027-medicare-parts-b-premiums-deductibles" rel="nofollow noopener" target="_blank">CMS Fact Sheet</a>.</li>
+          <li><strong>{{AEP_WINDOW_RANGE_LONG}} (Closed):</strong> Fall Medicare Annual Enrollment Period ended {{AEP_WINDOW_END_LONG}}; nonrenewal SEP runs {{AEP_NONRENEWAL_SEP_START}} through February — <a href="https://www.medicare.gov/basics/get-started-with-medicare/get-more-coverage/joining-a-plan/special-enrollment-periods" rel="nofollow noopener" target="_blank">Medicare.gov SEPs</a>.</li>
+          <li><strong>{{AEP_MA_OEP_RANGE_LONG}} (Upcoming):</strong> Medicare Advantage Open Enrollment Period allows one switch for current MA members — <a href="https://www.medicare.gov/basics/get-started-with-medicare/get-more-coverage/joining-a-plan" rel="nofollow noopener" target="_blank">Medicare.gov Enrollment</a>.</li>
+        </ul>
+      </aside>
+      <figure class="lead-fig">
+        <img src="/assets/img/key-dates.jpg" width="1600" height="900" loading="lazy" decoding="async" alt="A wall calendar with completely blank pages hanging on a muted teal wall, with a small vase of dried autumn grass on a side table below.">
+      </figure>
+    </div>
+  </header>
 
-{{> ad-leaderboard }}
+  {{> ad-leaderboard }}
 
-<section class="section" style="padding-top:1.75rem;">
-  <div class="wrap">
-    <div class="grid grid--2" style="align-items:start;gap:2.5rem;">
-      <div class="prose">
-        <p class="eyebrow">The season at a glance</p>
-        <h2>Two announcements, one busy autumn.</h2>
-        <p>The dates below run from midsummer, when the first {{CYCLE_YEAR}} COLA estimates appear, through the following spring, when the last enrollment window closes. The calendar distinguishes fall Open Enrollment from the January window for people already enrolled in Medicare Advantage.</p>
-        <p>Want the short version? {{#projected}}The official COLA is expected on <strong>{{COLA_ANNOUNCE_DATE_LONG}}</strong>{{/projected}}{{#official}}The {{CYCLE_YEAR}} COLA was announced on <strong>{{CYCLE_ANNOUNCE_DATE_LONG}}</strong>{{/official}}. {{AEP_FALL_SUMMARY}}</p>
+  <section id="benefits-timeline-2026-2027" class="section" style="padding-top:1.75rem;">
+    <div class="wrap">
+      <div class="grid grid--2" style="align-items:start;gap:2.5rem;">
+        <div class="prose">
+          <div class="eyebrow">The season at a glance</div>
+          <h2>Official 2026–{{CYCLE_YEAR}} Social Security and Medicare milestones.</h2>
+          <p>The timeline tracks every statutory announcement and enrollment milestone from autumn 2026 through spring {{CYCLE_YEAR}}. Because Fall Annual Enrollment ({{AEP_WINDOW_RANGE_LONG}}) is now closed, beneficiaries should verify their mailed December COLA notice and plan confirmation ahead of {{AEP_COVERAGE_START_LONG}}, and note the {{AEP_MA_OEP_RANGE_LONG}} Medicare Advantage OEP backup window.</p>
+        </div>
+        <ul class="timeline">
+          <li>
+            <span class="date">{{CYCLE_ANNOUNCE_DATE_LONG}} · Official</span>
+            SSA announced the official {{CYCLE_YEAR}} COLA of <strong>{{CYCLE_COLA}}%</strong> following September CPI-W inflation data from BLS.
+          </li>
+          <li>
+            <span class="date">November 17, 2026 · Official</span>
+            CMS published the 2027 standard Part B premium (<strong>${{PART_B_PREMIUM_NEXT}}/mo</strong>), ${{PART_B_DEDUCTIBLE_NEXT}} Part B deductible, $1,776 Part A deductible, and 6-tier IRMAA brackets.
+          </li>
+          <li>
+            <span class="date">{{AEP_WINDOW_RANGE_LONG}} · Closed</span>
+            <strong>Medicare Annual Enrollment Period (AEP) is closed.</strong> Elections submitted by {{AEP_WINDOW_END_LONG}} start {{AEP_COVERAGE_START_LONG}}.
+          </li>
+          <li>
+            <span class="date">{{AEP_NONRENEWAL_SEP_START}} – end of February · Active if non-renewed</span>
+            <strong>Nonrenewal Special Enrollment Period.</strong> Separate window for people whose 2026 MA or Part D contract was not renewed.
+          </li>
+          <li>
+            <span class="date">{{AEP_COVERAGE_START_LONG}} · Effective date</span>
+            New {{CYCLE_YEAR}} Social Security COLA ({{CYCLE_COLA}}%), ${{PART_B_PREMIUM_NEXT}} Part B withholding, and AEP plan elections take effect.
+          </li>
+          <li>
+            <span class="date">{{AEP_MA_OEP_RANGE_LONG}} · Next open window</span>
+            <strong>Medicare Advantage Open Enrollment Period (MA OEP).</strong> One-time switch for current Medicare Advantage enrollees.
+          </li>
+        </ul>
       </div>
-      <ul class="timeline">
-        <li>
-          <span class="date">Mid-July 2026</span>
-          {{#projected}}Early {{COLA_PROJECTED_YEAR}} COLA projections begin. The Senior Citizens League publishes estimates as summer inflation data comes in. The current early estimate is <strong>{{COLA_PROJECTED}}%</strong> — a projection, not the official figure.{{/projected}}{{#official}}Early {{CYCLE_YEAR}} COLA projections began. The Senior Citizens League published estimates as summer inflation data came in. The official figure is <strong>{{CYCLE_COLA}}%</strong>.{{/official}}
-        </li>
-        <li>
-          <span class="date">September 2026</span>
-          CMS releases the Medicare <strong>Landscape</strong> and <strong>Crosswalk</strong> files, and your plan mails you its <strong>Annual Notice of Change (ANOC)</strong> — the booklet that spells out how your plan's costs and benefits move next year. Read it, don't file it away.
-        </li>
-        <li>
-          {{#projected}}<span class="date">{{COLA_ANNOUNCE_DATE_LONG}} (expected)</span>{{/projected}}{{#official}}<span class="date">{{CYCLE_ANNOUNCE_DATE_LONG}}</span>{{/official}}
-          {{#projected}}The Bureau of Labor Statistics releases September CPI-W inflation data, normally at 8:30&nbsp;a.m. ET, and the Social Security Administration usually announces the <strong>official {{COLA_PROJECTED_YEAR}} COLA</strong> the same morning. This is the day the estimate becomes real — though the date can slip: the {{COLA_LATE_YEAR}} COLA was not announced until {{COLA_LATE_ANNOUNCED_LONG}}.{{/projected}}{{#official}}The Bureau of Labor Statistics released September CPI-W inflation data at 8:30&nbsp;a.m. ET, and the Social Security Administration announced the <strong>official {{CYCLE_YEAR}} COLA</strong> of {{CYCLE_COLA}}%.{{/official}}
-        </li>
-        <li>
-          <span class="date">{{AEP_WINDOW_RANGE_LONG}}</span>
-          <strong>Medicare Annual Enrollment Period (AEP).</strong> This is the main window to compare, switch, or change your Medicare Advantage and Part D coverage for {{AEP_COVERAGE_YEAR}}. Open to everyone with Medicare.
-        </li>
-        <li>
-          <span class="date">Late November {{AEP_SEASON_YEAR}}</span>
-          Your personalized COLA notice starts appearing in the message center of your <strong>my Social Security</strong> account online — usually before the paper version reaches your mailbox.
-        </li>
-        <li>
-          <span class="date">December {{AEP_SEASON_YEAR}}</span>
-          Mailed COLA notices go out, confirming your new monthly benefit amount and any change to your Part B deduction.
-        </li>
-        <li>
-          <span class="date">{{AEP_COVERAGE_START_LONG}}</span>
-          The <strong>new plan year and new benefit amounts begin.</strong> Your COLA raise shows up in your payment, and any Medicare plan change you made during AEP takes effect.
-        </li>
-        <li>
-          <span class="date">{{AEP_MA_OEP_RANGE_LONG}}</span>
-          <strong>Medicare Advantage Open Enrollment Period (OEP).</strong> A second, narrower window — for people already in a Medicare Advantage plan — to make one change if the new year isn't working out.
-        </li>
+    </div>
+  </section>
+
+  <section id="aep-vs-ma-oep-rules" class="section section--wash">
+    <div class="wrap prose">
+      <h2>How closed Fall AEP differs from the {{AEP_MA_OEP_RANGE_LONG}} MA OEP</h2>
+      <p>Medicare's Annual Enrollment Period ({{AEP_WINDOW_RANGE}}, now closed) is open to every Medicare beneficiary and permits unlimited plan revisions before {{AEP_WINDOW_END}}. By contrast, the upcoming Medicare Advantage Open Enrollment Period ({{AEP_MA_OEP_RANGE_LONG}}) is restricted exclusively to beneficiaries already enrolled in a Medicare Advantage plan on {{AEP_COVERAGE_START}} and allows just one plan change.</p>
+      <ul>
+        <li><strong>During 2027 MA OEP ({{AEP_MA_OEP_RANGE_LONG}}):</strong> Switch once to another Medicare Advantage plan, or drop back to Original Medicare and enroll in a stand-alone Part D drug plan.</li>
+        <li><strong>If you are on Original Medicare on {{AEP_COVERAGE_START}}:</strong> MA OEP does not apply; you need a qualifying Special Enrollment Period (such as moving or plan nonrenewal) to switch before next autumn.</li>
       </ul>
-    </div>
-  </div>
-</section>
-
-<section class="section section--wash">
-  <div class="wrap prose">
-    <h2>What you can change during AEP</h2>
-    <p>The Annual Enrollment Period ({{AEP_WINDOW_RANGE}}) is the one time every year when almost any Medicare change is on the table. Here's what you're allowed to do:</p>
-    <ul>
-      <li><strong>Switch between Original Medicare and Medicare Advantage.</strong> Move from Original Medicare (Parts A and B) into a Medicare Advantage plan, or leave Medicare Advantage and go back to Original Medicare.</li>
-      <li><strong>Change from one Medicare Advantage plan to another.</strong> If a different plan in your area fits your doctors, drugs, or budget better next year, you can move to it.</li>
-      <li><strong>Add, drop, or switch your Part D drug coverage.</strong> Join a stand-alone Part D plan, drop the one you have, or switch to a different one. Comparing drug plans each year matters — nationwide, stand-alone Part D plan choices fell from 474 in 2025 to 367 in 2026.</li>
-    </ul>
-    <p>Any change you make during AEP takes effect <strong>{{AEP_COVERAGE_START_LONG}}</strong>. Your current plan keeps running until then.</p>
-
-    <div class="callout callout--info">
-      <p class="callout__title">AEP and the MA OEP are not the same window</p>
-      <p style="margin:0;"><strong>AEP ({{AEP_WINDOW_RANGE}})</strong> is open to everyone with Medicare, and you can make as many changes as you like — only your last choice counts. The <strong>Medicare Advantage Open Enrollment Period ({{AEP_MA_OEP_RANGE_LONG}})</strong> is different: it's only for people already enrolled in a Medicare Advantage plan, and it allows just <strong>one</strong> change — switch to another MA plan, or drop back to Original Medicare (and add a Part D plan). If you're on Original Medicare on {{AEP_COVERAGE_START}}, the MA OEP is not for you.</p>
-    </div>
-
-    {{> ad-inline }}
-
-    <h2>How the two big numbers connect</h2>
-    <p>The reason this calendar feels crowded is that your raise and your plan are decided in the same few weeks. Your COLA depends on inflation measured over the summer; your Medicare choices depend on files CMS publishes in early fall. By the time you're comparing plans in November, you already know your raise — so you can weigh both at once.</p>
-    <p>Two things decide what actually reaches your bank account: the COLA itself, and your <strong>Medicare Part B premium</strong>, which is usually withheld straight from your Social Security check. When Part B rises, it quietly claws back part of the raise. That's the gap our COLA calculator is built to show you.</p>
-
-    <div class="grid grid--2" style="margin-top:2rem;">
-      <a class="card card--link" href="/cola-calculator">
-        <div class="card__icon" aria-hidden="true"><svg class="icon" focusable="false"><use href="#ic-coins-up" xlink:href="#ic-coins-up"/></svg></div>
-        <h3>Estimate your {{CYCLE_YEAR}} raise</h3>
-        <p class="muted">Enter your benefit and we'll apply the COLA, then subtract Part B to show the increase you actually keep. Runs entirely in your browser.</p>
-        <span class="badge badge--info">COLA calculator →</span>
-      </a>
-      <a class="card card--link" href="/medicare-plan-changes">
-        <div class="card__icon" aria-hidden="true"><svg class="icon" focusable="false"><use href="#ic-magnifier-diff" xlink:href="#ic-magnifier-diff"/></svg></div>
-        <h3>See what changed in your plan</h3>
-        <p class="muted">Pick your plan and compare {{PLAN_YEAR_CURRENT}} to {{PLAN_YEAR_NEXT}} side by side — premium, deductible, max out-of-pocket, star rating, and dropped extras.</p>
-        <span class="badge badge--info">What Changed tool →</span>
-      </a>
-    </div>
-
-    <h2>Frequently asked questions</h2>
-
-    <details class="faq">
-      <summary>When will I actually see the bigger check?</summary>
-      <div class="faq__body">
-        <p>{{#projected}}The {{COLA_PROJECTED_YEAR}} COLA is expected on <strong>{{COLA_ANNOUNCE_DATE_LONG}}</strong>, but the higher amount{{/projected}}{{#official}}The {{CYCLE_YEAR}} COLA was announced on <strong>{{CYCLE_ANNOUNCE_DATE_LONG}}</strong>, but the higher amount{{/official}} doesn't arrive right away. The new benefit takes effect for <strong>January 2027</strong>, which most people receive in their payment in <strong>January 2027</strong>. You'll get a notice in your <a href="https://www.ssa.gov/cola/" rel="nofollow noopener" target="_blank">my Social Security</a> message center in late November, and a mailed notice in December, confirming your new amount before it starts.</p>
+      <div class="grid grid--2" style="margin-top:1.5rem;">
+        <a class="card card--link" href="/cola-calculator">
+          <div class="card__icon" aria-hidden="true"><svg class="icon" focusable="false"><use href="#ic-coins-up" xlink:href="#ic-coins-up"/></svg></div>
+          <h3>Calculate your {{CYCLE_YEAR}} net raise</h3>
+          <p class="muted">Apply the official {{CYCLE_COLA}}% COLA and official ${{PART_B_PREMIUM_NEXT}} Part B or 6-tier IRMAA premium in your browser.</p>
+          <span class="badge badge--info">COLA calculator →</span>
+        </a>
+        <a class="card card--link" href="/guides/2027-medicare-part-b-irmaa-brackets">
+          <div class="card__icon" aria-hidden="true"><svg class="icon" focusable="false"><use href="#ic-doc-gov" xlink:href="#ic-doc-gov"/></svg></div>
+          <h3>Check 2027 IRMAA brackets</h3>
+          <p class="muted">See all 6 CMS 2027 Part B IRMAA tiers ($209.40–$711.80) plus Part B ($292) and Part A ($1,776) deductibles.</p>
+          <span class="badge badge--info">2027 IRMAA guide →</span>
+        </a>
       </div>
-    </details>
-
-    <details class="faq">
-      <summary>What if I miss the Annual Enrollment Period?</summary>
-      <div class="faq__body">
-        <p>If you miss AEP ({{AEP_WINDOW_RANGE}}) and your plan is continuing into {{AEP_COVERAGE_YEAR}}, your coverage carries into {{AEP_COVERAGE_YEAR}} with whatever changes your plan made — so it's worth reading your ANOC even if you plan to stay put. A plan that isn't renewing is different: if your Medicare Advantage Plan, Medicare drug plan, or Medicare Cost Plan's contract with Medicare isn't renewed, Medicare gives you a Special Enrollment Period from {{AEP_NONRENEWAL_SEP_START}} through the last day in February to switch to another plan. That window is separate from Open Enrollment, which ends {{AEP_WINDOW_END}}. If you're in a Medicare Advantage Plan, you'll be enrolled in Original Medicare if you don't join another Medicare Advantage Plan before your current plan ends. If you get Extra Help, Medicare may reassign you to a new Medicare drug plan and sends a <a href="https://www.medicare.gov/basics/forms-publications-mailings/mailings/help-with-costs/drug-plan-changing-plan-termination" rel="nofollow noopener" target="_blank">reassignment notice</a> if it does; you can still choose a plan yourself. A plan that's being combined (consolidated) with another plan isn't a nonrenewal, so this Special Enrollment Period doesn't apply. See Medicare's official <a href="https://www.medicare.gov/basics/get-started-with-medicare/get-more-coverage/joining-a-plan/special-enrollment-periods" rel="nofollow noopener" target="_blank">Special Enrollment Periods</a> page. If you're already in a Medicare Advantage plan, you get one more chance during the <strong>MA Open Enrollment Period, {{AEP_MA_OEP_RANGE_LONG}}</strong>, to switch plans or return to Original Medicare. Outside those windows, you generally need a Special Enrollment Period, which is triggered by specific life events like moving. Check your options on the official <a href="https://www.medicare.gov/plan-compare/" rel="nofollow noopener" target="_blank">Medicare Plan Finder</a> or by calling 1-800-MEDICARE.</p>
-      </div>
-    </details>
-
-    <details class="faq">
-      {{#projected}}<summary>Is the {{COLA_PROJECTED}}% COLA for {{COLA_PROJECTED_YEAR}} final?</summary>{{/projected}}{{#official}}<summary>Is the {{CYCLE_COLA}}% COLA for {{CYCLE_YEAR}} final?</summary>{{/official}}
-      <div class="faq__body">
-        {{#projected}}<p>No. The <strong>{{COLA_PROJECTED}}%</strong> figure is an early estimate from {{COLA_PROJECTED_SOURCE}}, based on inflation data so far. By law, the official COLA is the percentage increase in the average <strong>CPI-W</strong> for July, August, and September over the same quarter of the last year a COLA took effect, rounded to the nearest tenth. The Social Security Administration is expected to announce the official number on <strong>{{COLA_ANNOUNCE_DATE_LONG}}</strong>, though the date can move. For comparison, the confirmed {{COLA_CONFIRMED_YEAR}} COLA was <strong>{{COLA_CONFIRMED}}%</strong>.</p>{{/projected}}{{#official}}<p>Yes. The <strong>{{CYCLE_COLA}}%</strong> figure is the official {{CYCLE_YEAR}} COLA, announced by the Social Security Administration on <strong>{{CYCLE_ANNOUNCE_DATE_LONG}}</strong>. By law, the official COLA is the percentage increase in the average <strong>CPI-W</strong> for July, August, and September over the same quarter of the last year a COLA took effect, rounded to the nearest tenth.</p>{{/official}}
-      </div>
-    </details>
-
-    <details class="faq">
-      <summary>Where do these dates come from?</summary>
-      <div class="faq__body">
-        <p>All of them come from public government sources: the <a href="https://www.ssa.gov/cola/" rel="nofollow noopener" target="_blank">Social Security Administration</a> and <a href="https://www.bls.gov/cpi/" rel="nofollow noopener" target="_blank">Bureau of Labor Statistics</a> for the COLA, and <a href="https://www.cms.gov/" rel="nofollow noopener" target="_blank">CMS</a> for the Medicare enrollment periods and plan files. BenefitDial is independent — we're not a broker or agent, we take no commissions, and we never ask for your name, phone number, or email. We just line the dates up for you.</p>
-      </div>
-    </details>
-  </div>
-</section>
-
-<section class="section">
-  <div class="wrap center">
-    <h2>Get both answers before the season starts.</h2>
-    <p class="lead" style="margin-inline:auto;max-width:44ch;">Bookmark this calendar. When your COLA is announced and Open Enrollment opens, you'll already know what to check and when.</p>
-    <div class="hero__cta" style="justify-content:center;">
-      <a class="btn btn--primary btn--lg" href="/cola-calculator">Calculate my raise</a>
-      <a class="btn btn--ghost btn--lg" href="/medicare-plan-changes">Check my plan</a>
     </div>
-  </div>
-</section>
+  </section>
+
+  {{> ad-inline }}
+
+  <section id="key-dates-enrollment-faq" class="section">
+    <div class="wrap prose">
+      <h2>Frequently asked questions about missed AEP deadlines &amp; nonrenewals</h2>
+      <p>Because Medicare's Fall Annual Enrollment Period ({{AEP_WINDOW_RANGE}}) ended on {{AEP_WINDOW_END_LONG}}, beneficiaries whose plans continue carry over automatically on {{AEP_COVERAGE_START_LONG}}, while beneficiaries affected by a plan nonrenewal or already enrolled in Medicare Advantage retain distinct federal switch windows into early {{AEP_COVERAGE_YEAR}}.</p>
+
+      <details class="faq">
+        <summary>What if I miss the Annual Enrollment Period?</summary>
+        <div class="faq__body">
+          <p>If you miss AEP ({{AEP_WINDOW_RANGE}}) and your plan is continuing into {{AEP_COVERAGE_YEAR}}, your coverage carries into {{AEP_COVERAGE_YEAR}} with whatever changes your plan made — so it's worth reading your ANOC even if you plan to stay put. A plan that isn't renewing is different: if your Medicare Advantage Plan, Medicare drug plan, or Medicare Cost Plan's contract with Medicare isn't renewed, Medicare gives you a Special Enrollment Period from {{AEP_NONRENEWAL_SEP_START}} through the last day in February to switch to another plan. That window is separate from Open Enrollment, which ends {{AEP_WINDOW_END}}. If you're in a Medicare Advantage Plan, you'll be enrolled in Original Medicare if you don't join another Medicare Advantage Plan before your current plan ends. If you get Extra Help, Medicare may reassign you to a new Medicare drug plan and sends a <a href="https://www.medicare.gov/basics/forms-publications-mailings/mailings/help-with-costs/drug-plan-changing-plan-termination" rel="nofollow noopener" target="_blank">reassignment notice</a> if it does; you can still choose a plan yourself. A plan that's being combined (consolidated) with another plan isn't a nonrenewal, so this Special Enrollment Period doesn't apply. See Medicare's official <a href="https://www.medicare.gov/basics/get-started-with-medicare/get-more-coverage/joining-a-plan/special-enrollment-periods" rel="nofollow noopener" target="_blank">Special Enrollment Periods</a> page. If you're already in a Medicare Advantage plan, you get one more chance during the <strong>MA Open Enrollment Period, {{AEP_MA_OEP_RANGE_LONG}}</strong>, to switch plans or return to Original Medicare. Outside those windows, you generally need a Special Enrollment Period, which is triggered by specific life events like moving. Check your options on the official <a href="https://www.medicare.gov/plan-compare/" rel="nofollow noopener" target="_blank">Medicare Plan Finder</a> or by calling 1-800-MEDICARE.</p>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <section id="key-dates-cola-faq" class="section section--wash">
+    <div class="wrap prose">
+      <h2>Frequently asked questions about 2027 COLA dates &amp; sources</h2>
+      <p>These verified answers explain when your January {{CYCLE_YEAR}} Social Security COLA payment starts arriving, confirm the statutory CPI-W basis behind the official {{CYCLE_COLA}}% {{CYCLE_YEAR}} raise, and identify the exact federal agencies that publish BenefitDial's calendar and benefit figures.</p>
+
+      <details class="faq">
+        <summary>When will I actually see the bigger check?</summary>
+        <div class="faq__body">
+          <p>{{#projected}}The {{COLA_PROJECTED_YEAR}} COLA is expected on <strong>{{COLA_ANNOUNCE_DATE_LONG}}</strong>, but the higher amount{{/projected}}{{#official}}The {{CYCLE_YEAR}} COLA was announced on <strong>{{CYCLE_ANNOUNCE_DATE_LONG}}</strong>, but the higher amount{{/official}} doesn't arrive right away. The new benefit takes effect for <strong>January 2027</strong>, which most people receive in their payment in <strong>January 2027</strong>. You'll get a notice in your <a href="https://www.ssa.gov/cola/" rel="nofollow noopener" target="_blank">my Social Security</a> message center in late November, and a mailed notice in December, confirming your new amount before it starts.</p>
+        </div>
+      </details>
+
+      <details class="faq">
+        {{#projected}}<summary>Is the {{COLA_PROJECTED}}% COLA for {{COLA_PROJECTED_YEAR}} final?</summary>{{/projected}}{{#official}}<summary>Is the {{CYCLE_COLA}}% COLA for {{CYCLE_YEAR}} final?</summary>{{/official}}
+        <div class="faq__body">
+          {{#projected}}<p>No. The <strong>{{COLA_PROJECTED}}%</strong> figure is an early estimate from {{COLA_PROJECTED_SOURCE}}, based on inflation data so far. By law, the official COLA is the percentage increase in the average <strong>CPI-W</strong> for July, August, and September over the same quarter of the last year a COLA took effect, rounded to the nearest tenth. The Social Security Administration is expected to announce the official number on <strong>{{COLA_ANNOUNCE_DATE_LONG}}</strong>, though the date can move. For comparison, the confirmed {{COLA_CONFIRMED_YEAR}} COLA was <strong>{{COLA_CONFIRMED}}%</strong>.</p>{{/projected}}{{#official}}<p>Yes. The <strong>{{CYCLE_COLA}}%</strong> figure is the official {{CYCLE_YEAR}} COLA, announced by the Social Security Administration on <strong>{{CYCLE_ANNOUNCE_DATE_LONG}}</strong>. By law, the official COLA is the percentage increase in the average <strong>CPI-W</strong> for July, August, and September over the same quarter of the last year a COLA took effect, rounded to the nearest tenth.</p>{{/official}}
+        </div>
+      </details>
+
+      <details class="faq">
+        <summary>Where do these dates come from?</summary>
+        <div class="faq__body">
+          <p>All of them come from public government sources: the <a href="https://www.ssa.gov/cola/" rel="nofollow noopener" target="_blank">Social Security Administration</a> and <a href="https://www.bls.gov/cpi/" rel="nofollow noopener" target="_blank">Bureau of Labor Statistics</a> for the COLA, and <a href="https://www.cms.gov/" rel="nofollow noopener" target="_blank">CMS</a> for the Medicare enrollment periods and plan files. BenefitDial is independent — we're not a broker or agent, we take no commissions, and we never ask for your name, phone number, or email. We just line the dates up for you.</p>
+        </div>
+      </details>
+    </div>
+  </section>
+</article>
 
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
   "@type": "Article",
-  "headline": "Key Medicare & Social Security dates for fall 2026 into {{CYCLE_YEAR}}",
-  "description": "A plain-language calendar of the fall benefits season — when the {{CYCLE_YEAR}} COLA is announced, when Medicare Open Enrollment runs, and when your bigger check and new plan start.",
+  "headline": "Key Medicare & Social Security dates for 2026 into {{CYCLE_YEAR}}",
+  "description": "Official 2026–{{CYCLE_YEAR}} Medicare and Social Security calendar: {{CYCLE_COLA}}% COLA, ${{PART_B_PREMIUM_NEXT}} Part B premium, Fall AEP closed, and {{AEP_MA_OEP_RANGE_LONG}} MA OEP.",
   "about": ["Social Security COLA", "Medicare Annual Enrollment Period", "Medicare Advantage Open Enrollment"],
   "articleSection": "Key dates",
   "inLanguage": "en-US",
   "isAccessibleForFree": true,
   "datePublished": "{{PAGE_PUBLISHED}}",
-  "dateModified": "{{PAGE_MODIFIED}}",
-  "image": "{{SITE_URL}}/assets/img/og-default.png",
+  "dateModified": "2026-12-13",
+  "image": "{{SITE_URL}}/assets/img/og-key-dates.jpg",
   "author": { "@id": "{{SITE_URL}}/#org" },
   "publisher": { "@id": "{{SITE_URL}}/#org" },
   "mainEntityOfPage": {

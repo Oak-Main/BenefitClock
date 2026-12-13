@@ -6,6 +6,7 @@
 import {
   projectBenefit, usd, usdCents, signedUsd,
   validateBenefit, validatePartB, validateColaPercent, roundColaPercent,
+  getIrmaa2027Tier, matchIrmaa2027Tier, buildWebMcpColaPayload,
 } from "./lib/cola-core.js";
 
 const $ = (id) => document.getElementById(id);
@@ -67,6 +68,7 @@ ready(() => {
     customWrap: $("cola-custom-wrap"),
     custom: $("f-cola-custom"),
     partb: $("f-partb"),
+    irmaaTier: $("f-irmaa-tier"),
     partbNext: $("f-partb-next"),
     benefitError: $("f-benefit-error"),
     customError: $("f-cola-custom-error"),
@@ -78,6 +80,7 @@ ready(() => {
     grossInc: $("r-gross-increase"),
     newNet: $("r-new-net"),
     netInc: $("r-net-increase"),
+    netAnnual: $("r-net-annual"),
     kept: $("r-kept"),
     colaEcho: $("r-cola-echo"),
     chart: $("cola-chart"),
@@ -176,6 +179,7 @@ ready(() => {
     // The panel's title bar already reads "Your estimated raise"; this line is
     // the answer sentence, so an empty state means no sentence.
     if (els.headline) els.headline.textContent = "";
+    if (els.netAnnual) els.netAnnual.textContent = "raise you keep";
     if (els.kept) els.kept.textContent = "Check the amounts above and we'll show your estimate here.";
     if (els.chart) els.chart.innerHTML = "";
     setHidden(els.legend, true);
@@ -210,7 +214,7 @@ ready(() => {
 
     if (els.newGross) els.newGross.textContent = usd(r.newGross);
     if (els.grossInc) {
-      els.grossInc.textContent = signedUsd(r.grossIncrease);
+      els.grossInc.textContent = signedUsd(r.grossIncrease, true);
       // Colour follows the sign, so a fall never renders in the "good" green.
       els.grossInc.classList.toggle("figure__value--good", r.grossIncrease > 0);
       els.grossInc.classList.toggle("figure__value--bad", r.grossIncrease < 0);
@@ -221,26 +225,28 @@ ready(() => {
       els.netInc.classList.toggle("figure__value--good", r.netIncrease > 0);
       els.netInc.classList.toggle("figure__value--bad", r.netIncrease < 0);
     }
+    if (els.netAnnual) {
+      els.netAnnual.textContent = `${signedUsd(r.netIncreaseAnnual, true)}/yr raise you keep`;
+    }
     if (els.kept) {
       if (r.partBIncrease > 0 && r.grossIncrease > 0) {
-        els.kept.textContent = `Your Part B premium rose ${usdCents(r.partBIncrease)}, so you keep about ${Math.round(r.keptPercentOfRaise)}% of the raise.`;
+        els.kept.textContent = `Your Part B premium rose ${usdCents(r.partBIncrease)}, so you keep about ${Math.round(r.keptPercentOfRaise)}% of the raise (${signedUsd(r.netIncrease, true)}/mo or ${signedUsd(r.netIncreaseAnnual, true)}/yr).`;
       } else if (r.partBIncrease > 0) {
         els.kept.textContent = `Your Part B premium rose ${usdCents(r.partBIncrease)} a month.`;
       } else if (r.partBIncrease < 0) {
         els.kept.textContent = `Your Part B premium fell ${usdCents(Math.abs(r.partBIncrease))} a month, so your deposit rises by more than the raise.`;
       } else {
-        els.kept.textContent = `Your Part B premium is unchanged in this estimate, so the full raise reaches your deposit.`;
+        els.kept.textContent = `Your Part B premium stays at ${usdCents(r.newPartB)} a month in this comparison, so the full raise reaches your deposit.`;
       }
     }
 
     if (els.headline) {
-      const keep = Math.round(r.netIncrease);
-      const lead = keep > 0
-        ? `You'll keep about ${usd(keep)} more each month after Part B.`
-        : keep < 0
-          ? `Your monthly deposit falls about ${usd(-keep)} after Part B.`
-          : `Your monthly deposit stays about the same after Part B.`;
-      els.headline.textContent = `${lead} A ${colaPercent.toFixed(1)}% COLA lifts a ${usd(f.priorGross)} benefit to about ${usd(r.newGross)} before Part B.`;
+      const lead = r.netIncrease > 0
+        ? `You'll keep ${signedUsd(r.netIncrease, true)}/mo (${signedUsd(r.netIncreaseAnnual, true)}/yr) after Part B.`
+        : r.netIncrease < 0
+          ? `Your monthly deposit falls ${usdCents(Math.abs(r.netIncrease))} (${signedUsd(r.netIncreaseAnnual, true)}/yr) after Part B.`
+          : `Your monthly deposit stays unchanged after Part B.`;
+      els.headline.textContent = `${lead} A ${colaPercent.toFixed(1)}% COLA lifts a ${usd(f.priorGross)} benefit to ${usd(r.newGross)} (${signedUsd(r.grossIncrease, true)}) before Part B.`;
     }
     if (!silent) {
       announce(
@@ -260,15 +266,54 @@ ready(() => {
     els.preset.addEventListener("keydown", () => { presetIntent = "keyboard"; });
   }
 
+  function syncIrmaaFromInput() {
+    if (!els.irmaaTier || !els.partbNext) return;
+    const check = validatePartB(els.partbNext.value, { required: false });
+    els.irmaaTier.value = check.ok && check.value !== null ? matchIrmaa2027Tier(check.value) : "custom";
+  }
+
+  function applyIrmaaTier() {
+    if (!els.irmaaTier || !els.partbNext) return;
+    const tier = getIrmaa2027Tier(els.irmaaTier.value);
+    if (tier) els.partbNext.value = tier.totalMonthly.toFixed(2);
+  }
+
   // Wire events — live updates on any change.
-  form.addEventListener("input", () => render());
+  form.addEventListener("input", (e) => {
+    if (e.target === els.partbNext) syncIrmaaFromInput();
+    render();
+  });
   form.addEventListener("change", (e) => {
     if (e.target === els.preset) syncCustomVisibility(true);
+    if (e.target === els.irmaaTier) applyIrmaaTier();
+    if (e.target === els.partbNext) syncIrmaaFromInput();
     render({ immediate: true });
   });
   form.addEventListener("submit", (e) => {
     e.preventDefault();
+    if (e.agentInvoked && els.irmaaTier && els.partbNext) {
+      const tier = getIrmaa2027Tier(els.irmaaTier.value);
+      if (tier && (els.partbNext.value.trim() === "" || els.partbNext.value.trim() === "209.40")) {
+        els.partbNext.value = tier.totalMonthly.toFixed(2);
+      }
+    }
     const f = render({ immediate: true });
+    if (e.agentInvoked && typeof e.respondWith === "function") {
+      if (!f.ok) {
+        e.respondWith(Promise.resolve({ error: "Invalid calculator inputs. Check benefit, COLA percentage, and Part B premiums." }));
+        return;
+      }
+      const tierId = els.irmaaTier ? els.irmaaTier.value : matchIrmaa2027Tier(f.newPartB);
+      const payload = buildWebMcpColaPayload({
+        priorGross: f.priorGross,
+        colaPercent: f.colaPercent,
+        priorPartB: f.priorPartB,
+        newPartB: f.newPartB,
+        irmaaTier: tierId,
+      });
+      e.respondWith(Promise.resolve(payload));
+      return;
+    }
     if (!f.ok) {
       if (f.firstInvalid) f.firstInvalid.focus();
       return;

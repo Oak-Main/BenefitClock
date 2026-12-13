@@ -114,12 +114,13 @@ export function projectBenefit(p) {
   const grossIncrease = newGross - priorGross;
 
   // Net = what actually lands in the bank after Part B is withheld.
-  const priorNet = priorGross - priorPartB;
-  const newNet = newGross - newPartB;
-  const netIncrease = newNet - priorNet;
+  const priorNet = Number((priorGross - priorPartB).toFixed(2));
+  const newNet = Number((newGross - newPartB).toFixed(2));
+  const netIncrease = Number((newNet - priorNet).toFixed(2));
+  const netIncreaseAnnual = Number((netIncrease * 12).toFixed(2));
 
   // How much of the raise Part B ate up.
-  const partBIncrease = newPartB - priorPartB;
+  const partBIncrease = Number((newPartB - priorPartB).toFixed(2));
   const keptPercentOfRaise = grossIncrease > 0
     ? Math.max(0, (netIncrease / grossIncrease) * 100)
     : 0;
@@ -136,6 +137,7 @@ export function projectBenefit(p) {
     priorNet,
     newNet,
     netIncrease,
+    netIncreaseAnnual,
     keptPercentOfRaise,
   };
 }
@@ -324,6 +326,53 @@ export function validatePartB(raw, opts) {
  * @param {unknown} raw
  * @returns {FieldCheck} value is rounded to the nearest tenth of a percent
  */
+export const CMS_2026_PART_B_STANDARD = 202.90;
+export const CMS_2027_PART_B_STANDARD = 209.40;
+
+/**
+ * Official CMS 2027 6-tier Medicare Part B IRMAA brackets (released Nov 17, 2026).
+ * Matches src/data/part-b-irmaa-2027.csv ($112k single / $224k joint floor).
+ */
+export const IRMAA_2027_TIERS = [
+  { id: "tier1", label: "Tier 1 (Standard)", singleRange: "≤ $112,000", jointRange: "≤ $224,000", irmaa: 0.00, totalMonthly: 209.40 },
+  { id: "tier2", label: "Tier 2", singleRange: "$112,001–$141,000", jointRange: "$224,001–$282,000", irmaa: 83.70, totalMonthly: 293.10 },
+  { id: "tier3", label: "Tier 3", singleRange: "$141,001–$177,000", jointRange: "$282,001–$354,000", irmaa: 209.40, totalMonthly: 418.80 },
+  { id: "tier4", label: "Tier 4", singleRange: "$177,001–$212,000", jointRange: "$354,001–$424,000", irmaa: 335.00, totalMonthly: 544.40 },
+  { id: "tier5", label: "Tier 5", singleRange: "$212,001–$499,999", jointRange: "$424,001–$749,999", irmaa: 460.60, totalMonthly: 670.00 },
+  { id: "tier6", label: "Tier 6", singleRange: "≥ $500,000", jointRange: "≥ $750,000", irmaa: 502.40, totalMonthly: 711.80 },
+];
+
+export function getIrmaa2027Tier(tierId) {
+  return IRMAA_2027_TIERS.find((t) => t.id === tierId) || null;
+}
+
+export function matchIrmaa2027Tier(premium) {
+  if (!Number.isFinite(premium)) return "custom";
+  const rounded = Number(premium.toFixed(2));
+  const hit = IRMAA_2027_TIERS.find((t) => Math.abs(t.totalMonthly - rounded) < 0.005);
+  return hit ? hit.id : "custom";
+}
+
+/**
+ * Build deterministic WebMCP JSON output matching the rendered calculator DOM.
+ */
+export function buildWebMcpColaPayload({ priorGross, colaPercent, priorPartB, newPartB, irmaaTier }) {
+  const r = projectBenefit({ priorGross, colaPercent, priorPartB, newPartB });
+  const resolvedTier = irmaaTier || matchIrmaa2027Tier(r.newPartB);
+  return {
+    gross2026: Number(r.priorGross.toFixed(2)),
+    colaPct: Number(r.colaPercent.toFixed(1)),
+    gross2027: Number(r.newGross.toFixed(2)),
+    grossIncreaseMonthly: Number(r.grossIncrease.toFixed(2)),
+    partB2026: Number(r.priorPartB.toFixed(2)),
+    partB2027: Number(r.newPartB.toFixed(2)),
+    irmaaTier: resolvedTier,
+    netIncreaseMonthly: Number(r.netIncrease.toFixed(2)),
+    netIncreaseAnnual: Number(r.netIncreaseAnnual.toFixed(2)),
+    netDeposit2027: Number(r.newNet.toFixed(2)),
+  };
+}
+
 export function validateColaPercent(raw) {
   const s = raw === undefined || raw === null ? "" : String(raw).trim();
   if (s === "") return bad("Please enter a COLA percentage, like 2.8.");
