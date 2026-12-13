@@ -59,6 +59,11 @@ jobs:
           SITE_URL: ${{ vars.SITE_URL }}
         run: npm run build
 
+      - name: Build and verify public AEO mirrors
+        run: |
+          python3 scripts/aeo_build_linter.py --config aeo.config.json --build-dir dist --write
+          python3 scripts/aeo_build_linter.py --config aeo.config.json --build-dir dist
+
       - name: Sanity-check the build output
         run: |
           set -euo pipefail
