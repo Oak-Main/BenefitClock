@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
-"""Validate published source sections and generate their static Markdown mirrors."""
+"""Validate CITABLE DOM, statutory freshness, WebMCP safety, JSON-LD, and static Markdown mirrors."""
+
+from __future__ import annotations
 
 import argparse
 from datetime import date
@@ -7,7 +9,13 @@ from html.parser import HTMLParser
 import json
 from pathlib import Path
 import re
+import sys
 from urllib.parse import urlsplit
+
+try:
+    from bs4 import BeautifulSoup
+except ImportError:  # pragma: no cover
+    BeautifulSoup = None
 
 
 SLUG = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*\Z")
@@ -20,6 +28,11 @@ BLOCK = {
 VOID = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "param", "source", "track", "wbr"}
 SKIP = {"script", "style", "template", "form", "noscript"}
 MAX_WORDS = 400
+MAX_BLUF_WORDS = 110
+MIN_LEAD_WORDS = 35
+MAX_LEAD_WORDS = 155
+MAX_TABLE_TBODY_ROWS = 10
+LAST_UPDATED_RE = re.compile(r"Last\s+updated\b", re.IGNORECASE)
 
 
 def require(condition, message):
@@ -54,15 +67,16 @@ def parse_date(value):
 
 
 def load_config(path):
+    """Load v1 AEO config (backward-compatible with existing tests and v1 callers)."""
     config = json.loads(path.read_text(encoding="utf-8"))
-    require(isinstance(config, dict) and config.get("version") == 1, "Expected AEO config version 1")
+    require(isinstance(config, dict) and config.get("version") in {1, 2}, "Expected AEO config version 1 or 2")
     origin = field(config, "origin")
     parsed = https_url(origin)
     require(origin == f"https://{parsed.hostname}", "Origin must be an HTTPS hostname")
     field(config, "name")
     field(config, "description")
     facts = {}
-    for fact in records(config, "canonical_facts"):
+    for fact in records(config, "canonical_facts") if "canonical_facts" in config else []:
         identifier = field(fact, "id")
         require(SLUG.fullmatch(identifier) and identifier not in facts, f"Invalid or duplicate fact: {identifier}")
         for key in ("value", "jurisdiction", "applies_to", "source_title"):
@@ -73,28 +87,32 @@ def load_config(path):
         require(verified <= date.today(), f"Future verification date: {identifier}")
         facts[identifier] = fact
 
-    pages = records(config, "pages")
-    require(bool(pages), "Expected at least one public page")
+    pages = records(config, "pages") if "pages" in config else []
     page_ids = set()
+    if config.get("version") == 1 and not config.get("master_checks"):
+        require(bool(pages), "Expected at least one public page")
     for page in pages:
         identifier = field(page, "id")
         require(SLUG.fullmatch(identifier) and identifier not in page_ids, f"Invalid or duplicate page: {identifier}")
         page_ids.add(identifier)
         route = field(page, "path")
         require(ROUTE.fullmatch(route), f"Invalid public page route: {route}")
-        source = field(page, "file")
-        parts = source.split("/")
-        require(all(SLUG.fullmatch(part) for part in parts[:-1]) and source.endswith(".html") and SLUG.fullmatch(parts[-1][:-5]), f"Invalid HTML output path: {source}")
-        for key in ("title", "description", "section"):
+        if "file" in page:
+            source = field(page, "file")
+            parts = source.split("/")
+            require(all(SLUG.fullmatch(part) for part in parts[:-1]) and source.endswith(".html") and SLUG.fullmatch(parts[-1][:-5]), f"Invalid HTML output path: {source}")
+        for key in ("title", "description"):
             field(page, key)
-        identifiers = page.get("fact_ids")
+        if "section" in page:
+            field(page, "section")
+        identifiers = page.get("fact_ids", [])
         require(isinstance(identifiers, list) and all(isinstance(item, str) and item in facts for item in identifiers), f"Unknown fact in {identifier}")
         require(len(set(identifiers)) == len(identifiers), f"Duplicate fact in {identifier}")
         blacklist = page.get("stale_blacklist", [])
         require(isinstance(blacklist, list) and all(isinstance(item, str) and item.strip() for item in blacklist), f"Invalid stale blacklist in {identifier}")
 
     queries = set()
-    for query in records(config, "fanout_queries"):
+    for query in records(config, "fanout_queries") if "fanout_queries" in config else []:
         question = field(query, "query")
         page_id = field(query, "page_id")
         require(page_id in page_ids and question not in queries, f"Invalid or duplicate fan-out query: {question}")
@@ -219,13 +237,187 @@ def verify_or_write(outputs, build_dir, write):
                 require(target.is_file() and target.read_bytes() == expected, f"Missing or stale AEO output: {target}")
 
 
+def _word_count(text: str) -> int:
+    return len(re.findall(r"\S+", text or ""))
+
+
+def _visible_text(node) -> str:
+    clone = BeautifulSoup(str(node), "html.parser")
+    for tag in clone(["script", "style", "template", "noscript"]):
+        tag.decompose()
+    return re.sub(r"\s+", " ", clone.get_text(" ", strip=True)).strip()
+
+
+def lint_master_html(html_text: str, rel_label: str, blacklist: list[str]) -> list[str]:
+    """Deterministic Master AEO DOM audit for a single built HTML document."""
+    if BeautifulSoup is None:
+        raise RuntimeError("beautifulsoup4 is required for Master AEO HTML linting")
+
+    errors: list[str] = []
+    soup = BeautifulSoup(html_text, "html.parser")
+
+    # 1. Global WebMCP safety: forbid toolautosubmit anywhere in any <form>.
+    for form in soup.find_all("form"):
+        if form.has_attr("toolautosubmit"):
+            errors.append(f"{rel_label}: <form> contains forbidden 'toolautosubmit' attribute")
+
+    # 2. Global stale_blacklist check on visible document text.
+    body_text = _visible_text(soup.body or soup)
+    body_folded = body_text.casefold()
+    for phrase in blacklist:
+        normalized_phrase = " ".join(phrase.split()).casefold()
+        if normalized_phrase and normalized_phrase in body_folded:
+            errors.append(f"{rel_label}: stale_blacklist match found: {phrase!r}")
+
+    # 3. Required <main> and <article> landmarks.
+    main_el = soup.find("main")
+    if main_el is None:
+        errors.append(f"{rel_label}: missing <main> landmark")
+    article_el = main_el.find("article") if main_el is not None else soup.find("article")
+    if article_el is None:
+        errors.append(f"{rel_label}: missing <article> landmark inside <main>")
+    else:
+        # 4. Header freshness ("Last updated") and BLUF word ceiling (<= 110 words).
+        header_el = article_el.find("header")
+        if header_el is None:
+            errors.append(f"{rel_label}: missing <header> inside <article>")
+        else:
+            header_text = _visible_text(header_el)
+            if not LAST_UPDATED_RE.search(header_text):
+                errors.append(f"{rel_label}: missing 'Last updated' freshness stamp inside <article><header>")
+            bluf_el = header_el.find(attrs={"class": re.compile(r"\baeo-bluf\b")}) or header_el.find("p")
+            if bluf_el is not None:
+                bluf_words = _word_count(_visible_text(bluf_el))
+                if bluf_words > MAX_BLUF_WORDS:
+                    errors.append(f"{rel_label}: BLUF exceeds {MAX_BLUF_WORDS} words ({bluf_words} words)")
+
+        # 5. Direct/content <section> checks inside <article>: permanent id, <=400 words, lead <p> 35-155 words.
+        sections = article_el.find_all("section")
+        for idx, sec in enumerate(sections, start=1):
+            if sec.has_attr("hidden") or sec.get("aria-hidden") == "true":
+                continue
+            sec_id = (sec.get("id") or "").strip()
+            if not sec_id or not SLUG.fullmatch(sec_id):
+                errors.append(f"{rel_label}: <section> #{idx} missing valid permanent kebab-case id (got {sec_id!r})")
+            sec_text = _visible_text(sec)
+            sec_words = _word_count(sec_text)
+            if sec_words > MAX_WORDS:
+                errors.append(f"{rel_label}: <section id='{sec_id}'> exceeds {MAX_WORDS} words ({sec_words} words)")
+
+            # Check lead <p> on editorial CITABLE sections (skip interactive-only calculator widget sections marked data-aeo-interactive="true").
+            if sec.get("data-aeo-interactive") != "true":
+                lead_p = sec.find("p")
+                if lead_p is not None:
+                    lead_words = _word_count(_visible_text(lead_p))
+                    if lead_words < MIN_LEAD_WORDS or lead_words > MAX_LEAD_WORDS:
+                        errors.append(
+                            f"{rel_label}: <section id='{sec_id}'> lead <p> has {lead_words} words "
+                            f"(required {MIN_LEAD_WORDS}–{MAX_LEAD_WORDS} words)"
+                        )
+
+        # 6. Every <table> inside <article> must have <caption> and <= 10 tbody rows.
+        for t_idx, table in enumerate(article_el.find_all("table"), start=1):
+            caption = table.find("caption")
+            if caption is None or not _visible_text(caption):
+                errors.append(f"{rel_label}: <table> #{t_idx} missing non-empty <caption>")
+            tbody = table.find("tbody")
+            rows = tbody.find_all("tr") if tbody is not None else [
+                tr for tr in table.find_all("tr") if tr.find("td") is not None
+            ]
+            if len(rows) > MAX_TABLE_TBODY_ROWS:
+                errors.append(
+                    f"{rel_label}: <table> #{t_idx} has {len(rows)} tbody rows (max {MAX_TABLE_TBODY_ROWS})"
+                )
+
+    # 7. Required valid application/ld+json script.
+    ld_scripts = soup.find_all("script", attrs={"type": re.compile(r"^application/ld\+json$", re.I)})
+    if not ld_scripts:
+        errors.append(f"{rel_label}: missing <script type='application/ld+json'> structured data")
+    else:
+        for s_idx, script in enumerate(ld_scripts, start=1):
+            raw = (script.string or script.get_text() or "").strip()
+            try:
+                parsed_json = json.loads(raw)
+                if not isinstance(parsed_json, (dict, list)):
+                    errors.append(f"{rel_label}: JSON-LD block #{s_idx} must be a JSON object or array")
+            except Exception as exc:
+                errors.append(f"{rel_label}: JSON-LD block #{s_idx} invalid JSON ({exc})")
+
+    return errors
+
+
+def run_master_lint(config_path: Path, dist_dir: Path) -> list[str]:
+    config = json.loads(config_path.read_text(encoding="utf-8"))
+    dist_resolved = dist_dir.resolve(strict=True)
+    global_blacklist = list(config.get("stale_blacklist", []))
+
+    targets: list[tuple[Path, list[str]]] = []
+    pages = config.get("pages")
+    if isinstance(pages, list) and pages:
+        for page in pages:
+            page_blacklist = global_blacklist + list(page.get("stale_blacklist", []))
+            if page.get("file"):
+                p = (dist_resolved / page["file"]).resolve()
+                if not p.is_file():
+                    return [f"Missing configured HTML file: {page['file']}"]
+                targets.append((p, page_blacklist))
+            elif page.get("path"):
+                route = page["path"]
+                cands = (
+                    [dist_resolved / "index.html"]
+                    if route == "/"
+                    else [
+                        dist_resolved / route.strip("/") / "index.html",
+                        dist_resolved / f"{route.strip('/')}.html",
+                    ]
+                )
+                found = next((c.resolve() for c in cands if c.is_file()), None)
+                if found is None:
+                    return [f"Missing built HTML for route {route}"]
+                targets.append((found, page_blacklist))
+    else:
+        skip_dirs = {"_aeo_kv", "_next", "assets", "static"}
+        for html_path in sorted(dist_resolved.rglob("*.html")):
+            rel_parts = set(html_path.relative_to(dist_resolved).parts[:-1])
+            if rel_parts & skip_dirs:
+                continue
+            if html_path.name in {"404.html", "500.html"}:
+                continue
+            targets.append((html_path.resolve(), global_blacklist))
+
+    if not targets:
+        return [f"No HTML files found in {dist_resolved}"]
+
+    all_errors: list[str] = []
+    for html_path, blacklist in targets:
+        rel_label = html_path.relative_to(dist_resolved).as_posix()
+        html_text = html_path.read_text(encoding="utf-8-sig")
+        all_errors.extend(lint_master_html(html_text, rel_label, blacklist))
+    return all_errors
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--config", type=Path, required=True)
-    parser.add_argument("--build-dir", type=Path, required=True)
-    parser.add_argument("--write", action="store_true", help="Generate outputs. The default verifies existing outputs.")
+    parser.add_argument("--config", type=Path, default=Path("aeo.config.json"))
+    parser.add_argument("--build-dir", "--dist-dir", dest="build_dir", type=Path, required=True)
+    parser.add_argument("--write", action="store_true", help="Generate v1 outputs. The default verifies existing outputs.")
+    parser.add_argument("--mode", choices=["auto", "master", "v1"], default="auto")
     args = parser.parse_args()
     try:
+        raw_cfg = json.loads(args.config.read_text(encoding="utf-8"))
+        mode = args.mode
+        if mode == "auto":
+            mode = "master" if (raw_cfg.get("master_checks") or raw_cfg.get("version") == 2 or "stale_blacklist" in raw_cfg) else "v1"
+
+        if mode == "master":
+            errors = run_master_lint(args.config, args.build_dir)
+            if errors:
+                for err in errors:
+                    print(f"AEO LINT FAIL: {err}", file=sys.stderr)
+                raise SystemExit(1)
+            print(f"AEO Master lint PASSED for {raw_cfg.get('origin', args.build_dir)}")
+            return
+
         config, facts = load_config(args.config)
         build_dir = args.build_dir.resolve(strict=True)
         outputs = render(config, facts, build_dir)

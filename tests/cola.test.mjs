@@ -1,10 +1,13 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import {
   quarterAverage, roundColaFraction, colaFromQuarterAverages,
   ssaRoundBenefit, projectBenefit, usd, usdCents, signedUsd,
   parseAmount, roundColaPercent, LIMITS, determinationCycleYear,
   validateBenefit, validatePartB, validateColaPercent, reconcileCola,
+  CMS_2026_PART_B_STANDARD, CMS_2027_PART_B_STANDARD,
+  IRMAA_2027_TIERS, getIrmaa2027Tier, matchIrmaa2027Tier, buildWebMcpColaPayload,
 } from "../src/assets/js/lib/cola-core.js";
 
 test("quarterAverage averages three months", () => {
@@ -271,4 +274,68 @@ test("worked examples re-price by formula for whatever the confirmed figure turn
     assert.equal(r.newGross, Math.floor(2071 * (1 + cola / 100)));
     assert.equal(r.grossIncrease, r.newGross - 2071);
   }
+});
+
+test("CMS 2027 reconciliation default: $2,000 gross at 3.6% COLA with $202.90 -> $209.40 Part B", () => {
+  assert.equal(CMS_2026_PART_B_STANDARD, 202.9);
+  assert.equal(CMS_2027_PART_B_STANDARD, 209.4);
+  const r = projectBenefit({
+    priorGross: 2000,
+    colaPercent: 3.6,
+    priorPartB: CMS_2026_PART_B_STANDARD,
+    newPartB: CMS_2027_PART_B_STANDARD,
+  });
+  assert.equal(r.newGross, 2072);
+  assert.equal(r.grossIncrease, 72);
+  assert.equal(r.partBIncrease, 6.5);
+  assert.equal(r.priorNet, 1797.1);
+  assert.equal(r.newNet, 1862.6);
+  assert.equal(r.netIncrease, 65.5);
+  assert.equal(r.netIncreaseAnnual, 786);
+  assert.equal(signedUsd(r.grossIncrease, true), "+$72.00");
+  assert.equal(signedUsd(r.netIncrease, true), "+$65.50");
+  assert.equal(signedUsd(r.netIncreaseAnnual, true), "+$786.00");
+});
+
+test("6-tier 2027 IRMAA schedule matches CMS part-b-irmaa-2027.csv", () => {
+  const expected = [209.4, 293.1, 418.8, 544.4, 670.0, 711.8];
+  assert.equal(IRMAA_2027_TIERS.length, 6);
+  assert.deepEqual(IRMAA_2027_TIERS.map((t) => t.totalMonthly), expected);
+  assert.equal(getIrmaa2027Tier("tier1").totalMonthly, 209.4);
+  assert.equal(getIrmaa2027Tier("tier6").totalMonthly, 711.8);
+  assert.equal(matchIrmaa2027Tier(209.4), "tier1");
+  assert.equal(matchIrmaa2027Tier(418.8), "tier3");
+  assert.equal(matchIrmaa2027Tier(250.0), "custom");
+});
+
+test("WebMCP payload returns deterministic 2027 COLA + Part B + IRMAA JSON", () => {
+  const payload = buildWebMcpColaPayload({
+    priorGross: 2000,
+    colaPercent: 3.6,
+    priorPartB: 202.9,
+    newPartB: 209.4,
+    irmaaTier: "tier1",
+  });
+  assert.deepEqual(payload, {
+    gross2026: 2000,
+    colaPct: 3.6,
+    gross2027: 2072,
+    grossIncreaseMonthly: 72,
+    partB2026: 202.9,
+    partB2027: 209.4,
+    irmaaTier: "tier1",
+    netIncreaseMonthly: 65.5,
+    netIncreaseAnnual: 786,
+    netDeposit2027: 1862.6,
+  });
+});
+
+test("cola-calculator.html defaults to 2027 Part B, wires 6-tier IRMAA and WebMCP without toolautosubmit", () => {
+  const html = readFileSync(new URL("../src/pages/cola-calculator.html", import.meta.url), "utf8");
+  assert.match(html, /id="f-partb-next"[^>]*value="\{\{PART_B_PREMIUM_NEXT\}\}"/);
+  assert.match(html, /id="f-irmaa-tier"/);
+  assert.match(html, /toolname="calculate_2027_net_social_security_cola"/);
+  assert.match(html, /tooldescription="/);
+  assert.match(html, /toolparamdescription="/);
+  assert.doesNotMatch(html, /toolautosubmit/i);
 });

@@ -1,0 +1,60 @@
+name: Master AEO Gate
+
+on:
+  push:
+    branches-ignore: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  aeo-gate:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: ".nvmrc"
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Python AEO dependencies
+        run: python -m pip install --upgrade pip beautifulsoup4 httpx
+
+      - name: Run unit tests
+        run: npm test
+
+      - name: Build static site
+        env:
+          SITE_URL: ${{ vars.SITE_URL }}
+        run: npm run build
+
+      - name: Compile CITABLE Markdown mirrors and kv_upload.json
+        run: python scripts/compile_md_mirrors.py --config aeo.config.json --dist-dir dist
+
+      - name: Run Master AEO deterministic build linter
+        run: python scripts/aeo_build_linter.py --config aeo.config.json --dist-dir dist --mode master
+
+      - name: Run Gemini cosine similarity gate
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: python scripts/aeo_cosine_gate.py --config aeo.config.json --dist-dir dist
+
+      - name: Upload kv_upload.json artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: aeo-kv-upload
+          path: dist/_aeo_kv/kv_upload.json
+          retention-days: 7
+          if-no-files-found: error
