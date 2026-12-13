@@ -12,7 +12,11 @@ from urllib.parse import urlsplit
 
 SLUG = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*\Z")
 ROUTE = re.compile(r"/(?:[a-z0-9-]+(?:/[a-z0-9-]+)*/?)?\Z")
-BLOCK = {"p", "li", "h1", "h2", "h3", "h4", "h5", "h6", "tr", "caption", "br"}
+BLOCK = {
+    "address", "article", "aside", "blockquote", "br", "caption", "dd", "details", "div",
+    "dl", "dt", "figcaption", "figure", "footer", "h1", "h2", "h3", "h4", "h5", "h6",
+    "header", "hr", "li", "main", "nav", "ol", "p", "pre", "section", "summary", "table", "tr", "ul",
+}
 VOID = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "param", "source", "track", "wbr"}
 SKIP = {"script", "style", "template", "form", "noscript"}
 MAX_WORDS = 400
@@ -118,19 +122,17 @@ class SourceSection(HTMLParser):
             self.noindex |= bool(re.search(r"\b(?:noindex|none)\b", attrs.get("content") or "", re.I))
         if tag == "link" and "canonical" in (attrs.get("rel") or "").lower().split():
             self.canonicals.append(attrs.get("href"))
-        if attrs.get("id") == self.section_id:
+        parent_hidden = bool(self.stack and self.stack[-1][1])
+        parent_selected = bool(self.stack and self.stack[-1][2])
+        hidden = parent_hidden or tag in SKIP or "hidden" in attrs or attrs.get("aria-hidden") == "true"
+        matches = attrs.get("id") == self.section_id
+        if matches:
             self.found += 1
-            require(tag not in VOID and tag not in SKIP, f"Section is not a visible container: {self.section_id}")
-            if not self.stack:
-                self.stack.append((tag, "hidden" in attrs or attrs.get("aria-hidden") == "true"))
-                return
-        if not self.stack:
-            return
-
-        hidden = self.stack[-1][1] or tag in SKIP or "hidden" in attrs or attrs.get("aria-hidden") == "true"
+            require(tag not in VOID and not hidden, f"Section is not a visible container: {self.section_id}")
+        selected = matches or parent_selected
         if tag not in VOID:
-            self.stack.append((tag, hidden))
-        if hidden:
+            self.stack.append((tag, hidden, selected))
+        if hidden or not selected:
             return
         if tag == "a" and attrs.get("href"):
             self.links.add(attrs["href"])
@@ -145,14 +147,15 @@ class SourceSection(HTMLParser):
 
     def handle_endtag(self, tag):
         for index in range(len(self.stack) - 1, -1, -1):
-            if self.stack[index][0] == tag:
-                if tag in BLOCK and not self.stack[index][1]:
+            opened_tag, hidden, selected = self.stack[index]
+            if opened_tag == tag:
+                if tag in BLOCK and selected and not hidden:
                     self.parts.append("\n")
                 del self.stack[index:]
                 break
 
     def handle_data(self, data):
-        if self.stack and not self.stack[-1][1]:
+        if self.stack and self.stack[-1][2] and not self.stack[-1][1]:
             self.parts.append(re.sub(r"\s+", " ", data))
 
 
@@ -175,7 +178,8 @@ def render(config, facts, build_dir):
         require(parsed.canonicals == [canonical], f"Expected exactly one canonical for {page['path']}: {canonical}")
         require(not parsed.noindex, f"Cannot mirror a noindex page: {page['path']}")
         require(not parsed.autosubmit, f"WebMCP form autosubmit is enabled: {page['path']}")
-        require(parsed.found == 1 and not parsed.stack, f"Expected exactly one complete section: {page['section']}")
+        require(parsed.found == 1 and not any(selected for _, _, selected in parsed.stack),
+                f"Expected exactly one complete section: {page['section']}")
         require(all(parsed.tables), f"Missing table caption: {page['path']}")
         lines = [line.strip(" |") for line in "".join(parsed.parts).splitlines() if line.strip(" |")]
         words = " ".join(" ".join(lines).split())
