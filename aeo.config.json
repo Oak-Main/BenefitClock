@@ -1,0 +1,56 @@
+{
+  "version": 1,
+  "name": "BenefitDial",
+  "origin": "https://benefitdial.com",
+  "description": "Independent Medicare and Social Security planning guides.",
+  "pages": [
+    {
+      "id": "medicare-part-b-2027",
+      "path": "/guides/medicare-premiums-2027",
+      "file": "guides/medicare-premiums-2027.html",
+      "section": "official-part-b-amounts",
+      "title": "2027 Medicare Part B premium and deductible",
+      "description": "CMS amounts, effective dates and comparison with 2026.",
+      "fact_ids": [
+        "medicare-part-b-premium-2027",
+        "medicare-part-b-deductible-2027"
+      ],
+      "stale_blacklist": [
+        "official for 2027: the standard part b premium is $202.90",
+        "with a $283 annual deductible, up $9"
+      ]
+    }
+  ],
+  "canonical_facts": [
+    {
+      "id": "medicare-part-b-premium-2027",
+      "value": "$209.40 per month",
+      "jurisdiction": "United States",
+      "applies_to": "2027 standard Medicare Part B monthly premium",
+      "effective_on": "2027-01-01",
+      "source_url": "https://www.cms.gov/newsroom/fact-sheets/2027-medicare-parts-b-premiums-deductibles",
+      "source_title": "CMS 2027 Medicare Parts A and B premiums and deductibles",
+      "verified_on": "2026-12-13"
+    },
+    {
+      "id": "medicare-part-b-deductible-2027",
+      "value": "$292 annual deductible",
+      "jurisdiction": "United States",
+      "applies_to": "2027 Medicare Part B annual deductible",
+      "effective_on": "2027-01-01",
+      "source_url": "https://www.cms.gov/newsroom/fact-sheets/2027-medicare-parts-b-premiums-deductibles",
+      "source_title": "CMS 2027 Medicare Parts A and B premiums and deductibles",
+      "verified_on": "2026-12-13"
+    }
+  ],
+  "fanout_queries": [
+    {
+      "query": "What is the standard Medicare Part B premium for 2027?",
+      "page_id": "medicare-part-b-2027"
+    },
+    {
+      "query": "What is the Part B deductible for 2027?",
+      "page_id": "medicare-part-b-2027"
+    }
+  ]
+}
