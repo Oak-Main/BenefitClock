@@ -218,3 +218,17 @@ test("nonrenewal SEP start comes from aep.csv and must follow the AEP in Decembe
   assert.throws(() => deriveAep(toRows([H, r("2027-01-08")].join("\n"))), /nonrenewal_sep_start/);
   assert.equal(derive(row()).nonrenewalSepStartLabel, null);
 });
+
+// Official destination confirmed on Medicare.gov's Helpful tools page, retrieved 2026-12-06:
+// https://www.medicare.gov/basics/get-started-with-medicare/using-medicare/helpful-tools
+test("week two sends drug and pharmacy comparison to Medicare and keeps the local plan CTA", () => {
+  const src = readFileSync(join(PAGES, "open-enrollment.html"), "utf8");
+  const drugStep = src.match(/<label class="oeh-check"><input type="checkbox" data-item="w2a">[\s\S]*?<\/label>/)?.[0];
+  assert.ok(drugStep, "the saved-state w2a checklist control must remain present");
+  assert.match(drugStep, /href="https:\/\/www\.medicare\.gov\/plan-compare\/"/);
+  assert.match(drugStep, /rel="nofollow noopener" target="_blank">Medicare Plan Finder<\/a>/);
+  assert.doesNotMatch(drugStep, /href="\/medicare-plan-changes"/);
+
+  const week2 = src.slice(src.indexOf('data-week="2"'), src.indexOf('data-week="3"'));
+  assert.match(week2, /<a class="oeh-week__link" href="\/medicare-plan-changes">Open the plan-comparison tool &rarr;<\/a>/);
+});

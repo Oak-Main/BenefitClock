@@ -41,6 +41,14 @@ jobs:
           # runtime that produced the artifact being shipped.
           node-version-file: ".nvmrc"
 
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Python AEO dependencies
+        run: python -m pip install --upgrade pip beautifulsoup4 httpx
+
       # The project has zero runtime/dev dependencies, so there is nothing to install.
       - name: Unit tests (COLA + plan-diff logic)
         run: node --test
@@ -58,6 +66,11 @@ jobs:
           # default; build.mjs rejects anything that is not an absolute origin.
           SITE_URL: ${{ vars.SITE_URL }}
         run: npm run build
+
+      - name: Build and verify public AEO mirrors
+        run: |
+          python scripts/compile_md_mirrors.py --config aeo.config.json --dist-dir dist
+          python scripts/aeo_build_linter.py --config aeo.config.json --dist-dir dist --mode master
 
       - name: Sanity-check the build output
         run: |

@@ -335,6 +335,13 @@ function build() {
     AEP_SEASON_YEAR: requireFigure(aep.seasonYear, "AEP_SEASON_YEAR", "No row with status=current in src/data/aep.csv."),
     AEP_COVERAGE_YEAR: requireFigure(aep.coverageYear, "AEP_COVERAGE_YEAR", "No row with status=current in src/data/aep.csv."),
     AEP_WINDOW_START: requireFigure(aep.windowStartLabel, "AEP_WINDOW_START", "The current row in src/data/aep.csv needs a window_start."),
+    // Publish the retrospective wording once the end date has passed throughout
+    // the US and its territories. This is a copy decision, not a filing cutoff.
+    AEP_FALL_SUMMARY: new Intl.DateTimeFormat("en-CA", {
+      timeZone: "Pacific/Pago_Pago", year: "numeric", month: "2-digit", day: "2-digit",
+    }).format(new Date()) > aep.windowEnd
+      ? `Medicare’s fall Open Enrollment ended ${aep.windowEndLong}.`
+      : `Medicare’s fall Open Enrollment runs ${aep.windowRangeLong}.`,
     AEP_WINDOW_END: requireFigure(aep.windowEndLabel, "AEP_WINDOW_END", "The current row in src/data/aep.csv needs a window_end."),
     AEP_WINDOW_END_LONG: requireFigure(aep.windowEndLong, "AEP_WINDOW_END_LONG", "The current row in src/data/aep.csv needs a window_end."),
     AEP_WINDOW_RANGE: requireFigure(aep.windowRange, "AEP_WINDOW_RANGE", "The current row in src/data/aep.csv needs window_start and window_end."),

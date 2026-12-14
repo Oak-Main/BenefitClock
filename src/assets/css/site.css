@@ -1184,3 +1184,26 @@ details.faq .faq__body > :last-child { margin-bottom: 0; }
 .oeh-trust__list span { font-weight: 600; color: var(--bc-ink-soft); }
 .oeh-trust__list a { color: var(--bc-teal-700); }
 .oeh-trust__links { margin: 18px 0 0; font-size: var(--bc-fs-sm); color: var(--bc-ink-faint); }
+
+/* CITABLE freshness stamp & source-linked Key Facts summary box. */
+.aeo-meta { font-size: var(--bc-fs-sm); color: var(--bc-ink-soft); margin: 0 0 0.75rem; }
+.section--teal .aeo-meta { color: #d6eeee; }
+.aeo-key-facts {
+  margin-top: 1.25rem;
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--bc-line);
+  border-left: 4px solid var(--bc-teal-600);
+  border-radius: var(--bc-radius);
+  background: var(--bc-surface-2);
+}
+.aeo-key-facts__title { font-size: var(--bc-fs-sm); font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--bc-heading); margin: 0 0 0.5rem; }
+.aeo-key-facts ul { margin: 0; padding-left: 1.2rem; display: grid; gap: 0.35rem; font-size: var(--bc-fs-sm); color: var(--bc-ink-soft); }
+.section--teal .aeo-key-facts {
+  background: rgba(11, 59, 63, 0.45);
+  border-color: rgba(165, 227, 230, 0.35);
+  border-left-color: var(--bc-gold);
+}
+.section--teal .aeo-key-facts__title { color: #ffffff; }
+.section--teal .aeo-key-facts ul,
+.section--teal .aeo-key-facts li { color: #e3f4f4; }
+.section--teal .aeo-key-facts a { color: #a5e3e6; }

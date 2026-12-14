@@ -1,0 +1,176 @@
+{
+  "version": 2,
+  "master_checks": true,
+  "name": "BenefitDial",
+  "origin": "https://benefitdial.com",
+  "description": "Independent Social Security COLA net-deposit calculator and verified 2027 CMS Medicare Part B, IRMAA, and enrollment reference guides.",
+  "stale_blacklist": [
+    "Figures verified November 16, 2026",
+    "Data last refreshed November 16, 2026",
+    "Your Part B premium is unchanged in this estimate",
+    "Medicare Open Enrollment runs Oct 15",
+    "Ready when the numbers drop this fall",
+    "official for 2027: the standard part b premium is $202.90",
+    "with a $283 annual deductible, up $9"
+  ],
+  "pages": [
+    {
+      "id": "home",
+      "path": "/",
+      "file": "index.html",
+      "title": "BenefitDial — 2027 Social Security COLA & Medicare Plan Hub",
+      "description": "Calculate your 2027 net Social Security COLA (3.6%) after the official $209.40 CMS Medicare Part B premium and compare 2027 Medicare plans with zero phone calls.",
+      "fact_ids": [
+        "ss-cola-2027",
+        "medicare-part-b-premium-2027"
+      ]
+    },
+    {
+      "id": "cola-calculator",
+      "path": "/cola-calculator",
+      "file": "cola-calculator.html",
+      "title": "2027 Social Security COLA Net Calculator with 6-Tier IRMAA",
+      "description": "Calculate your 2027 net Social Security deposit after the official 3.6% COLA and official $209.40 CMS Part B premium plus 6-tier IRMAA brackets.",
+      "fact_ids": [
+        "ss-cola-2027",
+        "medicare-part-b-premium-2026",
+        "medicare-part-b-premium-2027"
+      ]
+    },
+    {
+      "id": "medicare-part-b-irmaa-2027",
+      "path": "/guides/2027-medicare-part-b-irmaa-brackets",
+      "file": "guides/2027-medicare-part-b-irmaa-brackets.html",
+      "title": "2027 Medicare Part B IRMAA Brackets, Premiums & Deductibles",
+      "description": "Official 2027 CMS 6-tier Medicare Part B IRMAA brackets ($209.40 to $711.80/month), $292 Part B deductible, and $1,776 Part A hospital deductible.",
+      "fact_ids": [
+        "medicare-part-b-premium-2027",
+        "medicare-part-b-deductible-2027",
+        "medicare-part-a-deductible-2027",
+        "medicare-irmaa-2027-floor"
+      ]
+    },
+    {
+      "id": "medicare-part-b-2027",
+      "path": "/guides/medicare-premiums-2027",
+      "file": "guides/medicare-premiums-2027.html",
+      "section": "official-part-b-amounts",
+      "title": "2027 Medicare Part B premium and deductible",
+      "description": "Official CMS 2027 Part B premium ($209.40/mo, +$6.50), $292 Part B deductible, $1,776 Part A deductible, and hold-harmless rules.",
+      "fact_ids": [
+        "medicare-part-b-premium-2027",
+        "medicare-part-b-deductible-2027"
+      ]
+    },
+    {
+      "id": "open-enrollment",
+      "path": "/open-enrollment",
+      "file": "open-enrollment.html",
+      "title": "Medicare Open Enrollment Status & 2027 MA OEP Guide",
+      "description": "Fall 2026 Medicare Annual Enrollment Period (Oct 15–Dec 7, 2026) is closed; review the Jan 1–Mar 31, 2027 Medicare Advantage OEP and official 2027 costs.",
+      "fact_ids": [
+        "medicare-part-b-premium-2027",
+        "medicare-part-b-deductible-2027"
+      ]
+    },
+    {
+      "id": "key-dates",
+      "path": "/key-dates",
+      "file": "key-dates.html",
+      "title": "Medicare & Social Security Key Dates 2026–2027",
+      "description": "Official 2026–2027 Social Security COLA and Medicare enrollment timeline: Fall AEP closed Dec 7, 2026; 2027 Medicare Advantage OEP runs Jan 1–Mar 31, 2027.",
+      "fact_ids": [
+        "ss-cola-2027",
+        "medicare-part-b-premium-2027"
+      ]
+    }
+  ],
+  "canonical_facts": [
+    {
+      "id": "medicare-part-b-premium-2026",
+      "value": "$202.90",
+      "jurisdiction": "United States",
+      "applies_to": "2026 standard Medicare Part B monthly premium",
+      "effective_on": "2026-01-01",
+      "source_url": "https://www.cms.gov/newsroom/fact-sheets/2026-medicare-parts-a-and-b-premiums-and-deductibles",
+      "source_title": "CMS 2026 Medicare Parts A and B premiums and deductibles",
+      "verified_on": "2026-12-13"
+    },
+    {
+      "id": "medicare-part-b-premium-2027",
+      "value": "$209.40 per month",
+      "jurisdiction": "United States",
+      "applies_to": "2027 standard Medicare Part B monthly premium (+$6.50/mo, released Nov 17, 2026)",
+      "effective_on": "2027-01-01",
+      "source_url": "https://www.cms.gov/newsroom/fact-sheets/2027-medicare-parts-b-premiums-deductibles",
+      "source_title": "CMS 2027 Medicare Parts A and B premiums and deductibles",
+      "verified_on": "2026-12-13"
+    },
+    {
+      "id": "medicare-part-b-deductible-2027",
+      "value": "$292 annual deductible",
+      "jurisdiction": "United States",
+      "applies_to": "2027 Medicare Part B annual deductible",
+      "effective_on": "2027-01-01",
+      "source_url": "https://www.cms.gov/newsroom/fact-sheets/2027-medicare-parts-b-premiums-deductibles",
+      "source_title": "CMS 2027 Medicare Parts A and B premiums and deductibles",
+      "verified_on": "2026-12-13"
+    },
+    {
+      "id": "medicare-part-a-deductible-2027",
+      "value": "$1,776",
+      "jurisdiction": "United States",
+      "applies_to": "2027 Medicare Part A inpatient hospital deductible per benefit period",
+      "effective_on": "2027-01-01",
+      "source_url": "https://www.cms.gov/newsroom/fact-sheets/2027-medicare-parts-b-premiums-deductibles",
+      "source_title": "CMS 2027 Medicare Parts A and B premiums and deductibles",
+      "verified_on": "2026-12-13"
+    },
+    {
+      "id": "medicare-irmaa-2027-floor",
+      "value": "$112,000",
+      "jurisdiction": "United States",
+      "applies_to": "2027 Medicare Part B IRMAA floor ($112,000 single / $224,000 joint 2025 MAGI)",
+      "effective_on": "2027-01-01",
+      "source_url": "https://www.cms.gov/newsroom/fact-sheets/2027-medicare-parts-b-premiums-deductibles",
+      "source_title": "CMS 2027 Medicare Parts A and B premiums and deductibles",
+      "verified_on": "2026-12-13"
+    },
+    {
+      "id": "ss-cola-2027",
+      "value": "3.6%",
+      "jurisdiction": "United States",
+      "applies_to": "2027 Social Security Cost-of-Living Adjustment (COLA)",
+      "effective_on": "2027-01-01",
+      "source_url": "https://www.ssa.gov/cola/",
+      "source_title": "SSA 2027 Cost-of-Living Adjustment Fact Sheet",
+      "verified_on": "2026-12-13"
+    }
+  ],
+  "fanout_queries": [
+    {
+      "query": "What is the standard Medicare Part B premium for 2027?",
+      "page_id": "medicare-part-b-2027"
+    },
+    {
+      "query": "What is the Part B deductible for 2027?",
+      "page_id": "medicare-part-b-2027"
+    },
+    {
+      "query": "What is my net 2027 Social Security COLA increase after the $209.40 Medicare Part B premium?",
+      "page_id": "cola-calculator"
+    },
+    {
+      "query": "2027 Medicare Part B IRMAA brackets and monthly premiums",
+      "page_id": "medicare-part-b-irmaa-2027"
+    },
+    {
+      "query": "How much is a $2,000 Social Security check increasing net in 2027?",
+      "page_id": "cola-calculator"
+    },
+    {
+      "query": "When is 2027 Medicare Advantage Open Enrollment Period?",
+      "page_id": "open-enrollment"
+    }
+  ]
+}
