@@ -15,7 +15,7 @@ changefreq: monthly
     <div class="wrap">
       <div class="eyebrow">Guide · Official 2027 CMS Medicare Costs</div>
       <h1>2027 Medicare Part B IRMAA brackets, premiums &amp; deductibles</h1>
-      <p class="aeo-meta">Last updated: <time datetime="2026-12-13">2026-12-13</time> · Reconciled with CMS November 17, 2026 Part A &amp; B release and 2027 SSA 3.6% COLA.</p>
+      <p class="aeo-meta">Last updated: <time datetime="{{PAGE_MODIFIED}}">{{PAGE_MODIFIED}}</time> · Reconciled with CMS November 17, 2026 Part A &amp; B release and 2027 SSA 3.6% COLA.</p>
       <p class="lead prose aeo-bluf">CMS set the official 2027 standard Medicare Part B monthly premium at <strong>${{PART_B_PREMIUM_NEXT}}</strong> (up $6.50 from ${{PART_B_PREMIUM}} in 2026), with six IRMAA income tiers spanning <strong>$209.40 to $711.80 per month</strong> starting above <strong>$112,000</strong> for individual filers and <strong>$224,000</strong> for married joint filers based on 2025 modified adjusted gross income (MAGI). CMS also set the 2027 Part B annual deductible at <strong>${{PART_B_DEDUCTIBLE_NEXT}}</strong> and the Part A inpatient hospital deductible at <strong>$1,776</strong>.</p>
       <aside class="aeo-key-facts prose" aria-label="Key facts">
         <div class="aeo-key-facts__title">Key 2027 Medicare Part B &amp; IRMAA Facts</div>
@@ -269,15 +269,12 @@ changefreq: monthly
   "articleSection": "Medicare costs",
   "inLanguage": "en-US",
   "isAccessibleForFree": true,
-  "datePublished": "2026-12-13",
-  "dateModified": "2026-12-13",
+  "datePublished": "{{PAGE_PUBLISHED}}",
+  "dateModified": "{{PAGE_MODIFIED}}",
   "image": "{{SITE_URL}}/assets/img/og-default.png",
-  "author": { "@id": "{{SITE_URL}}/#org" },
-  "publisher": { "@id": "{{SITE_URL}}/#org" },
-  "mainEntityOfPage": {
-    "@type": "WebPage",
-    "@id": "{{SITE_URL}}/guides/2027-medicare-part-b-irmaa-brackets"
-  }
+  "author": { "@type": "Organization", "@id": "{{SITE_URL}}/#org", "name": "{{SITE_NAME}}", "url": "{{SITE_URL}}/" },
+  "publisher": { "@type": "Organization", "@id": "{{SITE_URL}}/#org", "name": "{{SITE_NAME}}", "url": "{{SITE_URL}}/" },
+  "mainEntityOfPage": "{{SITE_URL}}/guides/2027-medicare-part-b-irmaa-brackets"
 }
 </script>
 <script type="application/ld+json">

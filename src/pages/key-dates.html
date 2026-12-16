@@ -15,7 +15,7 @@ changefreq: monthly
     <div class="wrap">
       <div class="eyebrow">2026–{{CYCLE_YEAR}} Official Benefits Calendar · Fall AEP Closed</div>
       <h1>Key Medicare &amp; Social Security dates for 2026 into {{CYCLE_YEAR}}</h1>
-      <p class="aeo-meta">Last updated: <time datetime="2026-12-13">2026-12-13</time> · Fall {{AEP_SEASON_YEAR}} AEP is closed; spotlighting {{AEP_MA_OEP_RANGE_LONG}} MA OEP and January {{CYCLE_YEAR}} benefit start.</p>
+      <p class="aeo-meta">Last updated: <time datetime="{{PAGE_MODIFIED}}">{{PAGE_MODIFIED}}</time> · Fall {{AEP_SEASON_YEAR}} AEP is closed; spotlighting {{AEP_MA_OEP_RANGE_LONG}} MA OEP and January {{CYCLE_YEAR}} benefit start.</p>
       <p class="lead prose aeo-bluf"><strong>{{AEP_FALL_SUMMARY}}</strong> Both the official <strong>{{CYCLE_COLA}}% Social Security COLA</strong> and the official <strong>${{PART_B_PREMIUM_NEXT}}/month CMS Medicare Part B premium</strong> take effect in January {{CYCLE_YEAR}} alongside any AEP plan elections. Your next national enrollment window is the <strong>Medicare Advantage Open Enrollment Period ({{AEP_MA_OEP_RANGE_LONG}})</strong> for current Medicare Advantage enrollees.</p>
       <aside class="aeo-key-facts prose" aria-label="Key facts">
         <div class="aeo-key-facts__title">Verified 2026–2027 Key Dates &amp; Status</div>
@@ -153,14 +153,11 @@ changefreq: monthly
   "inLanguage": "en-US",
   "isAccessibleForFree": true,
   "datePublished": "{{PAGE_PUBLISHED}}",
-  "dateModified": "2026-12-13",
+  "dateModified": "{{PAGE_MODIFIED}}",
   "image": "{{SITE_URL}}/assets/img/og-key-dates.jpg",
-  "author": { "@id": "{{SITE_URL}}/#org" },
-  "publisher": { "@id": "{{SITE_URL}}/#org" },
-  "mainEntityOfPage": {
-    "@type": "WebPage",
-    "@id": "{{SITE_URL}}/key-dates"
-  }
+  "author": { "@type": "Organization", "@id": "{{SITE_URL}}/#org", "name": "{{SITE_NAME}}", "url": "{{SITE_URL}}/" },
+  "publisher": { "@type": "Organization", "@id": "{{SITE_URL}}/#org", "name": "{{SITE_NAME}}", "url": "{{SITE_URL}}/" },
+  "mainEntityOfPage": "{{SITE_URL}}/key-dates"
 }
 </script>
 <script type="application/ld+json">

@@ -16,7 +16,7 @@ scripts: open-enrollment.js
     <div class="wrap">
       <div class="eyebrow">Medicare Enrollment Status · Fall AEP Closed · 2027 MA OEP Next</div>
       <h1>Medicare Open Enrollment: Fall AEP Closed &amp; 2027 MA OEP Guide</h1>
-      <p class="aeo-meta">Last updated: <time datetime="2026-12-13">2026-12-13</time> · Fall {{AEP_SEASON_YEAR}} AEP ({{AEP_WINDOW_RANGE_LONG}}) is closed; 2027 MA OEP ({{AEP_MA_OEP_RANGE_LONG}}) and CMS Part B (${{PART_B_PREMIUM_NEXT}}) are active focus.</p>
+      <p class="aeo-meta">Last updated: <time datetime="{{PAGE_MODIFIED}}">{{PAGE_MODIFIED}}</time> · Fall {{AEP_SEASON_YEAR}} AEP ({{AEP_WINDOW_RANGE_LONG}}) is closed; 2027 MA OEP ({{AEP_MA_OEP_RANGE_LONG}}) and CMS Part B (${{PART_B_PREMIUM_NEXT}}) are active focus.</p>
       <p class="lead aeo-bluf"><strong>{{AEP_FALL_SUMMARY}}</strong> Plan choices made by {{AEP_WINDOW_END_LONG}} take effect {{AEP_COVERAGE_START_LONG}}. Your next nationwide window is the <strong>Medicare Advantage Open Enrollment Period ({{AEP_MA_OEP_RANGE_LONG}})</strong>, which gives current Medicare Advantage enrollees one chance to switch MA plans or return to Original Medicare. Beneficiaries facing a plan nonrenewal or qualifying life event may still use a <a href="https://www.medicare.gov/basics/get-started-with-medicare/get-more-coverage/joining-a-plan/special-enrollment-periods" rel="nofollow noopener" target="_blank">Special Enrollment Period</a>.</p>
       <aside class="aeo-key-facts prose" aria-label="Key facts">
         <div class="aeo-key-facts__title">2027 Medicare Enrollment &amp; Cost Status</div>
@@ -263,14 +263,21 @@ scripts: open-enrollment.js
   "inLanguage": "en-US",
   "isAccessibleForFree": true,
   "datePublished": "{{PAGE_PUBLISHED}}",
-  "dateModified": "2026-12-13",
+  "dateModified": "{{PAGE_MODIFIED}}",
   "image": "{{SITE_URL}}/assets/img/og-open-enrollment.jpg",
-  "author": { "@id": "{{SITE_URL}}/#org" },
-  "publisher": { "@id": "{{SITE_URL}}/#org" },
-  "mainEntityOfPage": {
-    "@type": "WebPage",
-    "@id": "{{SITE_URL}}/open-enrollment"
-  }
+  "author": { "@type": "Organization", "@id": "{{SITE_URL}}/#org", "name": "{{SITE_NAME}}", "url": "{{SITE_URL}}/" },
+  "publisher": { "@type": "Organization", "@id": "{{SITE_URL}}/#org", "name": "{{SITE_NAME}}", "url": "{{SITE_URL}}/" },
+  "mainEntityOfPage": "{{SITE_URL}}/open-enrollment"
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    { "@type": "ListItem", "position": 1, "name": "Home", "item": "{{SITE_URL}}/" },
+    { "@type": "ListItem", "position": 2, "name": "Open Enrollment", "item": "{{SITE_URL}}/open-enrollment" }
+  ]
 }
 </script>
 <script type="application/ld+json">

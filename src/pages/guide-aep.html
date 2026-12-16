@@ -15,6 +15,7 @@ changefreq: monthly
     <p class="eyebrow">Guides · Medicare Annual Enrollment</p>
     <h1>Medicare Open Enrollment {{AEP_SEASON_YEAR}}: dates, deadlines &amp; how it works</h1>
     <p class="lead prose">Every fall, Medicare gives you one main window to review your coverage and switch if something better fits. For this season it runs <strong>{{AEP_WINDOW_START}} through {{AEP_WINDOW_END_LONG}}</strong>, and anything you change takes effect <strong>{{AEP_COVERAGE_START_LONG}}</strong>. Here's exactly what you can do, how to get ready in about 20 minutes, and what noise to tune out.</p>
+    {{> last-updated}}
     <figure class="lead-fig">
       <img src="/assets/img/guide-aep.jpg" width="1600" height="900" loading="lazy" decoding="async" alt="An open blank weekly planner with a pen laid across it, maple leaves, and a mug of coffee at the edge of an autumn desk.">
     </figure>
@@ -179,12 +180,9 @@ changefreq: monthly
   "datePublished": "{{PAGE_PUBLISHED}}",
   "dateModified": "{{PAGE_MODIFIED}}",
   "image": "{{SITE_URL}}/assets/img/og-default.png",
-  "author": { "@id": "{{SITE_URL}}/#org" },
-  "publisher": { "@id": "{{SITE_URL}}/#org" },
-  "mainEntityOfPage": {
-    "@type": "WebPage",
-    "@id": "{{SITE_URL}}/guides/medicare-aep-2026"
-  }
+  "author": { "@type": "Organization", "@id": "{{SITE_URL}}/#org", "name": "{{SITE_NAME}}", "url": "{{SITE_URL}}/" },
+  "publisher": { "@type": "Organization", "@id": "{{SITE_URL}}/#org", "name": "{{SITE_NAME}}", "url": "{{SITE_URL}}/" },
+  "mainEntityOfPage": "{{SITE_URL}}/guides/medicare-aep-2026"
 }
 </script>
 <script type="application/ld+json">

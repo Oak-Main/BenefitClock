@@ -15,7 +15,7 @@ changefreq: weekly
         <div class="hero__copy">
           <div class="eyebrow">2027 Social Security &amp; Medicare Numbers — Verified, Zero Sales Calls</div>
           <h1>Your 2027 raise and your Medicare plan — side by side.</h1>
-          <p class="aeo-meta">Last updated: <time datetime="2026-12-13">2026-12-13</time> · Official 2027 SSA COLA ({{CYCLE_COLA}}%), CMS Part B (${{PART_B_PREMIUM_NEXT}}/mo), and MA OEP schedule reconciled.</p>
+          <p class="aeo-meta">Last updated: <time datetime="{{PAGE_MODIFIED}}">{{PAGE_MODIFIED}}</time> · Official 2027 SSA COLA ({{CYCLE_COLA}}%), CMS Part B (${{PART_B_PREMIUM_NEXT}}/mo), and MA OEP schedule reconciled.</p>
           <p class="lead aeo-bluf">BenefitDial calculates your net 2027 Social Security deposit after the official <strong>{{CYCLE_COLA}}% COLA</strong> and official <strong>${{PART_B_PREMIUM_NEXT}}/month</strong> CMS Medicare Part B premium, and compares year-over-year Medicare Advantage plan changes in your browser with zero phone calls or personal data collection. Fall AEP is closed; Medicare Advantage Open Enrollment runs <strong>{{AEP_MA_OEP_RANGE_LONG}}</strong>.</p>
           <div class="hero__cta">
             <a class="btn btn--primary btn--lg" href="/cola-calculator">Calculate my 2027 net COLA <svg class="icon" aria-hidden="true" focusable="false"><use href="#ic-arrow-right" xlink:href="#ic-arrow-right"/></svg></a>
@@ -161,6 +161,18 @@ changefreq: weekly
   </section>
 </article>
 
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": "Your 2027 raise and your Medicare plan — side by side.",
+  "datePublished": "{{PAGE_PUBLISHED}}",
+  "dateModified": "{{PAGE_MODIFIED}}",
+  "author": { "@type": "Organization", "@id": "{{SITE_URL}}/#org", "name": "{{SITE_NAME}}", "url": "{{SITE_URL}}/" },
+  "publisher": { "@type": "Organization", "@id": "{{SITE_URL}}/#org", "name": "{{SITE_NAME}}", "url": "{{SITE_URL}}/" },
+  "mainEntityOfPage": "{{SITE_URL}}/"
+}
+</script>
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",

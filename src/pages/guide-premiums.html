@@ -15,7 +15,7 @@ changefreq: monthly
     <div class="wrap">
       <div class="eyebrow">Guide · Official 2027 Medicare Costs</div>
       <h1>Medicare Part B premium in 2027: the official amount</h1>
-      <p class="aeo-meta">Last updated: <time datetime="2026-12-13">2026-12-13</time> · Reconciled with CMS November 17, 2026 release and 2027 IRMAA brackets.</p>
+      <p class="aeo-meta">Last updated: <time datetime="{{PAGE_MODIFIED}}">{{PAGE_MODIFIED}}</time> · Reconciled with CMS November 17, 2026 release and 2027 IRMAA brackets.</p>
       <p class="lead prose aeo-bluf">CMS set the official 2027 standard Medicare Part B monthly premium at <strong>${{PART_B_PREMIUM_NEXT}}</strong> (up $6.50 from ${{PART_B_PREMIUM}} in 2026), with a <strong>${{PART_B_DEDUCTIBLE_NEXT}}</strong> annual Part B deductible (+$9) and a <strong>$1,776</strong> Part A hospital inpatient deductible, effective January 2027. Beneficiaries above $112,000 individual ($224,000 joint) 2025 MAGI pay six-tier IRMAA rates up to $711.80/month.</p>
       <aside class="aeo-key-facts prose" aria-label="Key facts">
         <div class="aeo-key-facts__title">Key 2027 CMS Part B &amp; Part A Facts</div>
@@ -141,14 +141,11 @@ changefreq: monthly
   "inLanguage": "en-US",
   "isAccessibleForFree": true,
   "datePublished": "{{PAGE_PUBLISHED}}",
-  "dateModified": "2026-12-13",
+  "dateModified": "{{PAGE_MODIFIED}}",
   "image": "{{SITE_URL}}/assets/img/og-default.png",
-  "author": { "@id": "{{SITE_URL}}/#org" },
-  "publisher": { "@id": "{{SITE_URL}}/#org" },
-  "mainEntityOfPage": {
-    "@type": "WebPage",
-    "@id": "{{SITE_URL}}/guides/medicare-premiums-2027"
-  }
+  "author": { "@type": "Organization", "@id": "{{SITE_URL}}/#org", "name": "{{SITE_NAME}}", "url": "{{SITE_URL}}/" },
+  "publisher": { "@type": "Organization", "@id": "{{SITE_URL}}/#org", "name": "{{SITE_NAME}}", "url": "{{SITE_URL}}/" },
+  "mainEntityOfPage": "{{SITE_URL}}/guides/medicare-premiums-2027"
 }
 </script>
 <script type="application/ld+json">

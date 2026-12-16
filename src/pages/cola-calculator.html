@@ -13,7 +13,7 @@ changefreq: weekly
     <div class="wrap">
       <div class="eyebrow">Social Security · COLA {{CYCLE_YEAR}} &amp; 6-Tier IRMAA</div>
       <h1>What will your {{CYCLE_YEAR}} Social Security raise actually be?</h1>
-      <p class="aeo-meta">Last updated: <time datetime="2026-12-13">2026-12-13</time> · Reconciled with SSA {{CYCLE_COLA}}% COLA and CMS November 17, 2026 Part B (${{PART_B_PREMIUM_NEXT}}/mo) &amp; IRMAA tables.</p>
+      <p class="aeo-meta">Last updated: <time datetime="{{PAGE_MODIFIED}}">{{PAGE_MODIFIED}}</time> · Reconciled with SSA {{CYCLE_COLA}}% COLA and CMS November 17, 2026 Part B (${{PART_B_PREMIUM_NEXT}}/mo) &amp; IRMAA tables.</p>
       <p class="lead prose aeo-bluf">BenefitDial's {{CYCLE_YEAR}} COLA calculator applies the official <strong>{{CYCLE_COLA}}% Social Security COLA</strong> and subtracts the official <strong>${{PART_B_PREMIUM_NEXT}}</strong> CMS Medicare Part B premium (or your 2027 IRMAA bracket up to $711.80) locally in your browser. On a $2,000 gross 2026 benefit, the {{CYCLE_COLA}}% COLA adds <strong>+$72.00/mo</strong> gross and <strong>+$65.50/mo (+$786.00/yr)</strong> net after the +$6.50 Part B increase.</p>
       <aside class="aeo-key-facts prose" aria-label="Key facts">
         <div class="aeo-key-facts__title">Verified 2027 COLA &amp; Medicare Part B Defaults</div>
@@ -263,6 +263,33 @@ changefreq: weekly
     { "@type": "Question", "name": "How much does a $2,000 Social Security check increase net in 2027?", "acceptedAnswer": { "@type": "Answer", "text": "On a $2,000 gross 2026 benefit, the official 3.6% 2027 COLA adds +$72.00 per month gross (to $2,072). Subtracting the +$6.50 CMS Part B increase (from $202.90 in 2026 to $209.40 in 2027) leaves a net deposit increase of +$65.50 per month, or +$786.00 per year." } },
     { "@type": "Question", "name": "How is the COLA actually calculated?", "acceptedAnswer": { "@type": "Answer", "text": "By law, the COLA equals the percentage increase in the average CPI-W (the Consumer Price Index for Urban Wage Earners and Clerical Workers) for July, August, and September of this year compared with the same three months of the last year a COLA took effect — rounded to the nearest tenth of a percent. We walk through a worked example on our How it works page." } },
     { "@type": "Question", "name": "Do you store the numbers I enter?", "acceptedAnswer": { "@type": "Answer", "text": "No. The entire calculation runs in your web browser. We don't have a server that receives your benefit amount, we don't use it for advertising, and we never ask for your name, email, or phone number. See our privacy pledge." } }
+  ]
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": "What will your {{CYCLE_YEAR}} Social Security raise actually be?",
+  "name": "What will your {{CYCLE_YEAR}} Social Security raise actually be?",
+  "description": "Estimate your {{CYCLE_YEAR}} Social Security increase from the {{CYCLE_STATUS_LC}} COLA, then subtract your Medicare Part B premium to see the raise you actually keep.",
+  "inLanguage": "en-US",
+  "isAccessibleForFree": true,
+  "datePublished": "{{PAGE_PUBLISHED}}",
+  "dateModified": "{{PAGE_MODIFIED}}",
+  "image": "{{SITE_URL}}/assets/img/og-default.png",
+  "author": { "@type": "Organization", "@id": "{{SITE_URL}}/#org", "name": "{{SITE_NAME}}", "url": "{{SITE_URL}}/" },
+  "publisher": { "@type": "Organization", "@id": "{{SITE_URL}}/#org", "name": "{{SITE_NAME}}", "url": "{{SITE_URL}}/" },
+  "mainEntityOfPage": "{{SITE_URL}}/cola-calculator"
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    { "@type": "ListItem", "position": 1, "name": "Home", "item": "{{SITE_URL}}/" },
+    { "@type": "ListItem", "position": 2, "name": "COLA Calculator", "item": "{{SITE_URL}}/cola-calculator" }
   ]
 }
 </script>

@@ -128,7 +128,12 @@ for (const [label, html] of pages) {
   });
 
   test(`privacy has an explicit revision date and honest consent wording (${label})`, () => {
-    assert.match(html, /Last updated: <time datetime="\d{4}-\d{2}-\d{2}">[A-Z][a-z]+ \d{1,2}, \d{4}<\/time>/);
+    // The revision date lives in the shared partial (src/partials/
+    // last-updated.html): the source carries the include, the built page
+    // carries the resolved date. The build fails on an unresolved token, so
+    // the shipped page always has a real date in it.
+    assert.match(html, /Last updated: <time datetime="(?:\d{4}-\d{2}-\d{2}|\{\{PAGE_MODIFIED\}\})">(?:[A-Z][a-z]+ \d{1,2}, \d{4}|\{\{PAGE_MODIFIED_LONG\}\})<\/time>|\{\{> last-updated\}\}/);
+    assert.match(read('src/partials/last-updated.html'), /Last updated: <time datetime="\{\{PAGE_MODIFIED\}\}">\{\{PAGE_MODIFIED_LONG\}\}<\/time>/);
     assert.doesNotMatch(source, /Last updated:.*BUILD_YEAR/);
     assert.match(plain, /no analytics consent banner or on-site analytics toggle/);
     assert.match(plain, /does not use this signal to switch analytics on or off/);

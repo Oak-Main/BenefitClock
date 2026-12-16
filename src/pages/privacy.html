@@ -12,7 +12,7 @@ changefreq: monthly
     <p class="eyebrow">Privacy</p>
     <h1>Privacy &amp; our no-data-selling pledge</h1>
     <p class="lead prose">You can use BenefitDial without an account, newsletter sign-up or callback request. We don't ask for your name, email address or phone number to use our tools. The calculator code processes your entries on your device. Hosting and analytics services may receive technical visit information, as explained below.</p>
-    <p class="muted">Last updated: <time datetime="2026-11-19">November 19, 2026</time></p>
+    {{> last-updated}}
   </div>
 </section>
 
@@ -165,5 +165,22 @@ changefreq: monthly
     { "@type": "Question", "name": "How does a free site pay its bills, then?", "acceptedAnswer": { "@type": "Answer", "text": "We plan to fund BenefitDial only through programmatic display ads. No advertising network is currently active, and the marked spaces are placeholders. We have no affiliate links, take no carrier or broker commissions and sell no sales leads. Hosting and analytics services are described above. Read more on How it works." } },
     { "@type": "Question", "name": "Can I stop seeing personalized ads?", "acceptedAnswer": { "@type": "Answer", "text": "No advertising network is currently active on BenefitDial. If we enable one, we will identify the provider and explain the applicable privacy and consent controls before ads go live. Browser cookie controls are available now, but they are not a site-specific advertising consent choice." } }
   ]
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": "Privacy & our no-data-selling pledge",
+  "name": "Privacy & our no-data-selling pledge",
+  "description": "How BenefitDial handles calculator entries, analytics, cookies and saved settings. No accounts or sales leads; display advertising is not active yet.",
+  "inLanguage": "en-US",
+  "isAccessibleForFree": true,
+  "datePublished": "{{PAGE_PUBLISHED}}",
+  "dateModified": "{{PAGE_MODIFIED}}",
+  "image": "{{SITE_URL}}/assets/img/og-default.png",
+  "author": { "@type": "Organization", "@id": "{{SITE_URL}}/#org", "name": "{{SITE_NAME}}", "url": "{{SITE_URL}}/" },
+  "publisher": { "@type": "Organization", "@id": "{{SITE_URL}}/#org", "name": "{{SITE_NAME}}", "url": "{{SITE_URL}}/" },
+  "mainEntityOfPage": "{{SITE_URL}}/privacy"
 }
 </script>

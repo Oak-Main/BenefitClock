@@ -15,6 +15,7 @@ changefreq: monthly
     <p class="eyebrow">Guide · Medicare</p>
     <h1>What changed across Medicare for {{PLAN_YEAR_NEXT}}</h1>
     <p class="lead prose">Every year Medicare's plan menu is reshuffled: some plans disappear, others merge, premiums move, and the list of extras like dental and vision gets rewritten. This guide steps back from any one plan to show you the big picture for {{PLAN_YEAR_NEXT}} — fewer plans on offer, a new cap on drug costs, and why plans keep changing. Once you've read it, our tool shows exactly what happened to <em>your</em> plan.</p>
+    {{> last-updated}}
     <p class="prose"><span class="badge badge--info">Big picture, plain language</span> <span class="muted">Every figure here comes from public CMS files.</span></p>
     <figure class="lead-fig">
       <img src="/assets/img/guide-changes.jpg" width="1600" height="900" loading="lazy" decoding="async" alt="Two plain blank cards laid side by side on a slate surface with a brass magnifying glass resting beside them.">
@@ -156,12 +157,9 @@ changefreq: monthly
   "datePublished": "{{PAGE_PUBLISHED}}",
   "dateModified": "{{PAGE_MODIFIED}}",
   "image": "{{SITE_URL}}/assets/img/og-default.png",
-  "author": { "@id": "{{SITE_URL}}/#org" },
-  "publisher": { "@id": "{{SITE_URL}}/#org" },
-  "mainEntityOfPage": {
-    "@type": "WebPage",
-    "@id": "{{SITE_URL}}/guides/what-changed-medicare-2027"
-  }
+  "author": { "@type": "Organization", "@id": "{{SITE_URL}}/#org", "name": "{{SITE_NAME}}", "url": "{{SITE_URL}}/" },
+  "publisher": { "@type": "Organization", "@id": "{{SITE_URL}}/#org", "name": "{{SITE_NAME}}", "url": "{{SITE_URL}}/" },
+  "mainEntityOfPage": "{{SITE_URL}}/guides/what-changed-medicare-2027"
 }
 </script>
 <script type="application/ld+json">

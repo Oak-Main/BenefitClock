@@ -12,6 +12,7 @@ changefreq: monthly
     <p class="eyebrow">About BenefitDial</p>
     <h1>The benefits utility that doesn't want your phone number.</h1>
     <p class="lead prose">BenefitDial is an independent website that helps you get through the fall benefits season — your Social Security cost-of-living raise and your Medicare plan changes — with the actual numbers, fast. We don't sell insurance, we're not a broker, and we will never ask you to "speak with a licensed agent." You get the answer and you're done.</p>
+    {{> last-updated}}
   </div>
 </section>
 
@@ -148,10 +149,16 @@ changefreq: monthly
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
-  "@type": "AboutPage",
-  "name": "About BenefitDial",
+  "@type": "Article",
+  "headline": "The benefits utility that doesn't want your phone number.",
+  "name": "The benefits utility that doesn't want your phone number.",
   "description": "BenefitDial is an independent, ad-supported utility for the fall Medicare and Social Security season. It collects no personal information, takes no commissions, and sells no leads.",
-  "url": "{{SITE_URL}}/about"
+  "url": "{{SITE_URL}}/about",
+  "datePublished": "{{PAGE_PUBLISHED}}",
+  "dateModified": "{{PAGE_MODIFIED}}",
+  "author": { "@type": "Organization", "@id": "{{SITE_URL}}/#org", "name": "{{SITE_NAME}}", "url": "{{SITE_URL}}/" },
+  "publisher": { "@type": "Organization", "@id": "{{SITE_URL}}/#org", "name": "{{SITE_NAME}}", "url": "{{SITE_URL}}/" },
+  "mainEntityOfPage": "{{SITE_URL}}/about"
 }
 </script>
 <script type="application/ld+json">
