@@ -1,0 +1,146 @@
+{
+  "version": 1,
+  "checkedOn": "2026-12-04",
+  "note": "Publishing intervals for every committed dataset in src/data/. Each entry declares how often its SOURCE publishes, with the URL that evidences it and the date that URL was checked. tests/staleness-gate.test.mjs compares the newest data point each dataset records against that interval and fails CI when the data is older than the source publishes. The intervals are NOT guesses: intervalDays is the shortest interval at which the source is evidenced to supersede what it published, and graceDays covers the source's own observed slippage. Nothing here changes a data value - this file declares what the gate checks, not what the site says.",
+  "datasets": [
+    {
+      "id": "cola-history",
+      "file": "src/data/cola-history.csv",
+      "kind": "csv",
+      "dateColumns": ["announced"],
+      "intervalDays": 365,
+      "graceDays": 45,
+      "whatItPowers": "The COLA figure itself: 3.6% for 2027 (announced 2026-10-14), 2.8% for 2026, and the 2023-2027 history chart and table.",
+      "showsOn": ["/", "/about", "/cola-calculator", "/guides", "/guides/2027-social-security-cola", "/how-it-works", "/key-dates", "/open-enrollment"],
+      "source": {
+        "name": "Social Security Administration - annual COLA determination",
+        "url": "https://www.ssa.gov/cola/",
+        "evidence": "SSA's COLA page states 'Cost-of-Living Adjustment (COLA) Information for 2027' and that COLAs are automatic and annual ('automatic annual COLAs began in 1975'); it links one fact sheet per benefit year (2021-2027). The formal determination is published as a Federal Register notice each October: 'Cost-of-Living Increase and Other Determinations for 2027' (2026-10-26, https://www.federalregister.gov/documents/2026/10/26/2026-21796/cost-of-living-increase-and-other-determinations-for-2027), whose abstract confirms 'a 3.6 percent cost-of-living increase'. Notice history: 2026-10-26 (2027), 2025-11-03 (2026), 2024-10-25 (2025), 2023-10-23 (2024), 2022-10-24 (2023) - one per year, each October, so the publishing interval is 365 days.",
+        "checkedOn": "2026-12-04"
+      }
+    },
+    {
+      "id": "medicare-figures",
+      "file": "src/data/medicare-figures.csv",
+      "kind": "csv",
+      "dateColumns": ["verified", "source_updated"],
+      "intervalDays": 365,
+      "graceDays": 45,
+      "whatItPowers": "Statutory Medicare figures: Part B standard premium $202.90 and annual deductible $283 (2026); Part D out-of-pocket cap $2,100 (2026) and $2,400 (2027); Part B $209.40 and deductible $292 for 2027.",
+      "showsOn": ["/", "/about", "/cola-calculator", "/guides", "/guides/medicare-premiums-2027", "/guides/part-b-premium-and-your-cola", "/guides/what-changed-medicare-2027", "/how-it-works", "/key-dates", "/open-enrollment"],
+      "source": {
+        "name": "CMS - Medicare Parts A & B Premiums and Deductibles fact sheet (one per benefit year, each November) and the Part D annual parameters",
+        "url": "https://www.cms.gov/newsroom/fact-sheets/2027-medicare-parts-b-premiums-deductibles",
+        "evidence": "The fact sheet is dated 'Nov 17, 2026' and states the standard monthly Part B premium is $209.40 for 2027 (up $6.50 from $202.90) and the annual deductible $292 (up $9 from $283), with the full 2027 IRMAA table. One fact sheet is published per benefit year, each November (earlier years: 2025-11-19 for 2026, 2024-11-08 for 2025), so the publishing interval is 365 days. The Part D parameters (deductible $615 in 2026 / $700 in 2027; out-of-pocket limit $2,100 in 2026 / $2,400 in 2027) are published annually on Medicare.gov's Part D costs page.",
+        "checkedOn": "2026-12-04"
+      }
+    },
+    {
+      "id": "part-b-irmaa-2027",
+      "file": "src/data/part-b-irmaa-2027.csv",
+      "kind": "csv",
+      "dateColumns": ["verified", "source_updated"],
+      "intervalDays": 365,
+      "graceDays": 45,
+      "whatItPowers": "The 15-row 2027 Part B IRMAA table (individual / joint / separate filing, tiers 1-6) with MAGI bounds, the IRMAA amount and the total monthly premium. NOTE: no page renders this table - the only IRMAA figures a reader sees are the MAGI thresholds $112,000 (individual) and $224,000 (joint) and $293.10, which are hardcoded in src/pages/guide-premiums.html rather than tokenised.",
+      "showsOn": [],
+      "source": {
+        "name": "CMS - Medicare Parts A & B Premiums and Deductibles fact sheet (the IRMAA table)",
+        "url": "https://www.cms.gov/newsroom/fact-sheets/2027-medicare-parts-b-premiums-deductibles",
+        "evidence": "The same Nov 17, 2026 fact sheet carries the 2027 Part B income-related monthly adjustment amounts: individual $0.00 / $83.70 / $209.40 / $335.00 / $460.60 / $502.40 and total monthly premiums $209.40 / $293.10 / $418.80 / $544.40 / $670.00 / $711.80 across MAGI bands $112,000 / $141,000 / $177,000 / $212,000 / $500,000; joint bands $224,000 / $282,000 / $354,000 / $424,000 / $750,000; separate bands $112,000 / $388,000. Published once per benefit year, so the publishing interval is 365 days.",
+        "checkedOn": "2026-12-04"
+      }
+    },
+    {
+      "id": "benefit-examples",
+      "file": "src/data/benefit-examples.csv",
+      "kind": "csv",
+      "dateColumns": ["source"],
+      "datePattern": "read (\\d{4}-\\d{2}-\\d{2})",
+      "intervalDays": 365,
+      "graceDays": 45,
+      "whatItPowers": "The dollar-impact table on the COLA guide: average retirement benefit $2,095 -> $2,170 (+$75/mo, +$900/yr); maximum benefit for a worker retiring at full retirement age $4,152 -> $4,188 (+$36/mo, +$432/yr); SSI individual $994 -> $1,029 (+$35/mo, +$420/yr); SSI eligible couple $1,491 -> $1,544 (+$53/mo, +$636/yr); retired couple (two average benefits, derived) $4,190 -> $4,340 (+$150/mo, +$1,800/yr).",
+      "showsOn": ["/guides/2027-social-security-cola"],
+      "source": {
+        "name": "Social Security Administration - annual COLA fact sheet (one per benefit year)",
+        "url": "https://www.ssa.gov/news/en/cola/factsheets/2027.html",
+        "evidence": "The 2027 fact sheet's tables read: 'Maximum Social Security Benefit: Worker Retiring at Full Retirement Age' $4,152/mo (2026) and $4,188/mo (2027); 'SSI Federal Payment Standard' Individual $994/mo -> $1,029/mo and Couple $1,491/mo -> $1,544/mo; 'Estimated Average Monthly Social Security Benefits Payable in January 2027 ... All Retired Workers' $2,095 before the 3.6% COLA and $2,170 after. SSA links one fact sheet per benefit year (2021-2027 on https://www.ssa.gov/cola/), so the publishing interval is 365 days. The dataset's own newest date is the 'read 2026-11-26' recorded in the max_fra row's source string.",
+        "checkedOn": "2026-12-04"
+      }
+    },
+    {
+      "id": "aep",
+      "file": "src/data/aep.csv",
+      "kind": "csv",
+      "dateColumns": ["source_updated"],
+      "intervalDays": 365,
+      "graceDays": 45,
+      "whatItPowers": "The enrolment season: AEP October 15 - December 7, 2026; MA Open Enrollment January 1 - March 31, 2027; coverage year 2027; non-renewal Special Enrollment Period from December 8.",
+      "showsOn": ["/", "/about", "/guides", "/guides/aep-checklist", "/guides/medicare-aep-2026", "/guides/medicare-premiums-2027", "/guides/part-b-premium-and-your-cola", "/guides/what-changed-medicare-2027", "/key-dates", "/medicare-plan-changes", "/open-enrollment"],
+      "source": {
+        "name": "42 CFR 422.62 (Annual Enrollment Period window, statutory) and the CMS Medicare Advantage and Part D Enrollment and Disenrollment Guidance",
+        "url": "https://www.ecfr.gov/current/title-42/part-422/section-422.62",
+        "evidence": "42 CFR 422.62(e)(2): 'Beginning in 2011, the annual coordinated election period for the following calendar year is October 15 through December 7.' The window is statutory and recurs once a year, so the season's publishing interval is 365 days. The non-renewal SEP start (42 CFR 422.62(b)(1), 423.38(c)(6)) comes from the CMS Medicare Advantage and Part D Enrollment and Disenrollment Guidance, CY 2027, section 30.6.10.A.",
+        "checkedOn": "2026-12-04"
+      }
+    },
+    {
+      "id": "landscape-current",
+      "file": "src/data/landscape-current.csv",
+      "kind": "provenance",
+      "provenanceFile": "src/data/landscape-current.provenance.json",
+      "dateField": "downloadDate",
+      "intervalDays": 365,
+      "graceDays": 45,
+      "whatItPowers": "The prior-year half of the 'What Changed' comparison: 2,288 county-scoped CY2026 plan rows (premium, drug deductible, MOOP, star rating, plan type, network, carrier) for 24 counties in 10 states.",
+      "showsOn": ["/medicare-plan-changes", "/guides/what-changed-medicare-2027"],
+      "source": {
+        "name": "CMS - Medicare Advantage / Part D Landscape Source File (one per contract year)",
+        "url": "https://www.cms.gov/medicare/coverage/prescription-drug-coverage",
+        "evidence": "CMS publishes one Landscape Source File per contract year in the late-September / early-October window: the CY2026 file is labelled 'CY2026 Landscape (202609) (ZIP)' (https://www.cms.gov/files/zip/cy2026-landscape-202609.zip, HTTP Last-Modified 2026-09-04, 13,567,495 bytes - the same size recorded in this repo's provenance sidecar, checked 2026-12-04). One file per contract year makes the publishing interval 365 days. The page's own text is 'Please check back as these resources are updated regularly.'",
+        "checkedOn": "2026-12-04"
+      }
+    },
+    {
+      "id": "landscape-next",
+      "file": "src/data/landscape-next.csv",
+      "kind": "provenance",
+      "provenanceFile": "src/data/landscape-next.provenance.json",
+      "dateField": "downloadDate",
+      "intervalDays": 365,
+      "graceDays": 45,
+      "whatItPowers": "The next-year half of the 'What Changed' comparison: 2,137 county-scoped CY2027 plan rows.",
+      "showsOn": ["/medicare-plan-changes", "/guides/what-changed-medicare-2027"],
+      "knownNewerRelease": {
+        "releaseLabel": "CY2027 Landscape (202611) (ZIP)",
+        "url": "https://www.cms.gov/files/zip/cy2027-landscape-202611.zip",
+        "published": "2026-11-03",
+        "checkedOn": "2026-12-04",
+        "status": "OPEN - not applied. The site is pinned to 'CY2027 Landscape (202610) (ZIP)' (downloaded 2026-10-29). CMS has since published a month-stamped revision of the same contract year; the archive is 12,580,399 bytes with HTTP Last-Modified 2026-11-03, checked 2026-12-04. Taking it is a data change (re-download, re-normalise, re-commit) and was out of scope for the inventory lane, so no figure was changed. The age gate below does NOT catch in-season revisions: it measures age against the annual contract-year release, which is the interval the source is evidenced to publish on."
+      },
+      "source": {
+        "name": "CMS - Medicare Advantage / Part D Landscape Source File (one per contract year, plus month-stamped in-season revisions)",
+        "url": "https://www.cms.gov/medicare/coverage/prescription-drug-coverage",
+        "evidence": "The pinned archive is 'CY2027 Landscape (202610) (ZIP)' (https://www.cms.gov/files/zip/cy2027-landscape-202610.zip), still 12,746,875 bytes with HTTP Last-Modified 2026-10-20 - i.e. unmodified since this repo downloaded it on 2026-10-29 (checked 2026-12-04). CMS releases one file per contract year in the late-September / early-October window, which makes the annual publishing interval 365 days; CMS additionally issues month-stamped revisions of the in-season file (see knownNewerRelease).",
+        "checkedOn": "2026-12-04"
+      }
+    },
+    {
+      "id": "crosswalk",
+      "file": "src/data/crosswalk.csv",
+      "kind": "provenance",
+      "provenanceFile": "src/data/crosswalk.provenance.json",
+      "dateField": "downloadDate",
+      "intervalDays": 365,
+      "graceDays": 45,
+      "whatItPowers": "The CY2026 -> CY2027 plan identity mapping and status (renewal 938, consolidation 313, termination 235, new 201, service-area-reduction 158) that drives the whole 'What Changed' comparison.",
+      "showsOn": ["/medicare-plan-changes", "/guides/what-changed-medicare-2027"],
+      "source": {
+        "name": "CMS - Contract Year Plan Crosswalk (one per contract year)",
+        "url": "https://www.cms.gov/data-research/statistics-trends-and-reports/medicare-advantagepart-d-contract-and-enrollment-data/plan-crosswalks/2027-part-cd-plan-crosswalk",
+        "evidence": "CMS publishes one crosswalk per contract year, released with the Landscape files in the same late-September / early-October window: the release label is 'Contract Year (CY) 2027 Plan Crosswalk: Read Me, October 1, 2026' and the archive contains PlanCrosswalk2027_10012026.txt. The archive at https://www.cms.gov/files/zip/plan-crosswalk-2027.zip is still 676,272 bytes with HTTP Last-Modified 2026-10-05 - the same size and an earlier timestamp than this repo's 2026-10-29 download, so it has not been republished (checked 2026-12-04). The publishing interval is 365 days.",
+        "checkedOn": "2026-12-04"
+      }
+    }
+  ]
+}
