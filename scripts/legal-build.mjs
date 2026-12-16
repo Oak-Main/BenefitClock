@@ -55,7 +55,16 @@ function gitDate(file) {
   }
 }
 const ENTITIES = { '&amp;': '&', '&lt;': '<', '&gt;': '>', '&nbsp;': ' ', '&mdash;': '—', '&rsquo;': '’' }
-const plainText = (s) => s.replace(/<[^>]+>/g, '').replace(/&(?:amp|lt|gt|nbsp|mdash|rsquo);/g, (v) => ENTITIES[v]).trim()
+/* Strip tags until none are left (a single pass can leave a tag behind, e.g.
+   "<scr<b>ipt>"), then decode entities in one pass so nothing is unescaped twice. */
+const stripTags = (s) => {
+  let prev
+  do { prev = s; s = s.replace(/<[^>]*>/g, '') } while (s !== prev)
+  return s.replace(/[<>]/g, '')
+}
+const plainText = (s) => stripTags(s).replace(/&(?:amp|lt|gt|nbsp|mdash|rsquo);/g, (v) => ENTITIES[v]).trim()
+/* JSON-LD sits inside a <script> element, so "<" must never appear raw in it. */
+const ldJson = (v) => JSON.stringify(v, null, 2).replace(/</g, '\\u003c')
 const shell = (title, body, page) => {
   const site = cfg.site_url.replace(/\/$/, '')
   const canonical = `${site}/${cfg.slugs[title]}/`
@@ -94,7 +103,7 @@ const shell = (title, body, page) => {
 <title>${title} - ${cfg.site_name}</title>
 <link rel="canonical" href="${canonical}">
 <script type="application/ld+json">
-${JSON.stringify(ld, null, 2)}
+${ldJson(ld)}
 </script>
 </head>
 <body>
