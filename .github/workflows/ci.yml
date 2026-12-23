@@ -71,6 +71,7 @@ jobs:
         run: |
           python scripts/compile_md_mirrors.py --config aeo.config.json --dist-dir dist
           python scripts/aeo_build_linter.py --config aeo.config.json --dist-dir dist --mode master
+          node scripts/md-mirrors-kv.mjs check benefitdial.com dist/_aeo_kv/kv_upload.json
 
       - name: Sanity-check the build output
         run: |
