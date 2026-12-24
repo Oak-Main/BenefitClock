@@ -26,7 +26,7 @@ import { execFileSync } from "node:child_process";
 import { colaHistoryChart, planCountChart } from "./lib/svgcharts.mjs";
 import { applyStatusBlocks } from "./lib/status-blocks.mjs";
 import { applySampleBlocks } from "./lib/sample-blocks.mjs";
-import { isSampleDataset, nonrenewalNextStep } from "../src/assets/js/lib/plandiff-core.js";
+import { isSampleDataset, nonrenewalNextStep, stateName } from "../src/assets/js/lib/plandiff-core.js";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(__dirname, "..");
@@ -194,6 +194,8 @@ function build() {
      browser uses (plandiff-core.js) decides this, so the build and the page
      can never disagree about whether the disclosure belongs on the page. */
   const planIsSample = isSampleDataset(planManifest);
+  const planRows = JSON.parse(read(join(SRC, "data", "plans-current.json")));
+  const planStates = [...new Set(planRows.map((p) => p.state))].map(stateName).sort((a, b) => a.localeCompare(b));
 
   const longDate = (iso) => {
     const [y, m, d] = String(iso || "").split("-").map(Number);
@@ -362,6 +364,17 @@ function build() {
       `Add the ${planManifest.nextYear} part_b_deductible to src/data/medicare-figures.csv.`
     )),
 
+    /* What the plan tool covers, from the data it loads. The browser rewrites
+       the same sentence once the data arrives; this is what shows before. */
+    PLAN_COUNTY_COUNT: String(new Set(planRows.map((p) => `${p.state}|${p.county}`)).size),
+    PLAN_STATE_COUNT: String(planStates.length),
+    PLAN_STATE_LIST: `${planStates.slice(0, -1).join(", ")} and ${planStates[planStates.length - 1]}`,
+    PLAN_NEXT_RELEASE: requireFigure(
+      ((planManifest.parts || {}).next || {}).releaseLabel, "PLAN_NEXT_RELEASE",
+      "src/data/landscape-next.provenance.json needs a releaseLabel."
+    ).replace(/\s*\(ZIP\)\s*$/i, ""),
+    PLAN_COUNT_SOURCE: 'Source: KFF counts of CMS plan files for <a href="https://www.kff.org/medicare/the-average-medicare-beneficiary-has-28-medicare-advantage-prescription-drug-plan-options-for-2027/" rel="nofollow noopener" target="_blank">Medicare Advantage</a> and <a href="https://www.kff.org/medicare/many-medicare-part-d-stand-alone-drug-plan-enrollees-will-see-modest-premium-increases-for-2027-but-others-could-pay-much-more-if-they-dont-switch-plans/" rel="nofollow noopener" target="_blank">stand-alone drug plans</a>, October 2026.',
+
     // Plan-comparison years, straight from the plan data the tool actually loads.
     PLAN_YEAR_CURRENT: requireFigure(planManifest.currentYear, "PLAN_YEAR_CURRENT", "src/data/manifest.json has no currentYear — check scripts/build-plan-data.mjs."),
     PLAN_YEAR_NEXT: requireFigure(planManifest.nextYear, "PLAN_YEAR_NEXT", "src/data/manifest.json has no nextYear — check scripts/build-plan-data.mjs."),
@@ -505,12 +518,12 @@ ${exampleRows.map((r) => `          <tr>
     CHART_PLANS_MAPD: planCountChart({
       ariaWhat: "Average Medicare Advantage prescription-drug (MA-PD) plans available to a typical beneficiary",
       caption: "Average MA-PD plans available to a typical beneficiary.",
-      fromYear: 2025, fromValue: 34, toYear: 2026, toValue: 32, unitLabel: "Plans",
+      fromYear: 2026, fromValue: 32, toYear: 2027, toValue: 28, unitLabel: "Plans",
     }),
     CHART_PLANS_PDP: planCountChart({
-      ariaWhat: "Stand-alone Medicare Part D prescription drug plans offered nationwide",
-      caption: "Stand-alone Part D plans offered nationwide.",
-      fromYear: 2025, fromValue: 474, toYear: 2026, toValue: 367, unitLabel: "Plans",
+      ariaWhat: "Stand-alone Medicare Part D prescription drug plans offered in the 50 states and D.C.",
+      caption: "Stand-alone Part D plans offered in the 50 states and D.C.",
+      fromYear: 2026, fromValue: 360, toYear: 2027, toValue: 316, unitLabel: "Plans",
     }),
   };
 

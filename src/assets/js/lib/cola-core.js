@@ -78,13 +78,23 @@ export function reconcileCola(priorQ3Avg, currentQ3Avg, publishedColaPercent) {
 }
 
 /**
- * SSA rounds an individual monthly benefit DOWN to the next lower whole dollar
- * after applying the COLA.
+ * SSA rounds the monthly payment DOWN to the next lower whole dollar, after
+ * the Part B premium has been taken out (SSA Handbook section 738).
  * @param {number} amount
  * @returns {number}
  */
 export function ssaRoundBenefit(amount) {
   return Math.floor(amount + 1e-9);
+}
+
+/**
+ * The benefit itself, before Part B, is rounded DOWN to the next lower dime
+ * (SSA Handbook section 738).
+ * @param {number} amount
+ * @returns {number}
+ */
+export function ssaRoundToDime(amount) {
+  return Number((Math.floor(amount * 10 + 1e-6) / 10).toFixed(2));
 }
 
 /**
@@ -108,14 +118,17 @@ export function projectBenefit(p) {
 
   const colaFraction = colaPercent / 100;
 
-  // Gross benefit after COLA (SSA truncates the monthly benefit to the dollar).
+  // Gross benefit after COLA, before Part B.
   const newGrossExact = priorGross * (1 + colaFraction);
-  const newGross = ssaRoundBenefit(newGrossExact);
-  const grossIncrease = newGross - priorGross;
+  const newGross = ssaRoundToDime(newGrossExact);
+  const grossIncrease = Number((newGross - priorGross).toFixed(2));
 
-  // Net = what actually lands in the bank after Part B is withheld.
-  const priorNet = Number((priorGross - priorPartB).toFixed(2));
-  const newNet = Number((newGross - newPartB).toFixed(2));
+  // Net = what actually lands in the bank: Part B comes out first, then the
+  // payment is rounded down to the dollar. A premium larger than the benefit
+  // leaves nothing to deposit; Medicare bills for the rest.
+  const deposit = (gross, partB) => Math.max(0, ssaRoundBenefit(gross - partB));
+  const priorNet = deposit(priorGross, priorPartB);
+  const newNet = deposit(newGross, newPartB);
   const netIncrease = Number((newNet - priorNet).toFixed(2));
   const netIncreaseAnnual = Number((netIncrease * 12).toFixed(2));
 
@@ -139,6 +152,7 @@ export function projectBenefit(p) {
     netIncrease,
     netIncreaseAnnual,
     keptPercentOfRaise,
+    newPartBExceedsBenefit: newPartB > newGross,
   };
 }
 
@@ -176,6 +190,15 @@ export function usdCents(n) {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   }));
+}
+
+/**
+ * Whole dollars when the amount is whole, cents when it is not.
+ * @param {number} n
+ * @returns {string}
+ */
+export function usdExact(n) {
+  return Number.isInteger(n) ? usd(n) : usdCents(n);
 }
 
 /**
@@ -321,35 +344,45 @@ export function validatePartB(raw, opts) {
   return ok(n);
 }
 
-/**
- * Check a COLA percentage typed into the "enter my own" field.
- * @param {unknown} raw
- * @returns {FieldCheck} value is rounded to the nearest tenth of a percent
- */
 export const CMS_2026_PART_B_STANDARD = 202.90;
 export const CMS_2027_PART_B_STANDARD = 209.40;
 
 /**
- * Official CMS 2027 6-tier Medicare Part B IRMAA brackets (released Nov 17, 2026).
- * Matches src/data/part-b-irmaa-2027.csv ($112k single / $224k joint floor).
+ * Part B totals by income tier, for the premium year and the year before.
+ * Tiers 1-6 are for people who file alone or jointly. The `separate` tiers are
+ * for married people who lived with their spouse and file separately; their
+ * lowest tier is tier 1. A tier keeps its id across years, so "same tier as
+ * last year" is a lookup.
+ *
+ * 2027: src/data/part-b-irmaa-2027.csv (tests compare every row).
+ * 2026: CMS fact sheet "2026 Medicare Parts A & B Premiums and Deductibles",
+ *       read 2026-12-24.
  */
-export const IRMAA_2027_TIERS = [
-  { id: "tier1", label: "Tier 1 (Standard)", singleRange: "≤ $112,000", jointRange: "≤ $224,000", irmaa: 0.00, totalMonthly: 209.40 },
-  { id: "tier2", label: "Tier 2", singleRange: "$112,001–$141,000", jointRange: "$224,001–$282,000", irmaa: 83.70, totalMonthly: 293.10 },
-  { id: "tier3", label: "Tier 3", singleRange: "$141,001–$177,000", jointRange: "$282,001–$354,000", irmaa: 209.40, totalMonthly: 418.80 },
-  { id: "tier4", label: "Tier 4", singleRange: "$177,001–$212,000", jointRange: "$354,001–$424,000", irmaa: 335.00, totalMonthly: 544.40 },
-  { id: "tier5", label: "Tier 5", singleRange: "$212,001–$499,999", jointRange: "$424,001–$749,999", irmaa: 460.60, totalMonthly: 670.00 },
-  { id: "tier6", label: "Tier 6", singleRange: "≥ $500,000", jointRange: "≥ $750,000", irmaa: 502.40, totalMonthly: 711.80 },
+export const PART_B_TIERS = [
+  { id: "tier1", total2026: 202.90, total2027: 209.40 },
+  { id: "tier2", total2026: 284.10, total2027: 293.10 },
+  { id: "tier3", total2026: 405.80, total2027: 418.80 },
+  { id: "tier4", total2026: 527.50, total2027: 544.40 },
+  { id: "tier5", total2026: 649.20, total2027: 670.00 },
+  { id: "tier6", total2026: 689.90, total2027: 711.80 },
+  { id: "separate2", total2026: 649.20, total2027: 670.00 },
+  { id: "separate3", total2026: 689.90, total2027: 711.80 },
 ];
 
-export function getIrmaa2027Tier(tierId) {
-  return IRMAA_2027_TIERS.find((t) => t.id === tierId) || null;
+/** The Part B total for a tier in a year, or null for an unknown tier. */
+export function partBForTier(tierId, year) {
+  const t = PART_B_TIERS.find((x) => x.id === tierId);
+  return t ? t[`total${year}`] : null;
 }
 
-export function matchIrmaa2027Tier(premium) {
+/**
+ * The tier whose total matches a typed premium. Two tiers can share a total,
+ * so the one already selected wins when it still fits.
+ */
+export function matchPartBTier(premium, year, preferredId) {
   if (!Number.isFinite(premium)) return "custom";
-  const rounded = Number(premium.toFixed(2));
-  const hit = IRMAA_2027_TIERS.find((t) => Math.abs(t.totalMonthly - rounded) < 0.005);
+  const fits = (t) => Math.abs(t[`total${year}`] - premium) < 0.005;
+  const hit = PART_B_TIERS.find((t) => t.id === preferredId && fits(t)) || PART_B_TIERS.find(fits);
   return hit ? hit.id : "custom";
 }
 
@@ -358,7 +391,7 @@ export function matchIrmaa2027Tier(premium) {
  */
 export function buildWebMcpColaPayload({ priorGross, colaPercent, priorPartB, newPartB, irmaaTier }) {
   const r = projectBenefit({ priorGross, colaPercent, priorPartB, newPartB });
-  const resolvedTier = irmaaTier || matchIrmaa2027Tier(r.newPartB);
+  const resolvedTier = irmaaTier || matchPartBTier(r.newPartB, 2027);
   return {
     gross2026: Number(r.priorGross.toFixed(2)),
     colaPct: Number(r.colaPercent.toFixed(1)),
@@ -373,6 +406,11 @@ export function buildWebMcpColaPayload({ priorGross, colaPercent, priorPartB, ne
   };
 }
 
+/**
+ * Check a COLA percentage typed into the "enter my own" field.
+ * @param {unknown} raw
+ * @returns {FieldCheck} value is rounded to the nearest tenth of a percent
+ */
 export function validateColaPercent(raw) {
   const s = raw === undefined || raw === null ? "" : String(raw).trim();
   if (s === "") return bad("Please enter a COLA percentage, like 2.8.");

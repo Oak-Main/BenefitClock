@@ -216,6 +216,9 @@ superseded. **None was changed.**
 - **Figure:** every plan premium, drug deductible, maximum out-of-pocket
   amount and star rating for 2027 on `/medicare-plan-changes` (2,137 rows).
 - **Shipped:** `CY2027 Landscape (202610) (ZIP)`, downloaded 2026-10-29.
+- **Update 2026-12-24:** CMS now lists `(202612)` as its only CY2027 file, on a
+  page last modified 12/15/2026. The owner approved taking it; it waits for the
+  archive, because the build machine cannot download from www.cms.gov.
 - **Source's latest release:** `CY2027 Landscape (202611) (ZIP)` —
   <https://www.cms.gov/files/zip/cy2027-landscape-202611.zip>, 12,580,399
   bytes, HTTP `Last-Modified: 2026-11-03`. It is the first item in CMS's
@@ -233,21 +236,16 @@ superseded. **None was changed.**
   in `docs/data-freshness.json` under `knownNewerRelease` and printed in the
   CI log on every run.
 
-### OPEN-2 — the plan-count figures have no source and no date
+### CLOSED 2026-12-24 — was OPEN-2: the plan-count figures had no source
 
-- **Figures:** "474 in 2025 to 367 in 2026" (stand-alone Part D plans) and
-  "34 down to 32" (average MA-PD plans).
-- **Where:** `scripts/build.mjs:466,471`; `src/pages/guide-medicare-changes.html:38,102,172`;
-  `src/pages/key-dates.html:80`; `src/pages/medicare-plan-changes.html:161`.
-- **Why open:** no file in the repo holds them, and the repo's own audit
-  already recorded the problem — `docs/FRONTEND-AUDIT.md:261-263`: the
-  474→367 counts are "internally consistent but could not be reconciled
-  against a reachable primary source". CMS's Landscape file is county-scoped
-  and publishes no national PDP count, so this cannot be resolved from the
-  files the site already ingests.
-- **What settling it needs:** a primary source (a CMS or KFF publication) and
-  its date, then either a data file or a citation on the page.
-- **Copy needed:** see `content/drafts/staleness-2026-12-04-copy.md` block 3.
+- The 474, 367 and 34 figures were removed. The site now shows KFF's counts of
+  CMS plan files, with a link beside them (`PLAN_COUNT_SOURCE` in
+  `scripts/build.mjs`):
+  - average Medicare Advantage drug plans per person: 32 in 2026, 28 in 2027
+    (<https://www.kff.org/medicare/the-average-medicare-beneficiary-has-28-medicare-advantage-prescription-drug-plan-options-for-2027/>)
+  - stand-alone drug plans, excluding the territories: 360 in 2026, 316 in 2027
+    (<https://www.kff.org/medicare/many-medicare-part-d-stand-alone-drug-plan-enrollees-will-see-modest-premium-increases-for-2027-but-others-could-pay-much-more-if-they-dont-switch-plans/>)
+- Read 2026-12-24. Replace them when KFF publishes the 2028 counts.
 
 ### CLOSED 2026-12-24 — was OPEN-3: the COLA guide's worked example contradicted itself
 
@@ -334,7 +332,7 @@ superseded. **None was changed.**
 - **bls.gov** also returned HTTP 403 to a direct request; the release
   schedule above was read through the reader.
 - **The 474 / 367 / 34 / 32 plan counts** could not be reconciled with any
-  source (OPEN-2).
+  source. Since replaced with KFF figures (see the closed OPEN-2).
 - **Part A figures** ($1,776 deductible in 2027) and the **national base
   beneficiary premium** ($41.33 in 2027) were read while checking Part B and
   Part D; the site does not show them, so they are not in the inventory.

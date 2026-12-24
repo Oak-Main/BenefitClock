@@ -40,15 +40,13 @@ changefreq: monthly
     <p>We want to be honest and complete, so here is the small amount of information that is gathered when anyone visits a modern website like this one.</p>
 
     <h3>Analytics and technical information</h3>
-    <p>Our pages include a <strong>Google Analytics 4 (GA4)</strong> script supplied by Google for traffic measurement. A browser that loads this script contacts Google and sends connection information such as its IP address and browser details. Loading the script does not, by itself, establish that a visit was recorded or a cookie was stored.</p>
-    <p>When GA4 measurement runs and browser storage is available, it can use <strong>first-party analytics cookies</strong> on <code>benefitdial.com</code>, including <code>_ga</code> to distinguish browsers and <code>_ga_&lt;container-id&gt;</code> to maintain session state. Google is an external service provider, but cookies stored for our domain are first-party cookies. Actual collection and cookie creation depend on the site's configuration and browser restrictions. These identifiers are not the same as anonymous page totals. See <a href="https://support.google.com/analytics/answer/11397207" rel="nofollow noopener" target="_blank">Google's explanation of GA4 cookies</a>.</p>
-    <p><strong>Cloudflare</strong> delivers and protects this site and may process technical request information, including IP addresses, requested URLs and browser details. Delivered pages also include a Cloudflare Web Analytics performance beacon. Cloudflare describes this beacon as measuring page performance without cookies or browser storage; whether it runs depends on the page's security policy and browser restrictions. See <a href="https://developers.cloudflare.com/speed/observatory/rum-beacon/" rel="nofollow noopener" target="_blank">Cloudflare's beacon privacy information</a>. This is separate from technical information processed to deliver and secure the site.</p>
+    <p>We count visits with <strong>Cloudflare Web Analytics</strong>. Cloudflare adds a small script to our pages. It reports things like the page you opened, the site that sent you, your browser type, your country and how fast the page loaded. Cloudflare says it uses no cookies or browser storage for this and does not fingerprint visitors. It never receives what you type into our tools. See <a href="https://www.cloudflare.com/web-analytics/" rel="nofollow noopener" target="_blank">Cloudflare's description</a>.</p>
+    <p><strong>Cloudflare</strong> also delivers and protects this site. To do that it may process technical request information, including IP addresses, requested URLs and browser details.</p>
+    <p>This site no longer uses Google Analytics. If you visited before we removed it, your browser may still hold cookies named <code>_ga</code> or <code>_ga_&lt;container-id&gt;</code> from <code>benefitdial.com</code>. We no longer use them, and you can delete them.</p>
 
     <h3>Display advertising: planned, not active</h3>
-    <p>BenefitDial is free. <strong>No advertising network is currently active on this site.</strong> Spaces marked "Advertisement" are placeholders. We plan to fund the site only through programmatic display ads. The site has no affiliate links, and we take no carrier or broker commissions.</p>
+    <p>BenefitDial is free. <strong>No advertising network is currently active on this site.</strong> We plan to fund the site only through programmatic display ads. The site has no affiliate links, and we take no carrier or broker commissions.</p>
     <p>If we enable an advertising provider, it may use first-party or third-party cookies or similar identifiers, depending on the service and applicable choices. Before enabling it, we will update this policy to identify the provider, explain its data practices and provide the required privacy and consent controls. This description of possible future advertising does not mean advertising cookies are in use today.</p>
-
-    {{> ad-inline }}
 
     <p class="muted">Display advertising is our planned funding model. We do not currently claim to earn revenue from ads running on this site.</p>
   </div>
@@ -73,7 +71,7 @@ changefreq: monthly
 <section class="section">
   <div class="wrap prose">
     <h2>Cookies and what's stored in your browser</h2>
-    <p>A cookie is a small value stored by your browser for a website. The GA4 cookies described above are first-party cookies when stored for <code>benefitdial.com</code>, even though Google's script creates them. We do not promise that the site is cookie-free or that every visit creates a cookie. Possible future advertising cookies are separate from this analytics disclosure. You can delete or block cookies in your browser; the calculators do not use cookies to do their math.</p>
+    <p>A cookie is a small value stored by your browser for a website. Our pages and our visit counter do not set cookies. Cloudflare may set a strictly technical cookie when it needs to protect the site from automated traffic. Advertising cookies are not in use; we will describe them here before any ads start. You can delete or block cookies in your browser; the calculators do not use cookies to do their math.</p>
     <p>Our interface also uses <strong>localStorage</strong>, which is separate from cookies, for these two features:</p>
     <ul>
       <li><strong>Text size:</strong> <code>bc-textsize</code> stores your selected text size so it can be restored on a later visit.</li>
@@ -87,7 +85,7 @@ changefreq: monthly
     <h2>Your choices</h2>
     <p>You have simple, practical control over your privacy here:</p>
     <ul>
-      <li><strong>Analytics controls.</strong> The site currently has no analytics consent banner or on-site analytics toggle. Browser privacy tools can limit script requests or cookies. Blocking cookies alone does not necessarily block requests to service providers.</li>
+      <li><strong>Analytics controls.</strong> The site currently has no analytics consent banner or on-site analytics toggle. A browser privacy tool that blocks <code>static.cloudflareinsights.com</code> stops the visit counter, and our tools still work.</li>
       <li><strong>Do Not Track.</strong> Our current site code does not use this signal to switch analytics on or off.</li>
       <li><strong>Advertising choices.</strong> There are no live ads to personalize here today. Provider-specific choices will be described before advertising is enabled.</li>
       <li><strong>Cookies and stored settings.</strong> Your browser's controls can clear cookies and the site's stored data, including both the text-size preference and checklist progress.</li>
@@ -121,7 +119,7 @@ changefreq: monthly
     <details class="faq">
       <summary>How does a free site pay its bills, then?</summary>
       <div class="faq__body">
-        <p>We plan to fund BenefitDial only through programmatic display ads. No advertising network is currently active, and the marked spaces are placeholders. We have no affiliate links, take no carrier or broker commissions and sell no sales leads. Hosting and analytics services are described above. Read more on <a href="/how-it-works">How it works</a>.</p>
+        <p>We plan to fund BenefitDial only through programmatic display ads. No advertising network is currently active. We have no affiliate links, take no carrier or broker commissions and sell no sales leads. Hosting and analytics services are described above. Read more on <a href="/how-it-works">How it works</a>.</p>
       </div>
     </details>
 
@@ -162,7 +160,7 @@ changefreq: monthly
   "mainEntity": [
     { "@type": "Question", "name": "Do you store the benefit amount I type into the calculator?", "acceptedAnswer": { "@type": "Answer", "text": "Our calculator code does not save your benefit amount in browser storage or submit it to a server. The calculation runs on your device. Your browser may separately retain form values or restore a tab. See the COLA calculator to try it." } },
     { "@type": "Question", "name": "Will visiting this site lead to sales calls or junk mail?", "acceptedAnswer": { "@type": "Answer", "text": "We do not ask for contact details to use our tools and do not send sales leads to call centers or brokers. If you choose to email us, we receive the address and message you send." } },
-    { "@type": "Question", "name": "How does a free site pay its bills, then?", "acceptedAnswer": { "@type": "Answer", "text": "We plan to fund BenefitDial only through programmatic display ads. No advertising network is currently active, and the marked spaces are placeholders. We have no affiliate links, take no carrier or broker commissions and sell no sales leads. Hosting and analytics services are described above. Read more on How it works." } },
+    { "@type": "Question", "name": "How does a free site pay its bills, then?", "acceptedAnswer": { "@type": "Answer", "text": "We plan to fund BenefitDial only through programmatic display ads. No advertising network is currently active. We have no affiliate links, take no carrier or broker commissions and sell no sales leads. Hosting and analytics services are described above. Read more on How it works." } },
     { "@type": "Question", "name": "Can I stop seeing personalized ads?", "acceptedAnswer": { "@type": "Answer", "text": "No advertising network is currently active on BenefitDial. If we enable one, we will identify the provider and explain the applicable privacy and consent controls before ads go live. Browser cookie controls are available now, but they are not a site-specific advertising consent choice." } }
   ]
 }

@@ -4,9 +4,9 @@
    calculator live. No network calls, no tracking, nothing leaves the browser.
    ========================================================================== */
 import {
-  projectBenefit, usd, usdCents, signedUsd,
+  projectBenefit, usd, usdCents, usdExact, signedUsd,
   validateBenefit, validatePartB, validateColaPercent, roundColaPercent,
-  getIrmaa2027Tier, matchIrmaa2027Tier, buildWebMcpColaPayload,
+  partBForTier, matchPartBTier, buildWebMcpColaPayload,
 } from "./lib/cola-core.js";
 
 const $ = (id) => document.getElementById(id);
@@ -69,6 +69,7 @@ ready(() => {
     custom: $("f-cola-custom"),
     partb: $("f-partb"),
     irmaaTier: $("f-irmaa-tier"),
+    irmaaTierPrior: $("f-irmaa-tier-2026"),
     partbNext: $("f-partb-next"),
     benefitError: $("f-benefit-error"),
     customError: $("f-cola-custom-error"),
@@ -212,25 +213,25 @@ ready(() => {
     setHidden(els.note, false);
     if (els.colaEcho) els.colaEcho.textContent = `${colaPercent.toFixed(1)}%`;
 
-    if (els.newGross) els.newGross.textContent = usd(r.newGross);
+    if (els.newGross) els.newGross.textContent = usdExact(r.newGross);
     if (els.grossInc) {
       els.grossInc.textContent = signedUsd(r.grossIncrease, true);
       // Colour follows the sign, so a fall never renders in the "good" green.
       els.grossInc.classList.toggle("figure__value--good", r.grossIncrease > 0);
       els.grossInc.classList.toggle("figure__value--bad", r.grossIncrease < 0);
     }
-    if (els.newNet) els.newNet.textContent = usdCents(r.newNet);
+    if (els.newNet) els.newNet.textContent = usd(r.newNet);
     if (els.netInc) {
-      els.netInc.textContent = signedUsd(r.netIncrease, true);
+      els.netInc.textContent = signedUsd(r.netIncrease);
       els.netInc.classList.toggle("figure__value--good", r.netIncrease > 0);
       els.netInc.classList.toggle("figure__value--bad", r.netIncrease < 0);
     }
     if (els.netAnnual) {
-      els.netAnnual.textContent = `${signedUsd(r.netIncreaseAnnual, true)}/yr raise you keep`;
+      els.netAnnual.textContent = `${signedUsd(r.netIncreaseAnnual)}/yr ${r.netIncrease > 0 ? "raise you keep" : "in your deposits"}`;
     }
     if (els.kept) {
       if (r.partBIncrease > 0 && r.grossIncrease > 0) {
-        els.kept.textContent = `Your Part B premium rose ${usdCents(r.partBIncrease)}, so you keep about ${Math.round(r.keptPercentOfRaise)}% of the raise (${signedUsd(r.netIncrease, true)}/mo or ${signedUsd(r.netIncreaseAnnual, true)}/yr).`;
+        els.kept.textContent = `Your Part B premium rose ${usdCents(r.partBIncrease)}, ${r.netIncrease > 0 ? `so you keep about ${Math.round(r.keptPercentOfRaise)}% of the raise` : "which takes up the whole raise"} (${signedUsd(r.netIncrease)}/mo or ${signedUsd(r.netIncreaseAnnual)}/yr).`;
       } else if (r.partBIncrease > 0) {
         els.kept.textContent = `Your Part B premium rose ${usdCents(r.partBIncrease)} a month.`;
       } else if (r.partBIncrease < 0) {
@@ -238,19 +239,24 @@ ready(() => {
       } else {
         els.kept.textContent = `Your Part B premium stays at ${usdCents(r.newPartB)} a month in this comparison, so the full raise reaches your deposit.`;
       }
+      if (r.newPartBExceedsBenefit) {
+        els.kept.textContent = `This Part B premium is larger than the benefit, so nothing is deposited and Medicare bills you for the rest.`;
+      } else if (r.netIncrease < 0 && matchPartBTier(f.newPartB, 2027) === "tier1") {
+        els.kept.textContent += " Most people who pay the standard premium and had it taken from their check in both years are protected: a Part B increase can't make their deposit smaller.";
+      }
     }
 
     if (els.headline) {
       const lead = r.netIncrease > 0
-        ? `You'll keep ${signedUsd(r.netIncrease, true)}/mo (${signedUsd(r.netIncreaseAnnual, true)}/yr) after Part B.`
+        ? `You'll keep ${signedUsd(r.netIncrease)}/mo (${signedUsd(r.netIncreaseAnnual)}/yr) after Part B.`
         : r.netIncrease < 0
-          ? `Your monthly deposit falls ${usdCents(Math.abs(r.netIncrease))} (${signedUsd(r.netIncreaseAnnual, true)}/yr) after Part B.`
+          ? `Your monthly deposit falls ${usd(Math.abs(r.netIncrease))} (${signedUsd(r.netIncreaseAnnual)}/yr) after Part B.`
           : `Your monthly deposit stays unchanged after Part B.`;
-      els.headline.textContent = `${lead} A ${colaPercent.toFixed(1)}% COLA lifts a ${usd(f.priorGross)} benefit to ${usd(r.newGross)} (${signedUsd(r.grossIncrease, true)}) before Part B.`;
+      els.headline.textContent = `${lead} A ${colaPercent.toFixed(1)}% COLA lifts a ${usdExact(f.priorGross)} benefit to ${usdExact(r.newGross)} (${signedUsd(r.grossIncrease, true)}) before Part B.`;
     }
     if (!silent) {
       announce(
-        `Estimated new gross benefit ${usd(r.newGross)} per month; net deposit ${usdCents(r.newNet)} after the Part B premium.`,
+        `Estimated new gross benefit ${usdExact(r.newGross)} per month; net deposit ${usd(r.newNet)} after the Part B premium.`,
         immediate
       );
     }
@@ -266,36 +272,55 @@ ready(() => {
     els.preset.addEventListener("keydown", () => { presetIntent = "keyboard"; });
   }
 
-  function syncIrmaaFromInput() {
-    if (!els.irmaaTier || !els.partbNext) return;
-    const check = validatePartB(els.partbNext.value, { required: false });
-    els.irmaaTier.value = check.ok && check.value !== null ? matchIrmaa2027Tier(check.value) : "custom";
+  /* The 2026 tier starts as "same", so choosing a 2027 tier compares it with
+     what that tier paid in 2026. Leaving 2026 at the standard premium would
+     report a fall in the deposit that never happens. */
+  function applyTiers() {
+    if (!els.irmaaTier || !els.partbNext || !els.irmaaTierPrior || !els.partb) return;
+    const nextTier = els.irmaaTier.value;
+    const next = partBForTier(nextTier, 2027);
+    if (next !== null) els.partbNext.value = next.toFixed(2);
+    const priorTier = els.irmaaTierPrior.value === "same" ? nextTier : els.irmaaTierPrior.value;
+    const prior = partBForTier(priorTier, 2026);
+    if (prior !== null) els.partb.value = prior.toFixed(2);
   }
 
-  function applyIrmaaTier() {
-    if (!els.irmaaTier || !els.partbNext) return;
-    const tier = getIrmaa2027Tier(els.irmaaTier.value);
-    if (tier) els.partbNext.value = tier.totalMonthly.toFixed(2);
+  /* A typed premium moves its own menu to the tier it matches, or to custom.
+     It never changes the other year's amount. */
+  function syncTiersFromInputs() {
+    if (!els.irmaaTier || !els.partbNext || !els.irmaaTierPrior || !els.partb) return;
+    const next = validatePartB(els.partbNext.value, { required: false });
+    els.irmaaTier.value = next.ok && next.value !== null
+      ? matchPartBTier(next.value, 2027, els.irmaaTier.value) : "custom";
+    const prior = validatePartB(els.partb.value);
+    const wanted = els.irmaaTierPrior.value === "same" ? els.irmaaTier.value : els.irmaaTierPrior.value;
+    const tier = prior.ok ? matchPartBTier(prior.value, 2026, wanted) : "custom";
+    els.irmaaTierPrior.value = tier !== "custom" && tier === els.irmaaTier.value ? "same" : tier;
   }
 
   // Wire events — live updates on any change.
   form.addEventListener("input", (e) => {
-    if (e.target === els.partbNext) syncIrmaaFromInput();
+    if (e.target === els.partbNext || e.target === els.partb) syncTiersFromInputs();
     render();
   });
   form.addEventListener("change", (e) => {
     if (e.target === els.preset) syncCustomVisibility(true);
-    if (e.target === els.irmaaTier) applyIrmaaTier();
-    if (e.target === els.partbNext) syncIrmaaFromInput();
+    if (e.target === els.irmaaTier || e.target === els.irmaaTierPrior) applyTiers();
+    if (e.target === els.partbNext || e.target === els.partb) syncTiersFromInputs();
     render({ immediate: true });
   });
   form.addEventListener("submit", (e) => {
     e.preventDefault();
-    if (e.agentInvoked && els.irmaaTier && els.partbNext) {
-      const tier = getIrmaa2027Tier(els.irmaaTier.value);
-      if (tier && (els.partbNext.value.trim() === "" || els.partbNext.value.trim() === "209.40")) {
-        els.partbNext.value = tier.totalMonthly.toFixed(2);
-      }
+    /* An agent can set the menus without firing change events. Fill a premium
+       from its tier only when the agent left that premium at its default. */
+    if (e.agentInvoked && els.irmaaTier && els.partbNext && els.irmaaTierPrior && els.partb) {
+      const untouched = (input, standard) => ["", standard].includes(input.value.trim());
+      const nextTier = els.irmaaTier.value;
+      const priorTier = els.irmaaTierPrior.value === "same" ? nextTier : els.irmaaTierPrior.value;
+      const next = partBForTier(nextTier, 2027);
+      const prior = partBForTier(priorTier, 2026);
+      if (next !== null && untouched(els.partbNext, "209.40")) els.partbNext.value = next.toFixed(2);
+      if (prior !== null && untouched(els.partb, "202.90")) els.partb.value = prior.toFixed(2);
     }
     const f = render({ immediate: true });
     if (e.agentInvoked && typeof e.respondWith === "function") {
@@ -303,7 +328,7 @@ ready(() => {
         e.respondWith(Promise.resolve({ error: "Invalid calculator inputs. Check benefit, COLA percentage, and Part B premiums." }));
         return;
       }
-      const tierId = els.irmaaTier ? els.irmaaTier.value : matchIrmaa2027Tier(f.newPartB);
+      const tierId = els.irmaaTier ? els.irmaaTier.value : matchPartBTier(f.newPartB, 2027);
       const payload = buildWebMcpColaPayload({
         priorGross: f.priorGross,
         colaPercent: f.colaPercent,

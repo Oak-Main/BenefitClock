@@ -11,7 +11,11 @@
     "Medicare Open Enrollment runs Oct 15",
     "Ready when the numbers drop this fall",
     "official for 2027: the standard part b premium is $202.90",
-    "with a $283 annual deductible, up $9"
+    "with a $283 annual deductible, up $9",
+    "+$65.50",
+    "$786",
+    "Compare dental",
+    "googletagmanager.com"
   ],
   "pages": [
     {
@@ -29,8 +33,8 @@
       "id": "cola-calculator",
       "path": "/cola-calculator",
       "file": "cola-calculator.html",
-      "title": "2027 Social Security COLA Net Calculator with 6-Tier IRMAA",
-      "description": "Calculate your 2027 net Social Security deposit after the official 3.6% COLA and official $209.40 CMS Part B premium plus 6-tier IRMAA brackets.",
+      "title": "2027 Social Security COLA Calculator After Part B",
+      "description": "Calculate your 2027 net Social Security deposit after the official 3.6% COLA and official $209.40 CMS Part B premium or your higher-income tier.",
       "fact_ids": [
         "ss-cola-2027",
         "medicare-part-b-premium-2026",
@@ -42,7 +46,7 @@
       "path": "/guides/2027-medicare-part-b-irmaa-brackets",
       "file": "guides/2027-medicare-part-b-irmaa-brackets.html",
       "title": "2027 Medicare Part B IRMAA Brackets, Premiums & Deductibles",
-      "description": "Official 2027 CMS 6-tier Medicare Part B IRMAA brackets ($209.40 to $711.80/month), $292 Part B deductible, and $1,776 Part A hospital deductible.",
+      "description": "Official 2027 CMS Medicare Part B IRMAA brackets ($209.40 to $711.80/month), $292 Part B deductible, and $1,776 Part A hospital deductible.",
       "fact_ids": [
         "medicare-part-b-premium-2027",
         "medicare-part-b-deductible-2027",
@@ -66,8 +70,8 @@
       "id": "open-enrollment",
       "path": "/open-enrollment",
       "file": "open-enrollment.html",
-      "title": "Medicare Open Enrollment Status & 2027 MA OEP Guide",
-      "description": "Fall 2026 Medicare Annual Enrollment Period (Oct 15–Dec 7, 2026) is closed; review the Jan 1–Mar 31, 2027 Medicare Advantage OEP and official 2027 costs.",
+      "title": "Medicare Open Enrollment: What You Can Change in 2027",
+      "description": "Fall 2026 Medicare Annual Enrollment Period (Oct 15–Dec 7, 2026) is closed; review the Jan 1–Mar 31, 2027 Medicare Advantage Open Enrollment and official 2027 costs.",
       "fact_ids": [
         "medicare-part-b-premium-2027",
         "medicare-part-b-deductible-2027"
@@ -78,7 +82,7 @@
       "path": "/key-dates",
       "file": "key-dates.html",
       "title": "Medicare & Social Security Key Dates 2026–2027",
-      "description": "Official 2026–2027 Social Security COLA and Medicare enrollment timeline: Fall AEP closed Dec 7, 2026; 2027 Medicare Advantage OEP runs Jan 1–Mar 31, 2027.",
+      "description": "Official 2026–2027 Social Security COLA and Medicare enrollment timeline: Fall enrollment closed Dec 7, 2026; 2027 Medicare Advantage Open Enrollment runs Jan 1–Mar 31, 2027.",
       "fact_ids": [
         "ss-cola-2027",
         "medicare-part-b-premium-2027"

@@ -11,7 +11,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
-import { colaFromQuarterAverages, reconcileCola, projectBenefit, determinationCycleYear } from "../src/assets/js/lib/cola-core.js";
+import { colaFromQuarterAverages, reconcileCola, projectBenefit, ssaRoundBenefit, determinationCycleYear } from "../src/assets/js/lib/cola-core.js";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const DATA = join(__dirname, "..", "src", "data");
@@ -120,14 +120,16 @@ const examples = exampleRows.map((e) => {
       published: true,
     };
   }
+  // These tables show benefits in whole dollars, the way SSA's fact sheet does.
+  const after = ssaRoundBenefit(p.newGross);
   return {
     key: e.key,
     label: e.label,
     source: e.source,
     monthlyBefore: p.priorGross,
-    monthlyAfter: p.newGross,
-    increase: p.grossIncrease,
-    increaseYear: p.grossIncrease * 12,
+    monthlyAfter: after,
+    increase: after - p.priorGross,
+    increaseYear: (after - p.priorGross) * 12,
     partB: p.priorPartB,
     netIncrease: p.netIncrease,
   };

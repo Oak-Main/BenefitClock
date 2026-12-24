@@ -12,29 +12,12 @@
    ========================================================================== */
 import {
   indexPlans, indexCrosswalk, listStates, listCounties, plansInCounty,
-  buildDiff, planTypeLabel, isSampleDataset, nonrenewalDefault,
+  buildDiff, planTypeLabel, isSampleDataset, nonrenewalDefault, stateName,
 } from "./lib/plandiff-core.js";
 
 const $ = (id) => document.getElementById(id);
 const DATA_BASE = "/data";
 const LOAD_TIMEOUT_MS = 15000;
-
-/* Plain state names read better than two-letter codes for this audience. */
-const STATE_NAMES = {
-  AL: "Alabama", AK: "Alaska", AZ: "Arizona", AR: "Arkansas", CA: "California",
-  CO: "Colorado", CT: "Connecticut", DE: "Delaware", DC: "District of Columbia",
-  FL: "Florida", GA: "Georgia", HI: "Hawaii", ID: "Idaho", IL: "Illinois",
-  IN: "Indiana", IA: "Iowa", KS: "Kansas", KY: "Kentucky", LA: "Louisiana",
-  ME: "Maine", MD: "Maryland", MA: "Massachusetts", MI: "Michigan",
-  MN: "Minnesota", MS: "Mississippi", MO: "Missouri", MT: "Montana",
-  NE: "Nebraska", NV: "Nevada", NH: "New Hampshire", NJ: "New Jersey",
-  NM: "New Mexico", NY: "New York", NC: "North Carolina", ND: "North Dakota",
-  OH: "Ohio", OK: "Oklahoma", OR: "Oregon", PA: "Pennsylvania", PR: "Puerto Rico",
-  RI: "Rhode Island", SC: "South Carolina", SD: "South Dakota", TN: "Tennessee",
-  TX: "Texas", UT: "Utah", VT: "Vermont", VA: "Virginia", WA: "Washington",
-  WV: "West Virginia", WI: "Wisconsin", WY: "Wyoming",
-};
-const stateName = (code) => STATE_NAMES[String(code).toUpperCase()] || String(code);
 
 function ready(fn) {
   if (document.readyState !== "loading") fn();
@@ -423,9 +406,9 @@ ready(async () => {
           const arrow = { up: "▲", down: "▼", added: "＋", removed: "✕", flat: "—", changed: "→", na: "" }[m.direction] || "";
           return `<tr>
             <th scope="row">${escapeHtml(m.label)}</th>
-            <td class="num">${escapeHtml(m.priorText)}</td>
-            <td class="num">${escapeHtml(m.nextText)}</td>
-            <td class="num cell-change ${toneClass}">${arrow} ${escapeHtml(m.deltaText)}</td>
+            <td class="num" data-label="${meta.currentYear}">${escapeHtml(m.priorText)}</td>
+            <td class="num" data-label="${meta.nextYear}">${escapeHtml(m.nextText)}</td>
+            <td class="num cell-change ${toneClass}" data-label="Change">${arrow} ${escapeHtml(m.deltaText)}</td>
           </tr>`;
         })
         .join("");

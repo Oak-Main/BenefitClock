@@ -7,7 +7,8 @@ import {
   parseAmount, roundColaPercent, LIMITS, determinationCycleYear,
   validateBenefit, validatePartB, validateColaPercent, reconcileCola,
   CMS_2026_PART_B_STANDARD, CMS_2027_PART_B_STANDARD,
-  IRMAA_2027_TIERS, getIrmaa2027Tier, matchIrmaa2027Tier, buildWebMcpColaPayload,
+  ssaRoundToDime, usdExact,
+  PART_B_TIERS, partBForTier, matchPartBTier, buildWebMcpColaPayload,
 } from "../src/assets/js/lib/cola-core.js";
 
 test("quarterAverage averages three months", () => {
@@ -47,9 +48,9 @@ test("projectBenefit applies COLA then Part B (the raise you actually keep)", ()
   assert.equal(r.newGross, 2056);          // floor(2056.0)
   assert.equal(r.grossIncrease, 56);
   assert.equal(r.priorNet, 1815);
-  assert.equal(r.newNet, 1849.5);
-  assert.equal(r.netIncrease, 34.5);
-  assert.ok(r.keptPercentOfRaise > 61 && r.keptPercentOfRaise < 62);
+  assert.equal(r.newNet, 1849);            // floor(2056 - 206.50)
+  assert.equal(r.netIncrease, 34);
+  assert.ok(r.keptPercentOfRaise > 60 && r.keptPercentOfRaise < 61);
 });
 
 test("projectBenefit defaults newPartB to priorPartB when omitted", () => {
@@ -250,29 +251,29 @@ test("determinationCycleYear refuses an unreadable date", () => {
    table, and this pins the arithmetic. */
 test("worked examples: 3.5% on the 2026 base amounts", () => {
   const avg = projectBenefit({ priorGross: 2071, colaPercent: 3.5, priorPartB: 202.9 });
-  assert.equal(avg.newGross, 2143);
-  assert.equal(avg.grossIncrease, 72);
+  assert.equal(avg.newGross, 2143.4);
+  assert.equal(avg.grossIncrease, 72.4);
   const max = projectBenefit({ priorGross: 4152, colaPercent: 3.5, priorPartB: 202.9 });
-  assert.equal(max.newGross, 4297);
-  assert.equal(max.grossIncrease, 145);
+  assert.equal(max.newGross, 4297.3);
+  assert.equal(max.grossIncrease, 145.3);
   const ssiInd = projectBenefit({ priorGross: 994, colaPercent: 3.5 });
-  assert.equal(ssiInd.newGross, 1028);
-  assert.equal(ssiInd.grossIncrease, 34);
+  assert.equal(ssiInd.newGross, 1028.7);
+  assert.equal(ssiInd.grossIncrease, 34.7);
   const ssiCouple = projectBenefit({ priorGross: 1491, colaPercent: 3.5 });
-  assert.equal(ssiCouple.newGross, 1543);
-  assert.equal(ssiCouple.grossIncrease, 52);
+  assert.equal(ssiCouple.newGross, 1543.1);
+  assert.equal(ssiCouple.grossIncrease, 52.1);
   const couple = projectBenefit({ priorGross: 4142, colaPercent: 3.5, priorPartB: 405.8 });
-  assert.equal(couple.newGross, 4286);
-  assert.equal(couple.grossIncrease, 144);
+  assert.equal(couple.newGross, 4286.9);
+  assert.equal(couple.grossIncrease, 144.9);
 });
 
 test("worked examples re-price by formula for whatever the confirmed figure turns out to be", () => {
   // Announcement day changes the percentage, never the arithmetic: COLA
-  // applied, monthly benefit truncated down to the whole dollar.
+  // applied, benefit truncated down to the dime before Part B.
   for (const cola of [2.1, 2.9, 3.5, 4.2]) {
     const r = projectBenefit({ priorGross: 2071, colaPercent: cola });
-    assert.equal(r.newGross, Math.floor(2071 * (1 + cola / 100)));
-    assert.equal(r.grossIncrease, r.newGross - 2071);
+    assert.equal(r.newGross, ssaRoundToDime(2071 * (1 + cola / 100)));
+    assert.equal(r.grossIncrease, Number((r.newGross - 2071).toFixed(2)));
   }
 });
 
@@ -288,24 +289,60 @@ test("CMS 2027 reconciliation default: $2,000 gross at 3.6% COLA with $202.90 ->
   assert.equal(r.newGross, 2072);
   assert.equal(r.grossIncrease, 72);
   assert.equal(r.partBIncrease, 6.5);
-  assert.equal(r.priorNet, 1797.1);
-  assert.equal(r.newNet, 1862.6);
-  assert.equal(r.netIncrease, 65.5);
-  assert.equal(r.netIncreaseAnnual, 786);
+  assert.equal(r.priorNet, 1797);
+  assert.equal(r.newNet, 1862);
+  assert.equal(r.netIncrease, 65);
+  assert.equal(r.netIncreaseAnnual, 780);
   assert.equal(signedUsd(r.grossIncrease, true), "+$72.00");
-  assert.equal(signedUsd(r.netIncrease, true), "+$65.50");
-  assert.equal(signedUsd(r.netIncreaseAnnual, true), "+$786.00");
+  assert.equal(signedUsd(r.netIncrease), "+$65");
+  assert.equal(signedUsd(r.netIncreaseAnnual), "+$780");
 });
 
-test("6-tier 2027 IRMAA schedule matches CMS part-b-irmaa-2027.csv", () => {
-  const expected = [209.4, 293.1, 418.8, 544.4, 670.0, 711.8];
-  assert.equal(IRMAA_2027_TIERS.length, 6);
-  assert.deepEqual(IRMAA_2027_TIERS.map((t) => t.totalMonthly), expected);
-  assert.equal(getIrmaa2027Tier("tier1").totalMonthly, 209.4);
-  assert.equal(getIrmaa2027Tier("tier6").totalMonthly, 711.8);
-  assert.equal(matchIrmaa2027Tier(209.4), "tier1");
-  assert.equal(matchIrmaa2027Tier(418.8), "tier3");
-  assert.equal(matchIrmaa2027Tier(250.0), "custom");
+test("the 2027 tiers match every row of part-b-irmaa-2027.csv", () => {
+  const rows = readFileSync(new URL("../src/data/part-b-irmaa-2027.csv", import.meta.url), "utf8")
+    .split(/\r?\n/).filter((l) => l && !l.startsWith("#")).slice(1).map((l) => l.split(","));
+  assert.equal(rows.length, 15);
+  for (const [filing, tier, , , , total] of rows) {
+    const id = filing === "separate" && tier !== "1" ? `separate${tier}` : `tier${tier}`;
+    assert.equal(partBForTier(id, 2027), Number(total), `${filing} tier ${tier}`);
+  }
+});
+
+test("the 2026 tiers are CMS's 2026 totals", () => {
+  // cms.gov/newsroom/fact-sheets/2026-medicare-parts-b-premiums-deductibles
+  assert.deepEqual(PART_B_TIERS.map((t) => t.total2026), [202.9, 284.1, 405.8, 527.5, 649.2, 689.9, 649.2, 689.9]);
+});
+
+test("a typed premium finds its tier, and keeps a selected tier that shares the total", () => {
+  assert.equal(matchPartBTier(209.4, 2027), "tier1");
+  assert.equal(matchPartBTier(405.8, 2026), "tier3");
+  assert.equal(matchPartBTier(670, 2027), "tier5");
+  assert.equal(matchPartBTier(670, 2027, "separate2"), "separate2");
+  assert.equal(matchPartBTier(250, 2027), "custom");
+});
+
+test("someone in the same higher tier both years gets a raise, not a cut", () => {
+  const same = (id) => projectBenefit({ priorGross: 2000, colaPercent: 3.6, priorPartB: partBForTier(id, 2026), newPartB: partBForTier(id, 2027) });
+  const t3 = same("tier3");
+  assert.equal(t3.grossIncrease, 72);
+  assert.equal(t3.netIncrease, 59);
+  for (const { id } of PART_B_TIERS) assert.ok(same(id).netIncrease > 0, id);
+});
+
+test("SSA rounds the benefit to the dime, then the deposit to the dollar", () => {
+  const r = projectBenefit({ priorGross: 1847, colaPercent: 3.6, priorPartB: 202.9, newPartB: 209.4 });
+  assert.equal(r.newGross, 1913.4);   // 1913.492
+  assert.equal(r.newNet, 1704);       // 1913.40 - 209.40 = 1704.00 exactly
+  assert.equal(r.priorNet, 1644);     // 1644.10
+  assert.equal(ssaRoundToDime(1913.4), 1913.4, "an exact dime is not rounded down again");
+  assert.equal(usdExact(1913.4), "$1,913.40");
+  assert.equal(usdExact(2072), "$2,072");
+});
+
+test("a premium larger than the benefit deposits nothing, never a negative amount", () => {
+  const r = projectBenefit({ priorGross: 150, colaPercent: 3.6, priorPartB: 202.9, newPartB: 209.4 });
+  assert.equal(r.newNet, 0);
+  assert.equal(r.newPartBExceedsBenefit, true);
 });
 
 test("WebMCP payload returns deterministic 2027 COLA + Part B + IRMAA JSON", () => {
@@ -324,9 +361,9 @@ test("WebMCP payload returns deterministic 2027 COLA + Part B + IRMAA JSON", () 
     partB2026: 202.9,
     partB2027: 209.4,
     irmaaTier: "tier1",
-    netIncreaseMonthly: 65.5,
-    netIncreaseAnnual: 786,
-    netDeposit2027: 1862.6,
+    netIncreaseMonthly: 65,
+    netIncreaseAnnual: 780,
+    netDeposit2027: 1862,
   });
 });
 

@@ -1,6 +1,6 @@
 <!--
 title: {{CYCLE_YEAR}} Social Security COLA Calculator | BenefitDial
-description: Calculate your {{CYCLE_YEAR}} net Social Security deposit from the official {{CYCLE_COLA}}% COLA after subtracting the official ${{PART_B_PREMIUM_NEXT}} Medicare Part B premium and 6-tier IRMAA.
+description: Calculate your {{CYCLE_YEAR}} net Social Security deposit from the official {{CYCLE_COLA}}% COLA after subtracting the official ${{PART_B_PREMIUM_NEXT}} Medicare Part B premium and any higher-income surcharge.
 slug: cola-calculator
 nav: cola
 scripts: cola.js
@@ -9,49 +9,34 @@ priority: 0.9
 changefreq: weekly
 -->
 <article id="cola-calculator">
-  <header class="section" style="padding-bottom:1.5rem;">
+  <header class="section tool-header">
     <div class="wrap">
-      <div class="eyebrow">Social Security · COLA {{CYCLE_YEAR}} &amp; 6-Tier IRMAA</div>
       <h1>What will your {{CYCLE_YEAR}} Social Security raise actually be?</h1>
-      <p class="aeo-meta">Last updated: <time datetime="{{PAGE_MODIFIED}}">{{PAGE_MODIFIED}}</time> · Reconciled with SSA {{CYCLE_COLA}}% COLA and CMS November 17, 2026 Part B (${{PART_B_PREMIUM_NEXT}}/mo) &amp; IRMAA tables.</p>
-      <p class="lead prose aeo-bluf">BenefitDial's {{CYCLE_YEAR}} COLA calculator applies the official <strong>{{CYCLE_COLA}}% Social Security COLA</strong> and subtracts the official <strong>${{PART_B_PREMIUM_NEXT}}</strong> CMS Medicare Part B premium (or your 2027 IRMAA bracket up to $711.80) locally in your browser. On a $2,000 gross 2026 benefit, the {{CYCLE_COLA}}% COLA adds <strong>+$72.00/mo</strong> gross and <strong>+$65.50/mo (+$786.00/yr)</strong> net after the +$6.50 Part B increase.</p>
-      <aside class="aeo-key-facts prose" aria-label="Key facts">
-        <div class="aeo-key-facts__title">Verified 2027 COLA &amp; Medicare Part B Defaults</div>
-        <ul>
-          <li><strong>Official {{CYCLE_YEAR}} Social Security COLA:</strong> {{CYCLE_COLA}}% effective January {{CYCLE_YEAR}}, announced {{CYCLE_ANNOUNCE_DATE_LONG}} — <a href="https://www.ssa.gov/cola/" rel="nofollow noopener" target="_blank">SSA COLA Fact Sheet</a>.</li>
-          <li><strong>2026 vs. 2027 standard Part B premium:</strong> ${{PART_B_PREMIUM}}/mo in 2026 rising +$6.50 to ${{PART_B_PREMIUM_NEXT}}/mo in 2027 — <a href="https://www.cms.gov/newsroom/fact-sheets/2027-medicare-parts-b-premiums-deductibles" rel="nofollow noopener" target="_blank">CMS Nov 17, 2026 Fact Sheet</a>.</li>
-          <li><strong>6-tier 2027 IRMAA selector:</strong> Covers $209.40, $293.10, $418.80, $544.40, $670.00, and $711.80 above $112k single / $224k joint 2025 MAGI — <a href="https://www.cms.gov/newsroom/fact-sheets/2027-medicare-parts-b-premiums-deductibles" rel="nofollow noopener" target="_blank">CMS IRMAA Schedule</a>.</li>
-          <li><strong>Enrollment window status:</strong> {{AEP_FALL_SUMMARY}} Medicare Advantage Open Enrollment runs {{AEP_MA_OEP_RANGE_LONG}} — <a href="https://www.medicare.gov/basics/get-started-with-medicare/get-more-coverage/joining-a-plan" rel="nofollow noopener" target="_blank">Medicare.gov Enrollment Periods</a>.</li>
-        </ul>
-      </aside>
+      <p class="lead prose aeo-bluf">Enter your 2026 benefit to see your new deposit after the official {{CYCLE_COLA}}% raise and Medicare Part B.</p>
+      <p class="aeo-meta">Last updated: <time datetime="{{PAGE_MODIFIED}}">{{PAGE_MODIFIED_LONG}}</time></p>
     </div>
   </header>
 
-  {{> ad-leaderboard }}
-
-  <section id="cola-calculator-tool" class="section" style="padding-top:1.75rem;" data-aeo-interactive="true">
+  <section id="cola-calculator-tool" class="section tool-section" data-aeo-interactive="true">
     <div class="wrap">
       <div class="tool">
         <div class="tool__head">
-          <h2 id="calc-title">COLA &amp; 2027 Part B / IRMAA net deposit calculator</h2>
-          <p class="muted" style="margin:0.35rem 0 0;">Pre-loaded with a $2,000 gross 2026 benefit, official {{CYCLE_COLA}}% COLA, ${{PART_B_PREMIUM}} (2026) and ${{PART_B_PREMIUM_NEXT}} (2027) standard Part B premiums. Nothing leaves your browser.</p>
+          <h2 id="calc-title">{{CYCLE_YEAR}} raise calculator</h2>
         </div>
         <div class="tool__body">
-          {{> provenance-strip-cola }}
-
           <form id="cola-form" novalidate
                 toolname="calculate_2027_net_social_security_cola"
-                tooldescription="Calculate 2027 net Social Security monthly and annual deposit increase after applying the official 3.6% COLA and subtracting the 2027 CMS Medicare Part B premium (standard $209.40 or 6-tier IRMAA up to $711.80).">
+                tooldescription="Calculate 2027 net Social Security monthly and annual deposit increase after applying the official 3.6% COLA and subtracting the CMS Medicare Part B premium for each year (standard $209.40 in 2027, or a higher-income tier up to $711.80).">
             <div class="field-row field-row--2">
               <div class="field">
-                <label for="f-benefit">Your current 2026 monthly benefit (before Part B)</label>
+                <label for="f-benefit">Your 2026 monthly benefit, before Part B</label>
                 <div class="input-group">
                   <span class="input-group__addon" aria-hidden="true">$</span>
                   <input class="input" id="f-benefit" name="benefit" type="text" inputmode="decimal"
                          value="2000" autocomplete="off" aria-describedby="f-benefit-hint f-benefit-error"
                          toolparamdescription="Current 2026 gross monthly Social Security benefit in USD before Medicare Part B withholding (e.g., 2000).">
                 </div>
-                <span class="hint" id="f-benefit-hint">Gross monthly benefit before Medicare Part B withholding (from your SSA statement).</span>
+                <span class="hint" id="f-benefit-hint">The full amount on your Social Security notice.</span>
                 <p class="error-text" id="f-benefit-error" hidden>Please enter your current monthly benefit.</p>
               </div>
 
@@ -59,8 +44,8 @@ changefreq: weekly
                 <label for="f-cola-preset">Which COLA should we use?</label>
                 <select class="input" id="f-cola-preset" name="cola"
                         toolparamdescription="Social Security COLA percentage preset: 3.6 for official 2027 COLA, 2.8 for 2026 COLA, or custom.">
-                  <option value="{{CYCLE_COLA}}" selected>{{CYCLE_YEAR}} {{CYCLE_STATUS_LC}} COLA — {{CYCLE_COLA}}%</option>
-                  <option value="{{COLA_PRIOR_COLA}}">{{COLA_PRIOR_YEAR}} confirmed COLA — {{COLA_PRIOR_COLA}}%</option>
+                  <option value="{{CYCLE_COLA}}" selected>{{CYCLE_COLA}}% ({{CYCLE_YEAR}}, {{CYCLE_STATUS_LC}})</option>
+                  <option value="{{COLA_PRIOR_COLA}}">{{COLA_PRIOR_COLA}}% ({{COLA_PRIOR_YEAR}}, confirmed)</option>
                   <option value="custom">Enter my own percentage…</option>
                 </select>
                 <span class="hint">{{CYCLE_CALC_HINT}}</span>
@@ -79,42 +64,70 @@ changefreq: weekly
 
             <div class="field-row field-row--2">
               <div class="field">
-                <label for="f-partb">Your 2026 Medicare Part B premium</label>
-                <div class="input-group">
-                  <span class="input-group__addon" aria-hidden="true">$</span>
-                  <input class="input" id="f-partb" name="partb" type="text" inputmode="decimal" value="{{PART_B_PREMIUM}}" autocomplete="off" aria-describedby="f-partb-hint f-partb-error"
-                         toolparamdescription="Current 2026 monthly Medicare Part B premium in USD (standard 2026 CMS rate is 202.90).">
-                </div>
-                <span class="hint" id="f-partb-hint">Official {{MEDICARE_FIGURES_YEAR}} standard rate is ${{PART_B_PREMIUM}}/mo.</span>
-                <p class="error-text" id="f-partb-error" hidden>Please enter your Part B premium, or 0 if nothing is withheld.</p>
+                <label for="f-irmaa-tier">Your 2025 income (sets your 2027 premium)</label>
+                <select class="input" id="f-irmaa-tier" name="irmaaTier" aria-describedby="f-irmaa-tier-hint"
+                        toolparamdescription="2027 Medicare Part B income tier from 2025 MAGI: tier1 ($209.40), tier2 ($293.10), tier3 ($418.80), tier4 ($544.40), tier5 ($670.00), tier6 ($711.80); separate2 ($670.00) or separate3 ($711.80) if married filing separately; or custom.">
+                  <optgroup label="Filed taxes alone or jointly">
+                    <option value="tier1" selected>Standard: up to $112,000 alone, $224,000 jointly ($209.40)</option>
+                    <option value="tier2">Up to $141,000 alone, $282,000 jointly ($293.10)</option>
+                    <option value="tier3">Up to $177,000 alone, $354,000 jointly ($418.80)</option>
+                    <option value="tier4">Up to $212,000 alone, $424,000 jointly ($544.40)</option>
+                    <option value="tier5">Under $500,000 alone, $750,000 jointly ($670.00)</option>
+                    <option value="tier6">$500,000 or more alone, $750,000 or more jointly ($711.80)</option>
+                  </optgroup>
+                  <optgroup label="Married, living together, filed separately">
+                    <option value="separate2">$112,001 to $387,999 ($670.00)</option>
+                    <option value="separate3">$388,000 or more ($711.80)</option>
+                  </optgroup>
+                  <option value="custom">Another amount</option>
+                </select>
+                <span class="hint" id="f-irmaa-tier-hint">Higher incomes pay a surcharge, called IRMAA. <a href="/guides/2027-medicare-part-b-irmaa-brackets">See the income tiers</a>.</span>
               </div>
 
               <div class="field">
-                <label for="f-irmaa-tier">2027 Medicare Part B IRMAA tier (2025 MAGI)</label>
-                <select class="input" id="f-irmaa-tier" name="irmaaTier" aria-describedby="f-irmaa-tier-hint"
-                        toolparamdescription="2027 CMS 6-tier Medicare Part B IRMAA income tier based on 2025 MAGI: tier1 ($209.40), tier2 ($293.10), tier3 ($418.80), tier4 ($544.40), tier5 ($670.00), tier6 ($711.80), or custom.">
-                  <option value="tier1" selected>Tier 1 (Standard) — ≤ $112k single / ≤ $224k joint ($209.40/mo)</option>
-                  <option value="tier2">Tier 2 — $112k–$141k single / $224k–$282k joint ($293.10/mo)</option>
-                  <option value="tier3">Tier 3 — $141k–$177k single / $282k–$354k joint ($418.80/mo)</option>
-                  <option value="tier4">Tier 4 — $177k–$212k single / $354k–$424k joint ($544.40/mo)</option>
-                  <option value="tier5">Tier 5 — $212k–$500k single / $424k–$750k joint ($670.00/mo)</option>
-                  <option value="tier6">Tier 6 — ≥ $500k single / ≥ $750k joint ($711.80/mo)</option>
-                  <option value="custom">Custom 2027 Part B amount</option>
+                <label for="f-irmaa-tier-2026">Your 2024 income (sets your 2026 premium)</label>
+                <select class="input" id="f-irmaa-tier-2026" name="irmaaTier2026" aria-describedby="f-irmaa-tier-2026-hint"
+                        toolparamdescription="2026 Medicare Part B income tier from 2024 MAGI: same (same tier as 2027, the default), tier1 ($202.90), tier2 ($284.10), tier3 ($405.80), tier4 ($527.50), tier5 ($649.20), tier6 ($689.90); separate2 ($649.20) or separate3 ($689.90) if married filing separately; or custom.">
+                  <option value="same" selected>Same tier as 2027</option>
+                  <optgroup label="Filed taxes alone or jointly">
+                    <option value="tier1">Standard: up to $109,000 alone, $218,000 jointly ($202.90)</option>
+                    <option value="tier2">Up to $137,000 alone, $274,000 jointly ($284.10)</option>
+                    <option value="tier3">Up to $171,000 alone, $342,000 jointly ($405.80)</option>
+                    <option value="tier4">Up to $205,000 alone, $410,000 jointly ($527.50)</option>
+                    <option value="tier5">Under $500,000 alone, $750,000 jointly ($649.20)</option>
+                    <option value="tier6">$500,000 or more alone, $750,000 or more jointly ($689.90)</option>
+                  </optgroup>
+                  <optgroup label="Married, living together, filed separately">
+                    <option value="separate2">$109,001 to $390,999 ($649.20)</option>
+                    <option value="separate3">$391,000 or more ($689.90)</option>
+                  </optgroup>
+                  <option value="custom">Another amount</option>
                 </select>
-                <span class="hint" id="f-irmaa-tier-hint">Updates 2027 Part B below instantly (<a href="/guides/2027-medicare-part-b-irmaa-brackets">IRMAA brackets</a>).</span>
+                <span class="hint" id="f-irmaa-tier-2026-hint">Change this only if your income moved to a different tier.</span>
               </div>
             </div>
 
             <div class="field-row field-row--2">
               <div class="field">
-                <label for="f-partb-next">2027 Medicare Part B premium (official default: ${{PART_B_PREMIUM_NEXT}})</label>
+                <label for="f-partb-next">Your 2027 Part B premium</label>
                 <div class="input-group">
                   <span class="input-group__addon" aria-hidden="true">$</span>
                   <input class="input" id="f-partb-next" name="partbNext" type="text" inputmode="decimal" value="{{PART_B_PREMIUM_NEXT}}" placeholder="{{PART_B_PREMIUM_NEXT}}" autocomplete="off" aria-describedby="f-partb-next-hint f-partb-next-error"
-                         toolparamdescription="2027 monthly Medicare Part B premium in USD including any IRMAA surcharge (official CMS 2027 standard rate is 209.40).">
+                         toolparamdescription="2027 monthly Medicare Part B premium in USD including any income surcharge (official CMS 2027 standard rate is 209.40).">
                 </div>
-                <span class="hint" id="f-partb-next-hint">Official 2027 standard CMS rate is ${{PART_B_PREMIUM_NEXT}}/mo (+$6.50; ${{PART_B_DEDUCTIBLE_NEXT}} deductible).</span>
+                <span class="hint" id="f-partb-next-hint">The standard 2027 premium is ${{PART_B_PREMIUM_NEXT}} a month.</span>
                 <p class="error-text" id="f-partb-next-error" hidden>Please use numbers only, like {{PART_B_PREMIUM_NEXT}}.</p>
+              </div>
+
+              <div class="field">
+                <label for="f-partb">Your 2026 Part B premium</label>
+                <div class="input-group">
+                  <span class="input-group__addon" aria-hidden="true">$</span>
+                  <input class="input" id="f-partb" name="partb" type="text" inputmode="decimal" value="{{PART_B_PREMIUM}}" autocomplete="off" aria-describedby="f-partb-hint f-partb-error"
+                         toolparamdescription="Current 2026 monthly Medicare Part B premium in USD including any income surcharge (standard 2026 CMS rate is 202.90).">
+                </div>
+                <span class="hint" id="f-partb-hint">The standard {{MEDICARE_FIGURES_YEAR}} premium is ${{PART_B_PREMIUM}}. Enter 0 in both boxes if Part B isn't taken from your check.</span>
+                <p class="error-text" id="f-partb-error" hidden>Please enter your Part B premium, or 0 if nothing is withheld.</p>
               </div>
             </div>
 
@@ -124,7 +137,7 @@ changefreq: weekly
           <div class="result" id="cola-results" data-state="ready">
             <div class="result__head">Your estimated {{CYCLE_YEAR}} net raise</div>
             <div class="result__body">
-              <p class="result__headline" id="r-headline">You'll keep +$65.50/mo (+$786.00/yr) after Part B. A 3.6% COLA lifts a $2,000 benefit to $2,072 (+$72.00) before Part B.</p>
+              <p class="result__headline" id="r-headline">You'll keep +$65/mo (+$780/yr) after Part B. A 3.6% COLA lifts a $2,000 benefit to $2,072 (+$72.00) before Part B.</p>
               <div class="figure-row">
                 <div class="figure">
                   <div class="figure__label">New monthly benefit (gross)</div>
@@ -138,13 +151,13 @@ changefreq: weekly
                 </div>
                 <div class="figure">
                   <div class="figure__label">After Part B is taken out</div>
-                  <div class="figure__value" id="r-new-net">$1,862.60</div>
+                  <div class="figure__value" id="r-new-net">$1,862</div>
                   <div class="figure__sub">what's deposited</div>
                 </div>
                 <div class="figure">
                   <div class="figure__label">Change to your deposit</div>
-                  <div class="figure__value figure__value--good" id="r-net-increase">+$65.50</div>
-                  <div class="figure__sub" id="r-net-annual">+$786.00/yr raise you keep</div>
+                  <div class="figure__value figure__value--good" id="r-net-increase">+$65</div>
+                  <div class="figure__sub" id="r-net-annual">+$780/yr raise you keep</div>
                 </div>
               </div>
               <div id="cola-chart" class="bc-chart" style="max-width:none;margin:1.4rem 0 0.25rem;" aria-hidden="true"></div>
@@ -152,9 +165,9 @@ changefreq: weekly
                 <span><i class="keep"></i> Deposited to you</span>
                 <span><i class="partb"></i> Withheld for Medicare Part B</span>
               </div>
-              <p style="margin:1.1rem 0 0;" id="r-kept">Your Part B premium rose $6.50, so you keep about 91% of the raise (+$65.50/mo or +$786.00/yr).</p>
+              <p style="margin:1.1rem 0 0;" id="r-kept">Your Part B premium rose $6.50, so you keep about 90% of the raise (+$65/mo or +$780/yr).</p>
               <p style="margin:1rem 0 0;" id="r-print-wrap"><button class="btn btn--ghost" id="r-print" type="button"><svg class="icon" aria-hidden="true" focusable="false"><use href="#ic-doc-gov" xlink:href="#ic-doc-gov"/></svg> Print or save these numbers</button></p>
-              <p class="muted" id="r-note" style="margin:0.5rem 0 0;font-size:0.95rem;">Based on <strong id="r-cola-echo">{{CYCLE_COLA}}%</strong> COLA; SSA rounds benefits down to the whole dollar.</p>
+              <p class="muted" id="r-note" style="margin:0.5rem 0 0;font-size:0.95rem;">Based on <strong id="r-cola-echo">{{CYCLE_COLA}}%</strong> COLA. Social Security takes out Part B first, then rounds the deposit down to the whole dollar.</p>
             </div>
           </div>
           <p class="visually-hidden" id="cola-live" aria-live="polite"></p>
@@ -163,10 +176,27 @@ changefreq: weekly
     </div>
   </section>
 
+  <section id="your-2027-deposit-in-short" class="section" style="padding-top:0;">
+    <div class="wrap prose">
+      <h2>Your {{CYCLE_YEAR}} deposit in short</h2>
+      <p>BenefitDial's {{CYCLE_YEAR}} COLA calculator applies the official <strong>{{CYCLE_COLA}}% Social Security COLA</strong> to your benefit and subtracts your Medicare Part B premium, <strong>${{PART_B_PREMIUM_NEXT}} a month</strong> for most people and up to $711.80 for higher incomes. A $2,000 benefit in 2026 becomes $2,072 before Part B, and the deposit rises by <strong>$65 a month ($780 a year)</strong>.</p>
+      <aside class="aeo-key-facts" aria-label="Key facts">
+        <div class="aeo-key-facts__title">Where these numbers come from</div>
+        <ul>
+          <li><strong>Official {{CYCLE_YEAR}} Social Security COLA:</strong> {{CYCLE_COLA}}% effective January {{CYCLE_YEAR}}, announced {{CYCLE_ANNOUNCE_DATE_LONG}} — <a href="https://www.ssa.gov/cola/" rel="nofollow noopener" target="_blank">SSA COLA Fact Sheet</a>.</li>
+          <li><strong>2026 vs. 2027 standard Part B premium:</strong> ${{PART_B_PREMIUM}}/mo in 2026 rising +$6.50 to ${{PART_B_PREMIUM_NEXT}}/mo in 2027 — <a href="https://www.cms.gov/newsroom/fact-sheets/2027-medicare-parts-b-premiums-deductibles" rel="nofollow noopener" target="_blank">CMS Nov 17, 2026 Fact Sheet</a>.</li>
+          <li><strong>Higher-income surcharge (IRMAA):</strong> Starts above $112,000 for one person or $224,000 for a couple filing jointly, on 2025 income. Total premiums are $293.10, $418.80, $544.40, $670.00 or $711.80 — <a href="https://www.cms.gov/newsroom/fact-sheets/2027-medicare-parts-b-premiums-deductibles" rel="nofollow noopener" target="_blank">CMS income tiers</a>.</li>
+          <li><strong>Enrollment window status:</strong> {{AEP_FALL_SUMMARY}} Medicare Advantage Open Enrollment runs {{AEP_MA_OEP_RANGE_LONG}} — <a href="https://www.medicare.gov/basics/get-started-with-medicare/get-more-coverage/joining-a-plan" rel="nofollow noopener" target="_blank">Medicare.gov Enrollment Periods</a>.</li>
+        </ul>
+      </aside>
+      <div style="margin-top:1.25rem;">{{> provenance-strip-cola }}</div>
+    </div>
+  </section>
+
   <section id="related-2027-guides" class="section" style="padding-top:0;">
     <div class="wrap">
       <h2>Explore 2027 IRMAA brackets and Medicare enrollment windows</h2>
-      <p class="prose">After calculating your 2027 net Social Security deposit, verify whether your 2025 modified adjusted gross income places you into one of CMS's six 2027 Medicare Part B IRMAA tiers ($209.40 to $711.80) and check the {{AEP_MA_OEP_RANGE_LONG}} Medicare Advantage Open Enrollment timeline.</p>
+      <p class="prose">After calculating your 2027 net Social Security deposit, check whether your 2025 income puts you in one of the higher Medicare Part B premium tiers ($293.10 to $711.80 a month) and note the {{AEP_MA_OEP_RANGE_LONG}} Medicare Advantage Open Enrollment timeline.</p>
       <div class="grid grid--2" style="margin-top:1.5rem;">
         <a class="card card--link" href="/guides/2027-medicare-part-b-irmaa-brackets">
           <div class="card__icon" aria-hidden="true"><svg class="icon" focusable="false"><use href="#ic-doc-gov" xlink:href="#ic-doc-gov"/></svg></div>
@@ -187,10 +217,10 @@ changefreq: weekly
   <section id="how-cola-and-part-b-work" class="section section--wash">
     <div class="wrap prose">
       <h2>How the 2027 COLA and Medicare Part B work together</h2>
-      <p>The official {{CYCLE_COLA}}% 2027 Social Security COLA increases your gross monthly benefit first, and Medicare then withholds your 2027 Part B premium before depositing the remainder in your bank account. Because CMS raised the standard Part B premium by $6.50 from ${{PART_B_PREMIUM}} to ${{PART_B_PREMIUM_NEXT}} for 2027, a $2,000 gross 2026 benefit gains +$72.00 gross and +$65.50/mo (+$786.00/yr) net after Part B withholding.</p>
+      <p>The official {{CYCLE_COLA}}% 2027 Social Security COLA increases your gross monthly benefit first, and Medicare then withholds your 2027 Part B premium before depositing the remainder in your bank account. Because CMS raised the standard Part B premium by $6.50 from ${{PART_B_PREMIUM}} to ${{PART_B_PREMIUM_NEXT}} for 2027, a $2,000 gross 2026 benefit gains $72 before Part B and $65 a month ($780 a year) in the deposit. The deposit is $65 rather than $65.50 because Social Security rounds the payment down to the whole dollar.</p>
       <ul>
-        <li><strong>The gross raise:</strong> Multiply your 2026 gross benefit by {{CYCLE_COLA}}% and round down to the next whole dollar, following SSA's statutory rounding rule.</li>
-        <li><strong>Your 2027 Part B or IRMAA premium:</strong> Standard Part B is ${{PART_B_PREMIUM_NEXT}}/month, while higher-income beneficiaries pay $293.10 to $711.80/month under CMS's six-tier IRMAA schedule.</li>
+        <li><strong>The gross raise:</strong> Multiply your 2026 gross benefit by {{CYCLE_COLA}}% and round down to the next dime. After Part B is taken out, Social Security rounds the deposit down to the whole dollar (<a href="https://www.ssa.gov/OP_Home/handbook/handbook.07/handbook-0738.html" rel="nofollow noopener" target="_blank">SSA Handbook, section 738</a>).</li>
+        <li><strong>Your 2027 Part B or IRMAA premium:</strong> Standard Part B is ${{PART_B_PREMIUM_NEXT}}/month, while higher-income beneficiaries pay $293.10 to $711.80/month depending on their 2025 income.</li>
       </ul>
 
       <h3>Recent COLAs at a glance</h3>
@@ -199,17 +229,15 @@ changefreq: weekly
 
       <div class="callout callout--info">
         <p class="callout__title">When to use BenefitDial vs. official SSA tools</p>
-        <p style="margin:0;"><strong>Use BenefitDial</strong> when you want an instant, anonymous net-deposit check across all six 2027 IRMAA brackets with zero login or phone number. <strong>Use your official <a href="https://www.ssa.gov/myaccount/" rel="nofollow noopener" target="_blank">my Social Security</a> account</strong> when you need your exact SSA benefit notice, tax withholding, or Form SSA-44 IRMAA appeal.</p>
+        <p style="margin:0;"><strong>Use BenefitDial</strong> when you want a quick, private estimate of your new deposit at any income level, with no login or phone number. <strong>Use your official <a href="https://www.ssa.gov/myaccount/" rel="nofollow noopener" target="_blank">my Social Security</a> account</strong> when you need your exact SSA benefit notice, tax withholding, or Form SSA-44 IRMAA appeal.</p>
       </div>
     </div>
   </section>
 
-  {{> ad-inline }}
-
   <section id="cola-calculator-faq" class="section">
     <div class="wrap prose">
       <h2>Frequently asked questions</h2>
-      <p>These verified questions cover the official {{CYCLE_YEAR}} Social Security COLA announcement date, statutory third-quarter CPI-W formula, exact 2027 CMS Part B withholding impact, and BenefitDial's zero-PII browser privacy guarantee so you can verify every figure in the calculator above.</p>
+      <p>These verified questions cover the official {{CYCLE_YEAR}} Social Security COLA announcement date, statutory third-quarter CPI-W formula, how the 2027 Part B premium changes your deposit, and what happens to the numbers you type, so you can check every figure in the calculator above.</p>
 
       <details class="faq">
         {{#projected}}<summary>When is the {{COLA_PROJECTED_YEAR}} COLA officially announced?</summary>{{/projected}}{{#official}}<summary>When was the {{CYCLE_YEAR}} COLA announced?</summary>{{/official}}
@@ -221,7 +249,7 @@ changefreq: weekly
       <details class="faq">
         <summary>How much does a $2,000 Social Security check increase net in 2027?</summary>
         <div class="faq__body">
-          <p>On a $2,000 gross 2026 benefit, the official 3.6% 2027 COLA adds +$72.00 per month gross (to $2,072). Subtracting the +$6.50 CMS Part B increase (from $202.90 in 2026 to $209.40 in 2027) leaves a net deposit increase of +$65.50 per month, or +$786.00 per year.</p>
+          <p>On a $2,000 gross 2026 benefit, the official 3.6% 2027 COLA adds +$72.00 per month gross (to $2,072). Subtracting the +$6.50 CMS Part B increase (from $202.90 in 2026 to $209.40 in 2027) and rounding the payment down to the whole dollar raises the deposit from $1,797 to $1,862: +$65 per month, or +$780 per year.</p>
         </div>
       </details>
 
@@ -251,7 +279,7 @@ changefreq: weekly
   "applicationCategory": "FinanceApplication",
   "operatingSystem": "Any (web browser)",
   "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
-  "description": "Calculate your 2027 net Social Security deposit from the official {{CYCLE_COLA}}% COLA after subtracting the official ${{PART_B_PREMIUM_NEXT}} Medicare Part B premium and 6-tier IRMAA surcharges."
+  "description": "Calculate your 2027 net Social Security deposit from the official {{CYCLE_COLA}}% COLA after subtracting the official ${{PART_B_PREMIUM_NEXT}} Medicare Part B premium and any higher-income surcharge."
 }
 </script>
 <script type="application/ld+json">
@@ -260,7 +288,7 @@ changefreq: weekly
   "@type": "FAQPage",
   "mainEntity": [
     {{#projected}}{ "@type": "Question", "name": "When is the {{COLA_PROJECTED_YEAR}} COLA officially announced?", "acceptedAnswer": { "@type": "Answer", "text": "The Social Security Administration announces the official COLA right after the Bureau of Labor Statistics releases September inflation data, normally at 8:30 a.m. ET. For the {{COLA_PROJECTED_YEAR}} adjustment that is expected on {{COLA_ANNOUNCE_DATE_LONG}}, but the date can move: the {{COLA_LATE_YEAR}} COLA was not announced until {{COLA_LATE_ANNOUNCED_LONG}}. Until then, the {{COLA_PROJECTED}}% figure is an early projection, not a guarantee." } },{{/projected}}{{#official}}{ "@type": "Question", "name": "When was the {{CYCLE_YEAR}} COLA announced?", "acceptedAnswer": { "@type": "Answer", "text": "The Social Security Administration announces the official COLA right after the Bureau of Labor Statistics releases September inflation data, normally at 8:30 a.m. ET. The {{CYCLE_YEAR}} adjustment of {{CYCLE_COLA}}% was announced on {{CYCLE_ANNOUNCE_DATE_LONG}}." } },{{/official}}
-    { "@type": "Question", "name": "How much does a $2,000 Social Security check increase net in 2027?", "acceptedAnswer": { "@type": "Answer", "text": "On a $2,000 gross 2026 benefit, the official 3.6% 2027 COLA adds +$72.00 per month gross (to $2,072). Subtracting the +$6.50 CMS Part B increase (from $202.90 in 2026 to $209.40 in 2027) leaves a net deposit increase of +$65.50 per month, or +$786.00 per year." } },
+    { "@type": "Question", "name": "How much does a $2,000 Social Security check increase net in 2027?", "acceptedAnswer": { "@type": "Answer", "text": "On a $2,000 gross 2026 benefit, the official 3.6% 2027 COLA adds +$72.00 per month gross (to $2,072). Subtracting the +$6.50 CMS Part B increase (from $202.90 in 2026 to $209.40 in 2027) and rounding the payment down to the whole dollar raises the deposit from $1,797 to $1,862: +$65 per month, or +$780 per year." } },
     { "@type": "Question", "name": "How is the COLA actually calculated?", "acceptedAnswer": { "@type": "Answer", "text": "By law, the COLA equals the percentage increase in the average CPI-W (the Consumer Price Index for Urban Wage Earners and Clerical Workers) for July, August, and September of this year compared with the same three months of the last year a COLA took effect — rounded to the nearest tenth of a percent. We walk through a worked example on our How it works page." } },
     { "@type": "Question", "name": "Do you store the numbers I enter?", "acceptedAnswer": { "@type": "Answer", "text": "No. The entire calculation runs in your web browser. We don't have a server that receives your benefit amount, we don't use it for advertising, and we never ask for your name, email, or phone number. See our privacy pledge." } }
   ]

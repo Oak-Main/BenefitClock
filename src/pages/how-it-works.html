@@ -17,8 +17,6 @@ changefreq: monthly
   </div>
 </section>
 
-{{> ad-leaderboard }}
-
 <section class="section" style="padding-top:1.75rem;">
   <div class="wrap prose">
     <p class="eyebrow">Social Security</p>
@@ -64,7 +62,7 @@ changefreq: monthly
 
     <div class="callout callout--info">
       <p class="callout__title">From the raise to what lands in your account</p>
-      <p style="margin:0;">The COLA raises your gross benefit, but Medicare Part B is usually withheld from your check. So the number that actually reaches your bank is: <strong>Net benefit = (your current benefit × (1 + COLA)) − your Medicare Part B premium.</strong> That's the exact formula behind our <a href="/cola-calculator">COLA calculator</a>.</p>
+      <p style="margin:0;">The COLA raises your gross benefit, but Medicare Part B is usually withheld from your check. So the number that actually reaches your bank is: <strong>Deposit = (your current benefit × (1 + COLA)) − your Medicare Part B premium,</strong> rounded down to the whole dollar. That's the exact formula behind our <a href="/cola-calculator">COLA calculator</a>.</p>
     </div>
   </div>
 </section>
@@ -73,20 +71,18 @@ changefreq: monthly
   <div class="wrap prose">
     <p class="eyebrow">Medicare</p>
     <h2>How the Medicare plan data works</h2>
-    <p>Every fall, CMS publishes a set of public files that spell out what happens to every Medicare Advantage and Part D plan for the coming year. Our "What Changed" tool is really just a careful reading of three of them, lined up side by side.</p>
+    <p>Every fall, CMS publishes a set of public files that spell out what happens to every Medicare Advantage and Part D plan for the coming year. Our "What Changed" tool is a careful reading of two of them, lined up side by side.</p>
 
     <h3>The Landscape file — this year's baseline</h3>
-    <p>The <strong>Landscape</strong> files list which plans are offered in each county, along with the headline facts: monthly premium, deductible, and star rating. This is the snapshot of what's available and what it costs — the starting point for any comparison.</p>
+    <p>The <strong>Landscape</strong> files list which plans are offered in each county, along with the headline facts: monthly premium, drug deductible, yearly out-of-pocket limit and star rating. This is the snapshot of what's available and what it costs — the starting point for any comparison.</p>
 
     <h3>The Crosswalk file — the map from this year to next</h3>
     <p>The <strong>Crosswalk</strong> file is the one that makes a real year-over-year diff possible. It maps each plan's current ID to its ID for next year and flags what's happening to it — whether the plan is <strong>renewing</strong>, being <strong>consolidated</strong> into a successor plan, or <strong>terminating</strong> entirely. Without the Crosswalk you couldn't tell whether "your plan" next year is the same plan, a merged one, or gone. This file is what powers our comparison.</p>
 
-    <h3>The Public Use Files and PBP — the fine print</h3>
-    <p>The Part D formulary <strong>Public Use Files (PUFs)</strong> and the <strong>Plan Benefit Package (PBP)</strong> data hold the detail underneath the headline numbers: the specific benefits a plan covers and how it sorts drugs into pricing tiers. That's where the maximum out-of-pocket amounts and dropped extras in your comparison come from.</p>
+    <h3>What these files leave out</h3>
+    <p>Neither file lists dental, vision or hearing benefits, or which drugs a plan covers. So our tool can't show changes to those. Your plan's <strong>Annual Notice of Change</strong> does.</p>
 
-    <p>All of these files are <strong>public domain</strong> — released by CMS in late September or early October each year, and free for anyone to download. We don't get special access, and there's nothing proprietary about the data itself; the work is in reading it accurately and putting it in plain English.</p>
-
-    {{> ad-inline }}
+    <p>Both files are <strong>public domain</strong> — released by CMS in late September or early October each year, with updates later in the season, and free for anyone to download. We don't get special access, and there's nothing proprietary about the data itself; the work is in reading it accurately and putting it in plain English.</p>
 
     <h3>Our data sources at a glance</h3>
     <div class="table-scroll">
@@ -103,7 +99,7 @@ changefreq: monthly
         <tbody>
           <tr>
             <td>CMS Landscape files</td>
-            <td>Plan availability by county, premium, deductible, star rating</td>
+            <td>Plans by county: premium, drug deductible, yearly out-of-pocket limit, plan type, star rating</td>
             <td>Spreadsheet files, released late Sep / early Oct each year</td>
             <td>Public domain</td>
           </tr>
@@ -111,18 +107,6 @@ changefreq: monthly
             <td>CMS Crosswalk files</td>
             <td>Mapping of this year's plan IDs to next year's; renewal, consolidation, and termination flags — our year-over-year diff</td>
             <td>Spreadsheet files, released late Sep / early Oct each year</td>
-            <td>Public domain</td>
-          </tr>
-          <tr>
-            <td>CMS Part D formulary PUFs</td>
-            <td>Covered drugs and pricing-tier detail</td>
-            <td>Public Use Files, released annually each fall</td>
-            <td>Public domain</td>
-          </tr>
-          <tr>
-            <td>CMS Plan Benefit Package (PBP)</td>
-            <td>Covered benefits, maximum out-of-pocket, extra benefits</td>
-            <td>Benefit data files, released annually each fall</td>
             <td>Public domain</td>
           </tr>
           <tr>
@@ -157,7 +141,7 @@ changefreq: monthly
     <ul class="timeline">
       {{#sample}}<li>
         <span class="date">Late Sep – early Oct 2026</span>
-        CMS releases the {{PLAN_YEAR_NEXT}} Landscape, Crosswalk, PUF, and PBP files. We load them, replacing the sample dataset, so the "What Changed" tool shows real plan changes.
+        CMS releases the {{PLAN_YEAR_NEXT}} Landscape and Crosswalk files. We load them, replacing the sample dataset, so the "What Changed" tool shows real plan changes.
       </li>{{/sample}}
       <li>
         {{#projected}}<span class="date">{{COLA_ANNOUNCE_DATE_LONG}} (expected)</span>
@@ -194,7 +178,7 @@ changefreq: monthly
     <details class="faq">
       <summary>Can I check your numbers myself?</summary>
       <div class="faq__body">
-        <p>Yes, and we encourage it. The COLA math uses BLS CPI-W series <code>CWUR0000SA0</code>, published monthly at <a href="https://www.bls.gov/cpi/" rel="nofollow noopener" target="_blank">BLS.gov</a>. The Medicare plan data comes from the CMS Landscape, Crosswalk, PUF, and PBP files at <a href="https://www.cms.gov/" rel="nofollow noopener" target="_blank">CMS.gov</a>. Everything we show traces back to those public files.</p>
+        <p>Yes, and we encourage it. The COLA math uses BLS CPI-W series <code>CWUR0000SA0</code>, published monthly at <a href="https://www.bls.gov/cpi/" rel="nofollow noopener" target="_blank">BLS.gov</a>. The Medicare plan data comes from the CMS Landscape and Crosswalk files at <a href="https://www.cms.gov/" rel="nofollow noopener" target="_blank">CMS.gov</a>. Everything we show traces back to those public files.</p>
       </div>
     </details>
 
@@ -263,7 +247,7 @@ changefreq: monthly
   "mainEntity": [
     { "@type": "Question", "name": "Are you affiliated with Medicare, the SSA, or an insurance company?", "acceptedAnswer": { "@type": "Answer", "text": "No. BenefitDial is an independent utility. We use the same public government files anyone can download, but we're not affiliated with CMS, Medicare, the SSA, or any insurer. We are not a broker or agent: we take no carrier or broker commissions, we capture no personal information, we sell no leads or data, and we never recommend a specific plan for payment. We'll be supported only by programmatic display ads, and our ad network isn't live yet. To enroll, always use the official Medicare Plan Finder or call 1-800-MEDICARE." } },
     { "@type": "Question", "name": "Why CPI-W and not the CPI you usually hear about?", "acceptedAnswer": { "@type": "Answer", "text": "The COLA law specifically names CPI-W — the index for Urban Wage Earners and Clerical Workers. The more commonly quoted CPI-U (for all urban consumers) is a different series, and it isn't the one that sets your Social Security raise. We use CPI-W because that's what the law uses." } },
-    { "@type": "Question", "name": "Can I check your numbers myself?", "acceptedAnswer": { "@type": "Answer", "text": "Yes, and we encourage it. The COLA math uses BLS CPI-W series CWUR0000SA0, published monthly at BLS.gov. The Medicare plan data comes from the CMS Landscape, Crosswalk, PUF, and PBP files at CMS.gov. Everything we show traces back to those public files." } },
+    { "@type": "Question", "name": "Can I check your numbers myself?", "acceptedAnswer": { "@type": "Answer", "text": "Yes, and we encourage it. The COLA math uses BLS CPI-W series CWUR0000SA0, published monthly at BLS.gov. The Medicare plan data comes from the CMS Landscape and Crosswalk files at CMS.gov. Everything we show traces back to those public files." } },
     { "@type": "Question", "name": "Do the tools store what I type?", "acceptedAnswer": { "@type": "Answer", "text": "No. The calculators run entirely in your web browser. We don't have a server that receives your benefit amount or your plan choice, and we never ask for your name, email, or phone number. See our privacy pledge." } }
   ]
 }

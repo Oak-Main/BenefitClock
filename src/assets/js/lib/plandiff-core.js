@@ -131,6 +131,23 @@ export function indexCrosswalk(rows) {
   return map;
 }
 
+/* Plain state names read better than two-letter codes for this audience. */
+const STATE_NAMES = {
+  AL: "Alabama", AK: "Alaska", AZ: "Arizona", AR: "Arkansas", CA: "California",
+  CO: "Colorado", CT: "Connecticut", DE: "Delaware", DC: "District of Columbia",
+  FL: "Florida", GA: "Georgia", HI: "Hawaii", ID: "Idaho", IL: "Illinois",
+  IN: "Indiana", IA: "Iowa", KS: "Kansas", KY: "Kentucky", LA: "Louisiana",
+  ME: "Maine", MD: "Maryland", MA: "Massachusetts", MI: "Michigan",
+  MN: "Minnesota", MS: "Mississippi", MO: "Missouri", MT: "Montana",
+  NE: "Nebraska", NV: "Nevada", NH: "New Hampshire", NJ: "New Jersey",
+  NM: "New Mexico", NY: "New York", NC: "North Carolina", ND: "North Dakota",
+  OH: "Ohio", OK: "Oklahoma", OR: "Oregon", PA: "Pennsylvania", PR: "Puerto Rico",
+  RI: "Rhode Island", SC: "South Carolina", SD: "South Dakota", TN: "Tennessee",
+  TX: "Texas", UT: "Utah", VT: "Vermont", VA: "Virginia", WA: "Washington",
+  WV: "West Virginia", WI: "Wisconsin", WY: "Wyoming",
+};
+export const stateName = (code) => STATE_NAMES[String(code).toUpperCase()] || String(code);
+
 /** List distinct states present in a plan index, sorted. */
 export function listStates(index) {
   const set = new Set(index.all.map((p) => String(p.state).toUpperCase()));
@@ -176,7 +193,9 @@ function fmtMoney(n) {
   if (n === null || n === undefined || n === "") return "—";
   const v = Number(n);
   if (!Number.isFinite(v)) return "—";
-  return v.toLocaleString("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
+  // Cents when there are any: rounding them away once read "going down by $0".
+  const cents = Number.isInteger(v) ? 0 : 2;
+  return v.toLocaleString("en-US", { style: "currency", currency: "USD", minimumFractionDigits: cents, maximumFractionDigits: cents });
 }
 function fmtStars(n) {
   if (n === null || n === undefined || n === "") return "Not rated";
@@ -298,7 +317,7 @@ export function diffMetric(metric, prior, next, opts) {
       const better = up ? metric.higherIsBetter : !metric.higherIsBetter;
       tone = better ? "good" : "bad";
       if (metric.kind === "money") {
-        const delta = bv - av;
+        const delta = Number((bv - av).toFixed(2)); // 34.1 - 30.2 is not exactly 3.9
         deltaText = `${delta > 0 ? "+" : "−"}${fmtMoney(Math.abs(delta))}`;
       } else if (metric.kind === "stars") {
         const delta = bv - av;

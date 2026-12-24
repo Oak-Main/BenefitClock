@@ -23,8 +23,6 @@ changefreq: monthly
   </div>
 </section>
 
-{{> ad-leaderboard }}
-
 <section class="section" style="padding-top:1.75rem;">
   <div class="wrap prose">
     <h2>What the COLA is, and why it exists</h2>
@@ -130,8 +128,6 @@ changefreq: monthly
 
     <p>{{#projected}}The {{COLA_PROJECTED_YEAR}} figure of <strong>{{COLA_PROJECTED}}%</strong> is an <strong>early estimate</strong> from {{COLA_PROJECTED_SOURCE}} — not the official number. It's based on inflation data collected before the third-quarter measuring window is even complete, so treat it as a well-informed forecast that can still move. The official {{COLA_PROJECTED_YEAR}} COLA is expected on <strong>{{COLA_ANNOUNCE_DATE_LONG}}</strong>, right after the BLS releases September CPI-W — normally at 8:30&nbsp;a.m. ET. The SSA usually announces the same morning, but the date can move: the {{COLA_LATE_YEAR}} figure did not arrive until {{COLA_LATE_ANNOUNCED_LONG}}.{{/projected}}{{#official}}The {{CYCLE_YEAR}} COLA is <strong>{{CYCLE_COLA}}%</strong>. The Social Security Administration announced it on <strong>{{CYCLE_ANNOUNCE_DATE_LONG}}</strong>, right after the BLS released September CPI-W — the official number, no longer an estimate.{{/official}}</p>
 
-    {{> ad-inline }}
-
     <h2>What the {{CYCLE_COLA}}% raise means in dollars</h2>
     <p>{{COLA_CYCLE_BADGE}} A COLA is a percentage of your own benefit, so the same raise lands as a different dollar amount on every check. The table below applies the {{CYCLE_STATUS_LC}} {{CYCLE_YEAR}} COLA of {{CYCLE_COLA}}% to the benefit levels Social Security publishes, so you can find the one closest to yours.</p>
 
@@ -164,7 +160,7 @@ changefreq: monthly
       <a class="card card--link" href="/key-dates">
         <div class="card__icon" aria-hidden="true"><svg class="icon" focusable="false"><use href="#ic-calendar-check" xlink:href="#ic-calendar-check"/></svg></div>
         <h3>2027 enrollment status &amp; key dates</h3>
-        <p class="muted">{{#projected}}The {{COLA_PROJECTED_YEAR}} COLA is expected {{COLA_ANNOUNCE_DATE_LONG}}.{{/projected}}{{#official}}The {{CYCLE_YEAR}} COLA was announced {{CYCLE_ANNOUNCE_DATE_LONG}}.{{/official}} {{AEP_FALL_SUMMARY}} MA OEP runs {{AEP_MA_OEP_RANGE_LONG}}.</p>
+        <p class="muted">{{#projected}}The {{COLA_PROJECTED_YEAR}} COLA is expected {{COLA_ANNOUNCE_DATE_LONG}}.{{/projected}}{{#official}}The {{CYCLE_YEAR}} COLA was announced {{CYCLE_ANNOUNCE_DATE_LONG}}.{{/official}} {{AEP_FALL_SUMMARY}} The Medicare Advantage switch window runs {{AEP_MA_OEP_RANGE_LONG}}.</p>
         <span class="badge badge--info">See the timeline →</span>
       </a>
     </div>

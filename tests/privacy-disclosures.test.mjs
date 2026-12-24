@@ -89,14 +89,14 @@ function storageKeys() {
 
 for (const [label, html] of pages) {
   const plain = text(html);
-  test(`privacy avoids blanket cookie-free and anonymous-count claims (${label})`, () => {
-    assert.doesNotMatch(plain, /sets no cookies of its own|sets one first-party cookie|page counts only|we don't run analytics|our only measurement is the page-count/i);
-    assert.match(plain, /Google Analytics 4/);
-    assert.match(plain, /first-party analytics cookies/);
+  test(`privacy names the visit counter and avoids blanket claims (${label})`, () => {
+    assert.doesNotMatch(plain, /page counts only|we don't run analytics|completely anonymous|cookie-free/i);
+    assert.match(plain, /We count visits with Cloudflare Web Analytics/);
+    assert.match(plain, /Cloudflare says it uses no cookies or browser storage/);
+    assert.match(plain, /IP addresses, requested URLs and browser details/);
+    // Earlier visitors can still hold Google's cookies, so the page says so.
+    assert.match(plain, /This site no longer uses Google Analytics/);
     assert.match(plain, /_ga_<container-id>/);
-    assert.match(plain, /When GA4 measurement runs/);
-    assert.match(plain, /Loading the script does not, by itself/);
-    assert.match(plain, /Cloudflare Web Analytics/);
   });
 
   test(`privacy names every current interface storage key (${label})`, () => {
@@ -110,7 +110,7 @@ for (const [label, html] of pages) {
 
   test(`privacy distinguishes present advertising from future providers (${label})`, () => {
     assert.match(plain, /No advertising network is currently active/);
-    assert.match(plain, /placeholders/);
+    assert.doesNotMatch(plain, /placeholders/);
     assert.match(plain, /Before enabling it, we will update this policy/);
     assert.doesNotMatch(plain, /We are paid when ads are shown|the ads you see are|some are affiliate links/);
   });
@@ -150,7 +150,13 @@ test('new external scripts, consent code or monetization tags require a privacy 
       assert.doesNotMatch(section, /gtag\(\s*['"]consent['"]/, `Consent implementation changed in ${path}; review the disclosure`);
     }
   }
-  assert.deepEqual([...scriptUrls].sort(), ['https://www.googletagmanager.com/gtag/js?id=G-FQNWJB3T8W']);
+  // Cloudflare adds its counter when it serves the page, so no source or built
+  // file names a third-party script.
+  assert.deepEqual([...scriptUrls].sort(), []);
+  const csp = read('src/static/_headers').match(/^\s*Content-Security-Policy: (.*)/m)[1];
+  assert.match(csp, /script-src 'self' https:\/\/static\.cloudflareinsights\.com;/,
+    'The visit counter is blocked unless the policy allows its script');
+  assert.doesNotMatch(csp, /google/);
   for (const { path, code } of browserScripts) {
     assert.doesNotMatch(code, /gtag\(\s*['"]consent['"]|navigator\.(?:doNotTrack|globalPrivacyControl)/,
       `Privacy controls changed in ${path}; review the disclosure`);
