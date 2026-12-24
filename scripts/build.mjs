@@ -26,7 +26,7 @@ import { execFileSync } from "node:child_process";
 import { colaHistoryChart, planCountChart } from "./lib/svgcharts.mjs";
 import { applyStatusBlocks } from "./lib/status-blocks.mjs";
 import { applySampleBlocks } from "./lib/sample-blocks.mjs";
-import { isSampleDataset } from "../src/assets/js/lib/plandiff-core.js";
+import { isSampleDataset, nonrenewalNextStep } from "../src/assets/js/lib/plandiff-core.js";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(__dirname, "..");
@@ -285,7 +285,44 @@ function build() {
         COLA_ANNOUNCE_DATE_LONG: longDate(requireFigure(announce, "COLA_ANNOUNCE_DATE_LONG", "The projected row in src/data/cola-history.csv needs an announce_expected date.")),
       };
 
+  /* The CPI-W arithmetic behind the newest official COLA. build-cola-data.mjs
+     has already refused to build if it does not produce the published figure. */
+  const worked = cola.worked;
+  if (!worked || worked.colaEffectiveYear !== cola.confirmedYear) {
+    throw new Error("cola.json's worked example is not for the confirmed COLA year. Check q3_cpiw_avg in src/data/cola-history.csv.");
+  }
+
+  /* The day the enrollment copy is written for: the date in the last US
+     territory to reach it, so a window is never called closed while it is
+     still open somewhere. SITE_TODAY (YYYY-MM-DD) previews another day. */
+  const enrollmentToday = process.env.SITE_TODAY || new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Pacific/Pago_Pago", year: "numeric", month: "2-digit", day: "2-digit",
+  }).format(new Date());
+  const nonrenewalStep = nonrenewalNextStep(aep, enrollmentToday);
+  const fallEnded = enrollmentToday > aep.windowEnd;
+  const oepEnded = enrollmentToday > aep.maOepEnd;
+  /* Shown at the top of the two fall-enrollment guides once the window shuts. */
+  const fallClosedNotice = !fallEnded ? "" : `<div class="callout callout--warn">
+      <p class="callout__title">Fall Open Enrollment ended ${aep.windowEndLong}</p>
+      <p>This guide explains how the fall window works. The next one opens ${aep.windowStartLabel}. Until then:</p>
+      <ul style="margin:0;">
+        <li><strong>If your plan wasn't renewed for ${aep.coverageYear}:</strong> ${nonrenewalStep}</li>
+        <li><strong>If you're in a Medicare Advantage Plan on ${aep.coverageStartLabel}:</strong> ${oepEnded
+          ? `the Medicare Advantage Open Enrollment Period (${aep.maOepRangeLong}) has also ended.`
+          : `you can make one change during the Medicare Advantage Open Enrollment Period, ${aep.maOepRangeLong}.`}</li>
+        <li><strong>If your situation changes,</strong> such as a move, you may qualify for a <a href="https://www.medicare.gov/basics/get-started-with-medicare/get-more-coverage/joining-a-plan/special-enrollment-periods" rel="nofollow noopener" target="_blank">Special Enrollment Period</a>.</li>
+      </ul>
+    </div>`;
+
   const colaTokens = {
+    COLA_WORKED_PRIOR_YEAR: String(worked.priorDeterminationYear),
+    COLA_WORKED_NEW_YEAR: String(worked.currentDeterminationYear),
+    COLA_WORKED_PRIOR_AVG: worked.priorQ3Avg.toFixed(3),
+    COLA_WORKED_NEW_AVG: worked.currentQ3Avg.toFixed(3),
+    COLA_WORKED_DIFF: (worked.currentQ3Avg - worked.priorQ3Avg).toFixed(3),
+    COLA_WORKED_PCT: (((worked.currentQ3Avg - worked.priorQ3Avg) / worked.priorQ3Avg) * 100).toFixed(2),
+    AEP_NONRENEWAL_NEXT_STEP: nonrenewalStep,
+    AEP_FALL_CLOSED_NOTICE: fallClosedNotice,
     COLA_CONFIRMED: requireFigure(cola.confirmedCola, "COLA_CONFIRMED", "No official COLA in src/data/cola-history.csv."),
     COLA_CONFIRMED_YEAR: requireFigure(cola.confirmedYear, "COLA_CONFIRMED_YEAR", "No official COLA row in src/data/cola-history.csv."),
     ...projectedTokens,
@@ -337,9 +374,7 @@ function build() {
     AEP_WINDOW_START: requireFigure(aep.windowStartLabel, "AEP_WINDOW_START", "The current row in src/data/aep.csv needs a window_start."),
     // Publish the retrospective wording once the end date has passed throughout
     // the US and its territories. This is a copy decision, not a filing cutoff.
-    AEP_FALL_SUMMARY: new Intl.DateTimeFormat("en-CA", {
-      timeZone: "Pacific/Pago_Pago", year: "numeric", month: "2-digit", day: "2-digit",
-    }).format(new Date()) > aep.windowEnd
+    AEP_FALL_SUMMARY: fallEnded
       ? `Medicare’s fall Open Enrollment ended ${aep.windowEndLong}.`
       : `Medicare’s fall Open Enrollment runs ${aep.windowRangeLong}.`,
     AEP_WINDOW_END: requireFigure(aep.windowEndLabel, "AEP_WINDOW_END", "The current row in src/data/aep.csv needs a window_end."),

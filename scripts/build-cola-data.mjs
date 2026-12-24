@@ -139,7 +139,14 @@ let worked = null;
 if (official.length >= 2) {
   const cur = official[official.length - 1];
   const prev = official[official.length - 2];
-  if (cur.q3CpiwAvg && prev.q3CpiwAvg) {
+  // Two pages print this calculation as proof of the current COLA. Without both
+  // averages they would show an older year's arithmetic under this year's figure.
+  if (!cur.q3CpiwAvg || !prev.q3CpiwAvg) {
+    throw new Error(
+      `cola-history.csv: the official ${cur.year} COLA needs q3_cpiw_avg on the ${prev.year} and ${cur.year} rows ` +
+        `(https://www.ssa.gov/oact/cola/latestCOLA.html). /how-it-works and the COLA guide print the calculation.`
+    );
+  } else {
     const c = colaFromQuarterAverages(prev.q3CpiwAvg, cur.q3CpiwAvg);
     /* The build already knew. It computed this reconciliation, printed
        "worked check X% (official Y%)" to the log, and shipped Y regardless —

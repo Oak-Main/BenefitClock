@@ -115,7 +115,14 @@ changefreq: weekly
             <div class="callout callout--warn" style="margin:0.75rem 0 1.25rem;">
               <p style="margin:0;" id="pd-note"></p>
             </div>
-            <div class="table-scroll">
+            <div class="field" id="pd-choice" hidden>
+              <label for="f-successor">Which <span data-year-next>{{PLAN_YEAR_NEXT}}</span> plan does your letter name?</label>
+              <select class="input" id="f-successor" name="successor"></select>
+            </div>
+            <!-- Shown instead of the table when there is nothing to compare: inside
+                 a table cell this text ran off the side of a phone screen. -->
+            <p id="pd-nocompare" hidden></p>
+            <div class="table-scroll" id="pd-table">
               <table class="data">
                 <caption class="visually-hidden">Year-over-year plan comparison</caption>
                 <thead>
@@ -174,8 +181,9 @@ changefreq: weekly
     <ul>
       <li><strong><span class="badge badge--good">Renewing</span></strong> — your plan continues, but the premium, deductible, or benefits may have moved. Check the table.</li>
       <li><strong><span class="badge badge--warn">Consolidated</span></strong> — CMS is merging your plan into a successor plan. Your coverage maps to the new plan ID shown.</li>
-      <li><strong><span class="badge badge--warn">Service-area reduction</span></strong> — the plan is shrinking where it's offered. Confirm it's still available in your county. If your county is being dropped, Medicare treats that as a nonrenewal for you, so the Special Enrollment Period described under Terminating applies.</li>
-      <li><strong><span class="badge badge--bad">Terminating</span></strong> — the plan won't be offered next year. You can choose a new plan during Open Enrollment, which ends {{AEP_WINDOW_END}}. Because the plan isn't renewing, Medicare also gives you a Special Enrollment Period from {{AEP_NONRENEWAL_SEP_START}} through the last day in February to switch to another plan. You'll be enrolled in Original Medicare if you don't join another Medicare Advantage Plan before your current plan ends. See Medicare's official <a href="https://www.medicare.gov/basics/get-started-with-medicare/get-more-coverage/joining-a-plan/special-enrollment-periods" rel="nofollow noopener" target="_blank">Special Enrollment Periods</a> page.</li>
+      <li><strong><span class="badge badge--warn">Service-area reduction</span></strong> — the plan is shrinking where it's offered. We check your county and tell you whether the {{PLAN_YEAR_NEXT}} file still lists it. If your county is being dropped, Medicare treats that as a nonrenewal for you, so the Special Enrollment Period described under Terminating applies.</li>
+      <li><strong><span class="badge badge--warn">More than one possible plan</span></strong> — CMS lists several plans that could follow yours in your county. Your plan's letter names the one that is yours, so we ask you to choose it rather than guess.</li>
+      <li><strong><span class="badge badge--bad">Terminating</span></strong> — the plan won't be offered next year. {{AEP_NONRENEWAL_NEXT_STEP}} You'll be enrolled in Original Medicare if you don't join another Medicare Advantage Plan before your current plan ends. See Medicare's official <a href="https://www.medicare.gov/basics/get-started-with-medicare/get-more-coverage/joining-a-plan/special-enrollment-periods" rel="nofollow noopener" target="_blank">Special Enrollment Periods</a> page.</li>
     </ul>
 
     {{> ad-inline }}

@@ -32,15 +32,19 @@
    - It does not catch every rewording ("losing drug coverage", "no Part D
      coverage", a phrase split across JS string concatenation). The REQUIRED
      sentences are what pin the three guarded surfaces to the approved copy.
-   - The FAQ questions and the tool's `diff.status === "termination"` branch
-     are found by exact text. Renaming either fails the build with a clear
-     "not found" message rather than skipping the check.
+   - The FAQ questions are found by exact text. Renaming one fails the build
+     with a clear "not found" message rather than skipping the check. The
+     tool's copy is dated, so it is checked by running it for each phase.
    - The tool's Original Medicare sentence is unscoped because the dataset is
      Medicare Advantage only (owner decision, 2026-10-29). If stand-alone PDP
      rows are ever added, scope it like the FAQs.
    ========================================================================== */
 import { readFileSync, readdirSync, existsSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
+import { fileURLToPath } from "node:url";
+import { nonrenewalNextStep, nonrenewalDefault } from "../../src/assets/js/lib/plandiff-core.js";
+
+const CORE_SOURCE = fileURLToPath(new URL("../../src/assets/js/lib/plandiff-core.js", import.meta.url));
 
 /* Phrasings that must never reach a reader again. Each one shipped at some
    point (#36, pre-#37, #40, #41) and each is wrong for Extra Help enrollees,
@@ -184,26 +188,30 @@ export function checkFaqAnswer(text) {
   return problems;
 }
 
-/* The plan tool's terminating-plan row, read out of plan-diff.js. */
-export function toolTerminationText(js) {
-  const src = stripJsComments(js);
-  const start = src.indexOf('diff.status === "termination"');
-  if (start < 0) return null;
-  const end = src.indexOf("return `This plan is not offered in ${year}. Use Medicare Plan Finder", start);
-  const block = src.slice(start, end < 0 ? undefined : end);
-  // Template literal pieces, joined, with markup removed.
-  const pieces = [...block.matchAll(/`([^`]*)`/g)].map((m) => m[1]);
-  return textOf(pieces.join(""));
+/* Days that exercise every phase of the season's nonrenewal copy. */
+export function phaseDays(aep) {
+  const y = Number(aep.maOepStart.slice(0, 4));
+  return {
+    "fall-open": aep.windowEnd,
+    "before-coverage": `${y - 1}-12-31`,
+    "after-coverage": `${y}-02-28`,
+    closed: `${y}-03-01`,
+  };
 }
 
-export function checkToolText(text) {
+/* What the plan tool tells a member of a non-renewing plan on a given day. */
+export const toolTerminationText = (aep, today) => `${nonrenewalNextStep(aep, today)} ${nonrenewalDefault(aep, today)}`;
+
+/* An open window comes first; a closed one is never offered. */
+export function checkToolText(text, phase) {
   const problems = [];
-  if (!text) return ["terminating-plan message not found in plan-diff.js"];
-  for (const key of ["maDefault", "extraHelp"]) {
-    if (!text.includes(REQUIRED[key])) problems.push(`missing the ${key} sentence`);
-  }
-  if (!/You can choose a new plan during Open Enrollment, which ends \$\{/.test(text)) problems.push("missing the Open Enrollment deadline");
-  if (!/Special Enrollment Period from \$\{[^}]+\} through the last day in February/.test(text)) problems.push("missing the nonrenewal Special Enrollment Period");
+  if (!text.includes(REQUIRED.extraHelp)) problems.push("missing the extraHelp sentence");
+  if (!REQUIRED.sep.test(text)) problems.push("missing the nonrenewal Special Enrollment Period");
+  const planStillRunning = phase === "fall-open" || phase === "before-coverage";
+  if (planStillRunning !== text.includes(REQUIRED.maDefault)) problems.push("the maDefault sentence belongs only before the plan ends");
+  if ((phase === "fall-open") !== /during Open Enrollment, which ends/.test(text)) problems.push("fall Open Enrollment must be offered only while it is open");
+  if ((phase === "before-coverage") !== /Join by December 31/.test(text)) problems.push("the December 31 date belongs only before coverage ends");
+  if ((phase === "closed") !== /has closed/.test(text)) problems.push("a closed Special Enrollment Period must be called closed");
   for (const { id, re } of STALE) if (re.test(text)) problems.push(`stale phrasing: ${id}`);
   return problems;
 }
@@ -243,10 +251,19 @@ export function auditNonrenewalCopy(dist) {
     for (const prob of checkFaqAnswer(structured)) failures.push(`${page}: JSON-LD "${question}": ${prob}`);
   }
 
-  // 3. The tool's terminating-plan row says the same things.
-  const toolPath = join(dist, "assets", "js", "plan-diff.js");
-  if (!existsSync(toolPath)) failures.push("assets/js/plan-diff.js: missing from the build");
-  else for (const prob of checkToolText(toolTerminationText(read(toolPath)))) failures.push(`assets/js/plan-diff.js: ${prob}`);
+  // 3. The plan tool ships the copy checked here, and it is right on every
+  //    side of each deadline.
+  const corePath = join(dist, "assets", "js", "lib", "plandiff-core.js");
+  const aepPath = join(dist, "data", "aep.json");
+  if (!existsSync(corePath)) failures.push("assets/js/lib/plandiff-core.js: missing from the build");
+  else if (read(corePath) !== read(CORE_SOURCE)) failures.push("assets/js/lib/plandiff-core.js: differs from the source this guard checks");
+  if (!existsSync(aepPath)) failures.push("data/aep.json: missing from the build");
+  else {
+    const aep = JSON.parse(read(aepPath));
+    for (const [phase, day] of Object.entries(phaseDays(aep))) {
+      for (const prob of checkToolText(toolTerminationText(aep, day), phase)) failures.push(`plan tool on ${day}: ${prob}`);
+    }
+  }
 
   // 4. The control: /medicare-plan-changes keeps the approved Terminating copy.
   const ctl = join(dist, "medicare-plan-changes.html");

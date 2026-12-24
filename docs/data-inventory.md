@@ -191,7 +191,7 @@ staleness gate cannot see them, and a yearly data refresh will not move them.
 | IRMAA first-tier total | $293.10 | `src/pages/guide-premiums.html:33` | **no date recorded** (matches `part-b-irmaa-2027.csv`) |
 | Historical Part B premiums | $164.90 / $174.70 / $185.00 and +$9.80 / +$10.30 / +$17.90 | `src/pages/guide-premiums.html:41-44` | **no date recorded** (all reconcile against `medicare-figures.csv`) |
 | CMS announcement date, in prose | "November 17, 2026" | `src/pages/guide-premiums.html:78,139` | **no date recorded** (matches the fact sheet) |
-| CPI-W worked example | 308.729 · 317.373 · 8.644 · 2.80% | `src/pages/guide-cola.html:60-73` | **no date recorded** (the 2026 determination's own CPI-W averages) |
+| CPI-W worked example | 317.265 · 328.746 · 11.481 · 3.62% | `src/data/cola-history.csv`, printed on `/how-it-works` and the COLA guide | [SSA COLA calculation](https://www.ssa.gov/oact/cola/latestCOLA.html), checked 2026-12-24 |
 | COLA history table, hardcoded rows | 8.7% (2023) · 3.2% (2024) · 2.5% (2025) | `src/pages/guide-cola.html:99-110` | **no date recorded** (all match SSA's published history) |
 | Part B funding share | 25% | `src/pages/guide-premiums.html:96,142` | programme fact, not annual data |
 | Historical projection | ~$209.50 | `src/pages/guide-premiums.html:31` | correct as history (the official figure is $209.40) |
@@ -249,7 +249,7 @@ superseded. **None was changed.**
   its date, then either a data file or a citation on the page.
 - **Copy needed:** see `content/drafts/staleness-2026-12-04-copy.md` block 3.
 
-### OPEN-3 — the COLA guide's worked example contradicts itself (live)
+### CLOSED 2026-12-24 — was OPEN-3: the COLA guide's worked example contradicted itself
 
 - **Figures:** the caption "How the 2027 COLA of 3.6% was calculated from
   CPI-W" and the final row "Rounded to the nearest 0.1% → 3.6%" on
@@ -261,7 +261,8 @@ superseded. **None was changed.**
 - **Why open:** the fix needs a value for the **2026** determination. The data
   layer holds it (`cola-history.csv` row `2026,2.8,…`) but exposes no token for
   it, so the fix needs a build change as well as copy.
-- **Copy needed:** `content/drafts/staleness-2026-12-04-copy.md` blocks 1–2.
+- **Fixed 2026-12-24:** `COLA_WORKED_*` tokens print the newest official
+  determination from `cola-history.csv`, and the build stops without it.
 
 ### OPEN-4 — the IRMAA table is in the data layer but on no page
 
