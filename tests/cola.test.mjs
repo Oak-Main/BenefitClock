@@ -21,7 +21,7 @@ test("roundColaFraction rounds to the nearest 0.1%", () => {
 });
 
 test("colaFromQuarterAverages reproduces the official 2.8% (2026 COLA)", () => {
-  const r = colaFromQuarterAverages(308.729, 317.373);
+  const r = colaFromQuarterAverages(308.729, 317.265);
   assert.equal(Number(r.colaPercent.toFixed(1)), 2.8);
 });
 
@@ -198,7 +198,7 @@ test("validateColaPercent rounds to a tenth, so the echo matches the math", () =
    the calculator's own dropdown) with 66/66 tests and every CI check green. */
 test("reconcileCola agrees when the published figure matches the CPI-W averages", () => {
   // The two real cycles in src/data/cola-history.csv.
-  const r2026 = reconcileCola(308.729, 317.373, 2.8);
+  const r2026 = reconcileCola(308.729, 317.265, 2.8);
   assert.equal(r2026.computedColaPercent, 2.8);
   assert.equal(r2026.agrees, true);
   const r2025 = reconcileCola(301.236, 308.729, 2.5);
@@ -207,21 +207,21 @@ test("reconcileCola agrees when the published figure matches the CPI-W averages"
 });
 
 test("reconcileCola refuses a published figure the averages do not support", () => {
-  const r = reconcileCola(308.729, 317.373, 9.9);
+  const r = reconcileCola(308.729, 317.265, 9.9);
   assert.equal(r.computedColaPercent, 2.8);
   assert.equal(r.publishedColaPercent, 9.9);
   assert.equal(r.agrees, false);
 });
 
 test("reconcileCola catches a one-tenth slip, the realistic typo", () => {
-  assert.equal(reconcileCola(308.729, 317.373, 2.9).agrees, false);
-  assert.equal(reconcileCola(308.729, 317.373, 2.7).agrees, false);
+  assert.equal(reconcileCola(308.729, 317.265, 2.9).agrees, false);
+  assert.equal(reconcileCola(308.729, 317.265, 2.7).agrees, false);
 });
 
 test("reconcileCola treats a missing or unparseable published figure as disagreement", () => {
-  assert.equal(reconcileCola(308.729, 317.373, NaN).agrees, false);
-  assert.equal(reconcileCola(308.729, 317.373, undefined).agrees, false);
-  assert.equal(reconcileCola(308.729, 317.373, "").agrees, false);
+  assert.equal(reconcileCola(308.729, 317.265, NaN).agrees, false);
+  assert.equal(reconcileCola(308.729, 317.265, undefined).agrees, false);
+  assert.equal(reconcileCola(308.729, 317.265, "").agrees, false);
 });
 
 /* ---- The determination cycle (announcement-day keying) ------------------- */
@@ -338,4 +338,20 @@ test("cola-calculator.html defaults to 2027 Part B, wires 6-tier IRMAA and WebMC
   assert.match(html, /tooldescription="/);
   assert.match(html, /toolparamdescription="/);
   assert.doesNotMatch(html, /toolautosubmit/i);
+});
+
+test("the published worked example is SSA's own calculation for the newest COLA", async () => {
+  const { readFileSync } = await import("node:fs");
+  const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), "utf8");
+  const rows = read("src/data/cola-history.csv").trim().split(/\r?\n/).slice(1).map((l) => l.split(","))
+    .filter((c) => c[5] === "official");
+  const [prior, newest] = rows.slice(-2);
+  // https://www.ssa.gov/oact/cola/latestCOLA.html
+  assert.deepEqual([prior[4], newest[4]], ["317.265", "328.746"]);
+  assert.equal(reconcileCola(Number(prior[4]), Number(newest[4]), Number(newest[1])).agrees, true);
+  for (const page of ["src/pages/how-it-works.html", "src/pages/guide-cola.html"]) {
+    const html = read(page);
+    assert.match(html, /COLA_WORKED_NEW_AVG/, page);
+    assert.doesNotMatch(html, /3(?:08|17|28)\.\d{3}/, `${page} types a CPI-W average by hand`);
+  }
 });

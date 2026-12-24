@@ -12,7 +12,7 @@
    ========================================================================== */
 import {
   indexPlans, indexCrosswalk, listStates, listCounties, plansInCounty,
-  buildDiff, planTypeLabel, isSampleDataset,
+  buildDiff, planTypeLabel, isSampleDataset, nonrenewalDefault,
 } from "./lib/plandiff-core.js";
 
 const $ = (id) => document.getElementById(id);
@@ -61,6 +61,12 @@ function escapeHtml(s) {
   return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 }
 
+/* The reader's own calendar day: enrollment windows close by local date. */
+function todayIso() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+
 ready(async () => {
   const form = $("plandiff-form");
   if (!form) return;
@@ -82,7 +88,11 @@ ready(async () => {
     nextName: $("pd-next-name"),
     note: $("pd-note"),
     notes: $("pd-notes"),
+    choice: $("pd-choice"),
+    successor: $("f-successor"),
     tbody: $("pd-tbody"),
+    table: $("pd-table"),
+    nocompare: $("pd-nocompare"),
     meta: $("pd-meta"),
     live: $("pd-live"),
     coverage: $("pd-coverage"),
@@ -307,7 +317,7 @@ ready(async () => {
     clearError();
   }
 
-  function runDiff() {
+  function runDiff(successor) {
     clearError();
     const [contractId, planId] = String(els.plan.value).split("|");
     const state = els.state.value;
@@ -322,6 +332,8 @@ ready(async () => {
       currentYear: meta.currentYear,
       nextYear: meta.nextYear,
       aep: meta.aep,
+      today: todayIso(),
+      successor,
     });
 
     if (!diff.ok) {
@@ -337,31 +349,38 @@ ready(async () => {
      stays neutral rather than being coloured by accident. */
   const TONE_CLASS = { good: "cell-change--down", bad: "cell-change--up", warn: "cell-change--warn", flat: "cell-change--flat" };
 
-  /* The row shown when a plan has no next-year successor. The nonrenewal
-     Special Enrollment Period (CMS enrollment guidance §30.6.10.A; Medicare.gov
-     "contract with Medicare isn't renewed") is named ONLY for the crosswalk's
-     Terminated/Non-renewed Contract status — a plan that is merely missing
-     from this county's next-year file is not a nonrenewal. Wording mirrors the
-     approved copy on /medicare-plan-changes (the tool lists Medicare Advantage
-     plans only, so the Original Medicare default applies as written there),
-     plus the Extra Help exception: CMS reassigns Extra Help enrollees in a
-     non-renewing plan to a drug plan (§40.1.9; Medicare.gov "Reassignment
-     Notice - Plan Termination"). It says "may" and promises no coverage, and
-     it never says a nonrenewal means losing drug coverage. The dates come from
-     aep.json, never typed here. Every interpolated value is escaped. */
+  /* The text shown when there is nothing to compare. The note above it already
+     gives the next step and its date (nonrenewalNextStep in plandiff-core.js);
+     this text says what happens to someone who does not choose, and links the
+     official pages. The nonrenewal wording is guarded by
+     scripts/lib/nonrenewal-copy.mjs. */
   const SEP_URL = "https://www.medicare.gov/basics/get-started-with-medicare/get-more-coverage/joining-a-plan/special-enrollment-periods";
   const REASSIGN_URL = "https://www.medicare.gov/basics/forms-publications-mailings/mailings/help-with-costs/drug-plan-changing-plan-termination";
+  const FINDER_URL = "https://www.medicare.gov/plan-compare/";
+  const officialLink = (url, text) => `<a href="${url}" rel="nofollow noopener" target="_blank">${text}</a>`;
   function noSuccessorMessage(diff) {
-    const year = escapeHtml(meta.nextYear);
-    const aep = meta.aep || {};
-    if (diff.status === "termination" && aep.windowEndLabel && aep.nonrenewalSepStartLabel) {
-      return `This plan is not offered in ${year}. You can choose a new plan during Open Enrollment, which ends ${escapeHtml(aep.windowEndLabel)}. ` +
-        `Because the plan isn't renewing, Medicare also gives you a Special Enrollment Period from ${escapeHtml(aep.nonrenewalSepStartLabel)} through the last day in February to switch to another plan. ` +
-        `You'll be enrolled in Original Medicare if you don't join another Medicare Advantage Plan before your current plan ends. ` +
-        `If you get Extra Help, Medicare may reassign you to a new Medicare drug plan and sends a <a href="${REASSIGN_URL}" rel="nofollow noopener" target="_blank">reassignment notice</a> if it does; you can still choose a plan yourself. ` +
-        `See Medicare's official <a href="${SEP_URL}" rel="nofollow noopener" target="_blank">Special Enrollment Periods</a> page.`;
-    }
-    return `This plan is not offered in ${year}. Use Medicare Plan Finder or your county's plan list to choose a replacement during Open Enrollment.`;
+    if (diff.needsChoice) return "Choose the plan named in your letter above, and the comparison will appear here.";
+    const compare = `Compare the plans offered in your county on the official ${officialLink(FINDER_URL, "Medicare Plan Finder")}.`;
+    const rules = `See Medicare's official ${officialLink(SEP_URL, "Special Enrollment Periods")} page.`;
+    if (diff.status !== "termination") return `${compare} ${rules}`;
+    const fallback = escapeHtml(nonrenewalDefault(meta.aep, todayIso()))
+      .replace("reassignment notice", officialLink(REASSIGN_URL, "reassignment notice"));
+    return `${compare} ${fallback} ${rules}`;
+  }
+
+  /* CMS can name several successors for one plan. Ask which one the reader's
+     letter names instead of picking for them. */
+  function renderChoices(diff) {
+    if (!els.choice || !els.successor) return;
+    const several = !diff.ambiguous && diff.choices.length > 1;
+    els.choice.hidden = !several;
+    if (!several) { els.successor.innerHTML = ""; return; }
+    const picked = diff.next ? `${diff.next.contractId}-${diff.next.planId}` : "";
+    els.successor.innerHTML =
+      `<option value="">Select the plan named in your letter…</option>` +
+      diff.choices
+        .map((c) => `<option value="${escapeHtml(c.id)}"${c.id === picked ? " selected" : ""}>${escapeHtml(c.id)} — ${escapeHtml(c.plan.planName)}</option>`)
+        .join("");
   }
 
   function renderDiff(diff) {
@@ -381,31 +400,35 @@ ready(async () => {
     if (els.nextName) {
       if (diff.next) els.nextName.textContent = `${diff.next.planName} (${diff.next.contractId}-${diff.next.planId})`;
       else if (diff.ambiguous) els.nextName.textContent = "More than one plan matches — see the note below";
+      else if (diff.needsChoice) els.nextName.textContent = "Choose your plan below";
       else els.nextName.textContent = `No ${meta.nextYear} successor plan`;
     }
+    renderChoices(diff);
     if (els.meta) {
       els.meta.textContent = `${diff.prior.orgName} · ${planTypeLabel(diff.prior)} · ${diff.prior.county}, ${diff.prior.state}`;
     }
 
+    const comparable = !diff.ambiguous && !!diff.next;
+    if (els.table) els.table.hidden = !comparable;
+    if (els.nocompare) {
+      els.nocompare.hidden = comparable;
+      els.nocompare.innerHTML = comparable ? ""
+        : diff.ambiguous ? "We are not showing a comparison for this plan. See the note above."
+        : noSuccessorMessage(diff);
+    }
     if (els.tbody) {
-      if (diff.ambiguous) {
-        els.tbody.innerHTML = `<tr><td colspan="4">We are not showing a comparison for this plan. See the note above.</td></tr>`;
-      } else if (!diff.next) {
-        els.tbody.innerHTML = `<tr><td colspan="4">${noSuccessorMessage(diff)}</td></tr>`;
-      } else {
-        els.tbody.innerHTML = diff.metrics
-          .map((m) => {
-            const toneClass = TONE_CLASS[m.tone] || "cell-change--flat";
-            const arrow = { up: "▲", down: "▼", added: "＋", removed: "✕", flat: "—", changed: "→", na: "" }[m.direction] || "";
-            return `<tr>
-              <th scope="row">${escapeHtml(m.label)}</th>
-              <td class="num">${escapeHtml(m.priorText)}</td>
-              <td class="num">${escapeHtml(m.nextText)}</td>
-              <td class="num cell-change ${toneClass}">${arrow} ${escapeHtml(m.deltaText)}</td>
-            </tr>`;
-          })
-          .join("");
-      }
+      els.tbody.innerHTML = diff.metrics
+        .map((m) => {
+          const toneClass = TONE_CLASS[m.tone] || "cell-change--flat";
+          const arrow = { up: "▲", down: "▼", added: "＋", removed: "✕", flat: "—", changed: "→", na: "" }[m.direction] || "";
+          return `<tr>
+            <th scope="row">${escapeHtml(m.label)}</th>
+            <td class="num">${escapeHtml(m.priorText)}</td>
+            <td class="num">${escapeHtml(m.nextText)}</td>
+            <td class="num cell-change ${toneClass}">${arrow} ${escapeHtml(m.deltaText)}</td>
+          </tr>`;
+        })
+        .join("");
     }
 
     if (els.notes) {
@@ -442,6 +465,10 @@ ready(async () => {
   els.state && els.state.addEventListener("change", onState);
   els.county && els.county.addEventListener("change", onCounty);
   els.plan && els.plan.addEventListener("change", onPlan);
+  els.successor && els.successor.addEventListener("change", () => {
+    planIntent = "keyboard"; // the comparison opens right below; do not scroll
+    runDiff(els.successor.value);
+  });
   els.planId && els.planId.addEventListener("change", onPlanIdEntry);
   els.planId && els.planId.addEventListener("blur", onPlanIdEntry);
   form.addEventListener("submit", (e) => {

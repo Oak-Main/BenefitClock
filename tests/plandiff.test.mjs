@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   indexPlans, indexCrosswalk, buildDiff, diffMetric, METRICS,
-  listStates, listCounties, plansInCounty, statusInfo, planKey, planTypeLabel,
+  listStates, listCounties, plansInCounty, statusInfo, planKey, planTypeLabel, nonrenewalWindow,
 } from "../src/assets/js/lib/plandiff-core.js";
 
 function plan(over) {
@@ -125,9 +125,9 @@ test("two plans under one contract|plan|county identity are flagged as duplicate
     plan({ county: "Miami-Dade" }),
   ]);
   assert.equal(idx.duplicateKeys.size, 1);
-  assert.ok(idx.duplicateKeys.has(planKey("H1234", "001", "Broward")));
+  assert.ok(idx.duplicateKeys.has(planKey("H1234", "001", "Broward", "FL")));
   // the first record wins the slot, but the key is known to be unsafe
-  assert.equal(idx.byKey.get(planKey("H1234", "001", "Broward")).premium, 35);
+  assert.equal(idx.byKey.get(planKey("H1234", "001", "Broward", "FL")).premium, 35);
 });
 
 test("a colliding successor yields no comparison instead of the wrong one", () => {
@@ -162,7 +162,7 @@ test("crosswalk rows for brand-new plans do not collide on a null key", () => {
     { fromContractId: "H1234", fromPlanId: "001", toContractId: "H1234", toPlanId: "001", status: "renewal" },
   ]);
   assert.equal(xw.size, 1);
-  assert.equal(xw.get("H1234|001").status, "renewal");
+  assert.equal(xw.get("H1234|001")[0].status, "renewal");
 });
 
 /* ---- year labels come from the data, not from a literal ---------------- */
@@ -270,18 +270,113 @@ test("zero is a real value, not treated as missing", () => {
 
 /* ---- terminating-plan note: nonrenewal SEP, dates from aep.json -------- */
 
-test("termination note names the nonrenewal SEP with dates from aep.json", () => {
-  const aep = { windowRange: "October 16 – December 9", nonrenewalSepStartLabel: "December 10" };
-  const note = statusInfo("termination", { nextYear: 2031, aep }).note;
-  assert.match(note, /Open Enrollment, October 16 – December 9/);
-  assert.match(note, /Special Enrollment Period from December 10 through the last day in February/);
-  assert.doesNotMatch(note, /October 15|December 7|December 8/);
-  assert.doesNotMatch(note, /drug coverage/i);
+const AEP = { windowEnd: "2026-12-07", nonrenewalSepStart: "2026-12-08", maOepStart: "2027-01-01", maOepEnd: "2027-03-31" };
+const TERMINATION = [{ fromContractId: "H1234", fromPlanId: "001", toContractId: null, toPlanId: null, status: "termination" }];
+const diffOf = (rows, nextPlans, over = {}) => buildDiff({
+  currentIndex: indexPlans([plan({ premium: 40 })]), nextIndex: indexPlans(nextPlans), crosswalk: indexCrosswalk(rows),
+  contractId: "H1234", planId: "001", state: "FL", county: "Broward", nextYear: 2027, aep: AEP, ...over,
+});
+const row = (toPlanId, status) => ({ fromContractId: "H1234", fromPlanId: "001", toContractId: "H1234", toPlanId, status });
 
-  const cur = indexPlans([plan()]);
-  const xw = indexCrosswalk([{ fromContractId: "H1234", fromPlanId: "001", toContractId: null, toPlanId: null, status: "termination" }]);
-  const d = buildDiff({ currentIndex: cur, nextIndex: indexPlans([]), crosswalk: xw, contractId: "H1234", planId: "001", state: "FL", county: "Broward", nextYear: 2031, aep });
-  assert.equal(d.statusInfo.note, note);
+test("an ended plan is only offered windows that are open on the reader's day", () => {
+  const on = (today) => { const d = diffOf(TERMINATION, [], { today }); return `${d.headline} ${d.statusInfo.note}`; };
+  const fall = /during Open Enrollment, which ends December 7/;
+  for (const day of ["2026-10-20", "2026-12-07"]) assert.match(on(day), fall, day);
+  for (const day of ["2026-12-08", "2026-12-24", "2026-12-31"]) {
+    assert.doesNotMatch(on(day), fall, day);
+    assert.match(on(day), /Join by December 31 to have your new coverage start January 1/, day);
+    assert.match(on(day), /December 8 through the last day in February \(February 28, 2027\)/, day);
+  }
+  for (const day of ["2027-01-01", "2027-01-15", "2027-02-28"]) {
+    assert.doesNotMatch(on(day), /December 31|December 7/, day);
+    assert.match(on(day), /can still join another plan through February 28, 2027/, day);
+  }
+  assert.match(on("2027-03-01"), /has closed/);
+  assert.doesNotMatch(on("2027-03-01"), /can still (?:join|pick)/);
+});
+
+test("the February end date follows leap years", () => {
+  assert.equal(nonrenewalWindow({ windowEnd: "2027-12-07", nonrenewalSepStart: "2027-12-08", maOepStart: "2028-01-01" }, "2028-02-29").phase, "after-coverage");
+});
+
+/* ---- the successor is the one offered in the reader's own county -------- */
+
+test("another county's or state's plan is never shown as the reader's", () => {
+  for (const elsewhere of [{ county: "Miami-Dade" }, { state: "NY" }]) {
+    const d = diffOf([row("004", "consolidation")], [plan({ planId: "004", premium: 0, ...elsewhere })], { today: "2026-12-24" });
+    assert.equal(d.next, null);
+    assert.equal(d.status, "not-in-county");
+    assert.doesNotMatch(d.headline, /premium/i);
+    assert.match(d.statusInfo.note, /If your county is being dropped/);
+  }
+  // and the current-year side does not borrow one either
+  assert.equal(diffOf([row("001", "renewal")], [plan()], { county: "Miami-Dade" }).ok, false);
+});
+
+test("a successor in the county is found whatever order the rows come in", () => {
+  const rows = [row("004", "consolidation"), row("005", "consolidation")];
+  for (const order of [rows, [...rows].reverse()]) {
+    const d = diffOf(order, [plan({ planId: "004", premium: 10 }), plan({ planId: "005", county: "Miami-Dade" })]);
+    assert.equal(d.next.planId, "004");
+    assert.equal(d.needsChoice, false);
+  }
+});
+
+test("several successors in the county are listed, and compared only once chosen", () => {
+  const rows = [row("001", "renewal"), row("004", "consolidation")];
+  const nextPlans = [plan({ premium: 45 }), plan({ planId: "004", premium: 0 })];
+  const d = diffOf(rows, nextPlans);
+  assert.equal(d.needsChoice, true);
+  assert.equal(d.next, null);
+  assert.deepEqual(d.metrics, []);
+  assert.deepEqual(d.choices.map((c) => c.id), ["H1234-001", "H1234-004"]);
+  const picked = diffOf(rows, nextPlans, { successor: "H1234-004" });
+  assert.equal(picked.next.planId, "004");
+  assert.match(picked.headline, /going down by \$40/);
+  assert.equal(diffOf(rows, nextPlans, { successor: "H9999-001" }).needsChoice, true);
+});
+
+test("a service-area reduction that spares the county reads as a renewal", () => {
+  const d = diffOf([row("001", "service-area-reduction")], [plan()]);
+  assert.match(d.statusInfo.label, /Renewing/);
+  assert.match(d.statusInfo.note, /still lists it in yours/);
+});
+
+test("every plan and county pair in the shipped data gets its own county's answer", async () => {
+  const { readFileSync } = await import("node:fs");
+  // From the committed CSVs: CI runs the tests before the build writes the JSON.
+  const csv = (f) => {
+    const [head, ...lines] = readFileSync(new URL(`../src/data/${f}.csv`, import.meta.url), "utf8").trim().split(/\r?\n/);
+    const cells = (line) => [...line.matchAll(/(?:^|,)(?:"((?:[^"]|"")*)"|([^,]*))/g)].map((m) => m[1] ?? m[2]);
+    const cols = cells(head);
+    return lines.map((l) => Object.fromEntries(cells(l).map((v, i) => [cols[i], v])));
+  };
+  const toPlan = (r) => plan({ contractId: r.contract_id, planId: r.plan_id, planName: r.plan_name, orgName: r.organization_name, state: r.state, county: r.county, premium: Number(r.premium) });
+  const plans = csv("landscape-current").map(toPlan), nextPlans = csv("landscape-next").map(toPlan);
+  const rows = csv("crosswalk").map((r) => ({
+    fromContractId: r.previous_plan_id ? r.previous_contract_id : null, fromPlanId: r.previous_plan_id || null,
+    toContractId: r.contract_id || null, toPlanId: r.plan_id || null, status: r.status,
+  }));
+  assert.ok(plans.length > 2000 && nextPlans.length > 2000 && rows.length > 1500, "the shipped CMS files were read");
+  const currentIndex = indexPlans(plans), nextIndex = indexPlans(nextPlans), crosswalk = indexCrosswalk(rows);
+  // Independent of the index: plain sets built from the files.
+  const offered = new Set(nextPlans.map((p) => [p.contractId, p.planId, p.county, p.state].join("|")));
+  const successors = {};
+  for (const r of rows) if (r.fromPlanId && r.toPlanId) (successors[`${r.fromContractId}-${r.fromPlanId}`] ??= new Set()).add(`${r.toContractId}-${r.toPlanId}`);
+  const seen = { one: 0, several: 0, none: 0, ended: 0 };
+  for (const p of plans) {
+    const id = `${p.contractId}-${p.planId}`;
+    const where = `${id} in ${p.county}, ${p.state}`;
+    const expected = [...(successors[id] || [])].filter((s) => offered.has([...s.split("-"), p.county, p.state].join("|"))).sort();
+    const d = buildDiff({ currentIndex, nextIndex, crosswalk, contractId: p.contractId, planId: p.planId, state: p.state, county: p.county, nextYear: 2027, aep: AEP, today: "2026-12-24" });
+    assert.equal(d.ok, true, where);
+    assert.deepEqual(d.choices.map((c) => c.id).sort(), expected, where);
+    assert.equal(d.needsChoice, expected.length > 1, where);
+    if (d.next) assert.deepEqual([d.next.county, d.next.state], [p.county, p.state], where);
+    if (!expected.length) assert.ok(["termination", "not-in-county"].includes(d.status), where);
+    seen[d.next ? "one" : d.needsChoice ? "several" : d.status === "termination" ? "ended" : "none"] += 1;
+  }
+  for (const [kind, n] of Object.entries(seen)) assert.ok(n > 0, `no ${kind} case exercised`);
 });
 
 test("termination note types no dates when aep.json is unavailable", () => {

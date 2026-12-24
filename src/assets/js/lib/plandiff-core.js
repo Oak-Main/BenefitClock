@@ -15,9 +15,9 @@
    cannot contradict the table headers once the data rolls to a new year.
    ========================================================================== */
 
-/** Canonical key for a plan within a county. */
-export function planKey(contractId, planId, county) {
-  return `${String(contractId).toUpperCase()}|${String(planId).padStart(3, "0")}|${normCounty(county)}`;
+/** Canonical key for a plan within a county. County names repeat across states. */
+export function planKey(contractId, planId, county, state) {
+  return `${contractPlanKey(contractId, planId)}|${normCounty(county)}|${String(state || "").trim().toUpperCase()}`;
 }
 
 /** Contract+plan key ignoring county (crosswalk granularity). */
@@ -93,12 +93,12 @@ function isUnpublished(v) {
  * @param {Array<object>} plans
  */
 export function indexPlans(plans) {
-  const byKey = new Map();          // contract|plan|county -> plan
+  const byKey = new Map();          // contract|plan|county|state -> plan
   const byContractPlan = new Map(); // contract|plan -> [plans across counties]
   const byCounty = new Map();       // state|county -> [plans]
   const duplicateKeys = new Set();  // keys seen more than once (ambiguous)
   for (const p of plans) {
-    const k = planKey(p.contractId, p.planId, p.county);
+    const k = planKey(p.contractId, p.planId, p.county, p.state);
     if (byKey.has(k)) duplicateKeys.add(k);
     else byKey.set(k, p);
     const cp = contractPlanKey(p.contractId, p.planId);
@@ -111,13 +111,22 @@ export function indexPlans(plans) {
   return { byKey, byContractPlan, byCounty, duplicateKeys, all: plans };
 }
 
-/** Index a crosswalk list by the prior-year contract|plan key. */
+/**
+ * Index a crosswalk list by the prior-year contract|plan key.
+ *
+ * One prior-year plan can have SEVERAL rows: CMS splits its members between
+ * successors. Every row is kept, because keeping one of them shows some
+ * members a plan that is not theirs.
+ * @returns {Map<string, Array<object>>}
+ */
 export function indexCrosswalk(rows) {
   const map = new Map();
   for (const r of rows) {
     // "new for next year" rows have no prior-year plan to key on.
     if (r.fromContractId == null || r.fromPlanId == null) continue;
-    map.set(contractPlanKey(r.fromContractId, r.fromPlanId), r);
+    const k = contractPlanKey(r.fromContractId, r.fromPlanId);
+    if (!map.has(k)) map.set(k, []);
+    map.get(k).push(r);
   }
   return map;
 }
@@ -312,30 +321,99 @@ export function diffMetric(metric, prior, next, opts) {
   };
 }
 
+/* ---- What a member of a non-renewing plan can do, by date ---------------
+   Sources: Medicare.gov, Special Enrollment Periods ("contract with Medicare
+   isn't renewed"): December 8 through the last day in February, coverage
+   starts the first of the month after the plan gets the request. CMS
+   enrollment guidance 30.6.10.A. Every date comes from aep.json; without it,
+   or without a "today", the copy gives no dates rather than stale ones.
+   Deliberately never says a nonrenewal means "you lose drug coverage": CMS
+   reassigns Extra Help enrollees (40.1.9), so that is wrong for some readers. */
+
+const MONTH_NAMES = ["January", "February", "March", "April", "May", "June",
+  "July", "August", "September", "October", "November", "December"];
+const isoDay = (d) => d.toISOString().slice(0, 10);
+const isIso = (s) => /^\d{4}-\d{2}-\d{2}$/.test(String(s || ""));
+const monthDay = (iso) => `${MONTH_NAMES[Number(iso.slice(5, 7)) - 1]} ${Number(iso.slice(8, 10))}`;
+
 /**
- * The status note for a Terminated/Non-renewed Contract. Names the nonrenewal
- * Special Enrollment Period (CMS enrollment guidance §30.6.10.A; Medicare.gov
- * "contract with Medicare isn't renewed"). Dates come only from aep.json
- * (`windowRange`, `nonrenewalSepStartLabel`); without them the note gives no
- * dates rather than typing ones that go stale. Deliberately says nothing
- * about drug coverage: CMS reassigns Extra Help enrollees (§40.1.9), so a
- * blanket "you lose drug coverage" would be wrong for some readers.
+ * Which enrollment window a member of a non-renewing plan is in.
+ * @param {object} aep    aep.json
+ * @param {string} today  YYYY-MM-DD
+ * @returns {{phase: "undated"|"fall-open"|"before-coverage"|"after-coverage"|"closed"}}
  */
+export function nonrenewalWindow(aep, today) {
+  const a = aep || {};
+  if (![today, a.windowEnd, a.nonrenewalSepStart, a.maOepStart].every(isIso)) return { phase: "undated" };
+  const year = Number(a.maOepStart.slice(0, 4));
+  const sepEnd = isoDay(new Date(Date.UTC(year, 2, 0)));         // last day of February
+  const planEnd = isoDay(new Date(Date.UTC(year, 0, 0)));        // December 31
+  const dates = {
+    windowEnd: monthDay(a.windowEnd),
+    sepStart: monthDay(a.nonrenewalSepStart),
+    sepEnd: `${monthDay(sepEnd)}, ${year}`,
+    planEnd: monthDay(planEnd),
+    coverageStart: monthDay(a.maOepStart),
+  };
+  const phase =
+    today <= a.windowEnd ? "fall-open"
+    : today <= planEnd ? "before-coverage"
+    : today <= sepEnd ? "after-coverage"
+    : "closed";
+  return { phase, ...dates };
+}
+
+/** The next step for a member of a non-renewing plan, open windows first. */
+export function nonrenewalNextStep(aep, today) {
+  const w = nonrenewalWindow(aep, today);
+  const sep = `Special Enrollment Period from ${w.sepStart} through the last day in February`;
+  switch (w.phase) {
+    case "fall-open":
+      return `You can choose a new plan during Open Enrollment, which ends ${w.windowEnd}. ` +
+        `Because the plan isn't renewing, Medicare also gives you a ${sep} to switch to another plan.`;
+    case "before-coverage":
+      return `You can still join another plan. Join by ${w.planEnd} to have your new coverage start ${w.coverageStart}. ` +
+        `Because the plan isn't renewing, Medicare gives you a ${sep} (${w.sepEnd}).`;
+    case "after-coverage":
+      return `You can still join another plan through ${w.sepEnd}. ` +
+        `Because the plan didn't renew, Medicare gives you a ${sep}. ` +
+        "New coverage starts the first day of the month after the plan gets your request.";
+    case "closed":
+      return `The ${sep} has closed. ` +
+        "Call 1-800-MEDICARE (TTY 1-877-486-2048) or your State Health Insurance Assistance Program to ask what you can still do.";
+    default:
+      return "Because the plan isn't renewing, Medicare gives you a Special Enrollment Period, separate from Open Enrollment, to switch to another plan.";
+  }
+}
+
+/** What happens to someone who does not choose, and the Extra Help exception. */
+export function nonrenewalDefault(aep, today) {
+  const { phase } = nonrenewalWindow(aep, today);
+  const ended = phase === "after-coverage" || phase === "closed";
+  return (ended
+    ? "If you didn't join another Medicare Advantage Plan before your old plan ended, you're now in Original Medicare. "
+    : "You'll be enrolled in Original Medicare if you don't join another Medicare Advantage Plan before your current plan ends. ") +
+    "If you get Extra Help, Medicare may reassign you to a new Medicare drug plan and sends a reassignment notice if it does; you can still choose a plan yourself.";
+}
+
 function terminationNote(yr, opts) {
-  const aep = (opts && opts.aep) || {};
-  const dated = aep.windowRange && aep.nonrenewalSepStartLabel;
-  const oe = dated ? `Open Enrollment, ${aep.windowRange}` : "Open Enrollment, the yearly sign-up window";
-  const sep = dated
-    ? `a Special Enrollment Period from ${aep.nonrenewalSepStartLabel} through the last day in February`
-    : "a Special Enrollment Period";
-  return `This plan will not be offered ${yr.inNext}. You can choose a new plan during ${oe}. ` +
-    `Because the plan isn't renewing, Medicare also gives you ${sep} to switch to another plan.`;
+  const o = opts || {};
+  return `This plan will not be offered ${yr.inNext}. ${nonrenewalNextStep(o.aep, o.today)}`;
+}
+
+function endingHeadline(yr, args) {
+  const { phase } = nonrenewalWindow(args.aep, args.today);
+  if (phase === "before-coverage") return `This plan is ending. You can still pick a new plan ${yr.forNext}.`;
+  if (phase === "after-coverage") return `This plan was not renewed ${yr.forNext}. You can still join another plan.`;
+  if (phase === "closed") return `This plan was not renewed ${yr.forNext}.`;
+  return `This plan is ending. You will need to pick a new plan ${yr.forNext}.`;
 }
 
 /**
  * Human-readable label + tone for a crosswalk status code.
  * @param {string} status
- * @param {object} opts  { nextYear } from the data manifest; { aep } from aep.json.
+ * @param {object} opts  { nextYear } from the data manifest; { aep } from
+ *                       aep.json and { today } as YYYY-MM-DD for dated copy.
  */
 export function statusInfo(status, opts) {
   const yr = yearWords(opts);
@@ -353,6 +431,26 @@ export function statusInfo(status, opts) {
     default:
       return { label: "Status unavailable", tone: "flat", note: `We could not tell what happens to this plan ${yr.inNext} from the Crosswalk file.` };
   }
+}
+
+/**
+ * Status copy once the successor in the reader's own county is known. The
+ * crosswalk status alone is about the whole plan; these cases say what it
+ * means here.
+ */
+function resolvedStatusInfo(status, prior, next, several, opts) {
+  const yr = yearWords(opts);
+  const sameId = contractPlanKey(prior.contractId, prior.planId) === contractPlanKey(next.contractId, next.planId);
+  if (sameId && status === "service-area-reduction") {
+    return { label: `Renewing ${yr.forNext}`, tone: "good", note: `This plan is leaving some counties, but CMS still lists it in yours ${yr.forNext}. Review the changes below.` };
+  }
+  if (sameId && status === "consolidation") {
+    return { label: `Renewing ${yr.forNext}`, tone: "good", note: `Your plan ID continues ${yr.inNext}, and CMS is merging another plan into it. Review the changes below.` };
+  }
+  if (!sameId && (several || status !== "consolidation")) {
+    return { label: "Moving to a different plan", tone: "warn", note: `CMS lists the ${yr.next} plan shown as ${several ? "one that can follow" : "the one that follows"} yours in your county. Review the changes below.` };
+  }
+  return statusInfo(status, opts);
 }
 
 /** Plain-language name for a plan type code, for the meta line. */
@@ -378,48 +476,75 @@ export function planTypeLabel(plan) {
  * @param {string} args.state
  * @param {number} [args.nextYear]     upcoming plan year, from the manifest
  * @param {object} [args.aep]          aep.json, for dates in the status note
- * @returns {object} { ok, reason?, prior, next, status, statusInfo, metrics, headline }
+ * @param {string} [args.today]        YYYY-MM-DD, so only open windows are offered
+ * @param {string} [args.successor]    "H1234-001": which successor the reader's
+ *                                     letter names, when CMS lists several
+ * @returns {object} { ok, reason?, prior, next, choices, needsChoice, status,
+ *                     statusInfo, metrics, headline }
+ *
+ * A plan from another county or state is never used, on either side: its
+ * premium is not the reader's premium.
  */
 export function buildDiff(args) {
   const { currentIndex, nextIndex, crosswalk, contractId, planId, county, state } = args;
   const yr = yearWords(args);
-  const yearOpts = { nextYear: args.nextYear, aep: args.aep };
+  const yearOpts = { nextYear: args.nextYear, aep: args.aep, today: args.today };
 
-  const priorKey = planKey(contractId, planId, county);
-  const prior =
-    currentIndex.byKey.get(priorKey) ||
-    (currentIndex.byContractPlan.get(contractPlanKey(contractId, planId)) || [])[0];
-
+  const priorKey = planKey(contractId, planId, county, state);
+  const prior = currentIndex.byKey.get(priorKey);
   if (!prior) {
     return { ok: false, reason: "not-found" };
   }
 
-  const xw = crosswalk.get(contractPlanKey(contractId, planId));
-  const status = xw ? xw.status : "renewal";
-  const info = statusInfo(status, yearOpts);
+  // No crosswalk row: assume the same ID renews, if this county still lists it.
+  const rows = crosswalk.get(contractPlanKey(contractId, planId)) ||
+    [{ toContractId: contractId, toPlanId: planId, status: "renewal" }];
+
+  // Every successor CMS names that is actually offered in this county.
+  const choices = [];
+  for (const r of rows) {
+    if (r.toContractId == null || r.toPlanId == null) continue;
+    const key = planKey(r.toContractId, r.toPlanId, county, state);
+    const plan = nextIndex.byKey.get(key);
+    if (plan && !choices.some((c) => c.key === key)) {
+      choices.push({ key, id: `${plan.contractId}-${plan.planId}`, plan, status: r.status });
+    }
+  }
+
+  const chosen = choices.length === 1 ? choices[0] : choices.find((c) => c.id === args.successor) || null;
+  const next = chosen ? chosen.plan : null;
+  const needsChoice = choices.length > 1 && !chosen;
+
+  let status, info;
+  if (chosen) {
+    status = chosen.status;
+    info = resolvedStatusInfo(status, prior, next, choices.length > 1, yearOpts);
+  } else if (needsChoice) {
+    status = "several-successors";
+    info = {
+      label: "More than one possible plan",
+      tone: "warn",
+      note: `CMS lists ${choices.length} plans in your county that could follow yours ${yr.forNext}. ` +
+        "Which one is yours can depend on your situation. Your Annual Notice of Change or another letter from your plan names it. Choose that plan below to compare. " +
+        "If you can't find the letter, call your plan or 1-800-MEDICARE.",
+    };
+  } else if (rows.every((r) => r.status === "termination")) {
+    status = "termination";
+    info = statusInfo(status, yearOpts);
+  } else {
+    status = "not-in-county";
+    info = {
+      label: `Not listed in your county ${yr.forNext}`,
+      tone: "bad",
+      note: `CMS's plan file ${yr.forNext} does not list this plan, or a plan that follows it, in your county. Check your plan's letter or call 1-800-MEDICARE to confirm. ` +
+        `If your county is being dropped, Medicare treats that as a nonrenewal for you. ${nonrenewalNextStep(args.aep, args.today)}`,
+    };
+  }
 
   // Refuse to compare when one identity maps to two different plan records:
   // picking either one would put another plan's dollars under this plan's name.
   const dupPrior = currentIndex.duplicateKeys && currentIndex.duplicateKeys.has(priorKey);
-
-  let next = null;
-  let nextKey = null;
-  if (status !== "termination" && xw) {
-    nextKey = planKey(xw.toContractId, xw.toPlanId, county);
-    next =
-      nextIndex.byKey.get(nextKey) ||
-      (nextIndex.byContractPlan.get(contractPlanKey(xw.toContractId, xw.toPlanId)) || [])[0] ||
-      null;
-  } else if (status !== "termination") {
-    // No crosswalk row: assume same ID renews if present next year.
-    nextKey = priorKey;
-    next =
-      nextIndex.byKey.get(nextKey) ||
-      (nextIndex.byContractPlan.get(contractPlanKey(contractId, planId)) || [])[0] ||
-      null;
-  }
-
-  const dupNext = !!(nextKey && nextIndex.duplicateKeys && nextIndex.duplicateKeys.has(nextKey));
+  const dupNext = !!(chosen && nextIndex.duplicateKeys && nextIndex.duplicateKeys.has(chosen.key));
 
   if (dupPrior || dupNext) {
     return {
@@ -428,6 +553,8 @@ export function buildDiff(args) {
       ambiguousSide: dupPrior ? "prior" : "next",
       prior,
       next: null,
+      choices: [],
+      needsChoice: false,
       status,
       statusInfo: {
         label: "Comparison unavailable",
@@ -468,7 +595,11 @@ export function buildDiff(args) {
   let headline = info.label;
   const premiumDiff = metrics.find((m) => m.field === "premium");
   if (status === "termination") {
-    headline = `This plan is ending. You will need to pick a new plan ${yr.forNext}.`;
+    headline = endingHeadline(yr, args);
+  } else if (status === "not-in-county") {
+    headline = `This plan is not listed in your county ${yr.forNext}.`;
+  } else if (needsChoice) {
+    headline = `More than one plan could follow yours ${yr.forNext}.`;
   } else if (premiumDiff && premiumDiff.direction === "up") {
     headline = `Your premium is going up by ${premiumDiff.deltaText.replace("+", "")} a month.`;
   } else if (premiumDiff && premiumDiff.direction === "down") {
@@ -500,6 +631,8 @@ export function buildDiff(args) {
     ambiguous: false,
     prior,
     next,
+    choices,
+    needsChoice,
     status,
     statusInfo: info,
     metrics,

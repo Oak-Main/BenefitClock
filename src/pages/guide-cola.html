@@ -43,8 +43,8 @@ changefreq: monthly
     <p>In plain terms: prices are averaged across three late-summer months, this year's average is stacked against last year's, and the percentage jump becomes your raise.</p>
 
     <div class="callout callout--info">
-      <p class="callout__title">A worked example (the last completed determination: 2026)</p>
-      <p>Here's how the 2026 COLA of 2.8% was actually produced — the most recent determination with SSA's published quarterly averages. The third-quarter CPI-W average rose from one year to the next, and the percentage change — rounded to a tenth — is the raise.</p>
+      <p class="callout__title">A worked example (the last completed determination: {{COLA_CONFIRMED_YEAR}})</p>
+      <p>Here's how the {{COLA_CONFIRMED_YEAR}} COLA of {{COLA_CONFIRMED}}% was actually produced — the most recent determination with SSA's published quarterly averages. The third-quarter CPI-W average rose from one year to the next, and the percentage change — rounded to a tenth — is the raise.</p>
     </div>
 
     <div class="table-scroll">
@@ -58,20 +58,20 @@ changefreq: monthly
         </thead>
         <tbody>
           <tr>
-            <td>Average CPI-W for Jul–Aug–Sep 2024</td>
-            <td class="num">308.729</td>
+            <td>Average CPI-W for Jul–Aug–Sep {{COLA_WORKED_PRIOR_YEAR}}</td>
+            <td class="num">{{COLA_WORKED_PRIOR_AVG}}</td>
           </tr>
           <tr>
-            <td>Average CPI-W for Jul–Aug–Sep 2025</td>
-            <td class="num">317.373</td>
+            <td>Average CPI-W for Jul–Aug–Sep {{COLA_WORKED_NEW_YEAR}}</td>
+            <td class="num">{{COLA_WORKED_NEW_AVG}}</td>
           </tr>
           <tr>
-            <td>Increase (317.373 − 308.729)</td>
-            <td class="num">8.644</td>
+            <td>Increase ({{COLA_WORKED_NEW_AVG}} − {{COLA_WORKED_PRIOR_AVG}})</td>
+            <td class="num">{{COLA_WORKED_DIFF}}</td>
           </tr>
           <tr>
-            <td>Percentage change (8.644 ÷ 308.729)</td>
-            <td class="num">2.80%</td>
+            <td>Percentage change ({{COLA_WORKED_DIFF}} ÷ {{COLA_WORKED_PRIOR_AVG}})</td>
+            <td class="num">{{COLA_WORKED_PCT}}%</td>
           </tr>
           <tr>
             <td>Rounded to the nearest 0.1%</td>
@@ -80,7 +80,7 @@ changefreq: monthly
         </tbody>
       </table>
     </div>
-    <p class="muted" style="font-size:0.95rem;">Source: U.S. Bureau of Labor Statistics CPI-W (series CWUR0000SA0) and the Social Security Administration. The {{COLA_CONFIRMED_YEAR}} COLA of {{COLA_CONFIRMED}}% was announced on {{COLA_CONFIRMED_ANNOUNCED_LONG}}{{COLA_CONFIRMED_LATE_NOTE}}.</p>
+    <p class="muted" style="font-size:0.95rem;">Source: U.S. Bureau of Labor Statistics CPI-W (series CWUR0000SA0) and the Social Security Administration's <a href="https://www.ssa.gov/oact/cola/latestCOLA.html" rel="nofollow noopener" target="_blank">COLA calculation</a>. The {{COLA_CONFIRMED_YEAR}} COLA of {{COLA_CONFIRMED}}% was announced on {{COLA_CONFIRMED_ANNOUNCED_LONG}}{{COLA_CONFIRMED_LATE_NOTE}}.</p>
 
     <h2>A short history of recent COLAs</h2>
     <p>Because the COLA follows inflation, it swings from year to year. The big 2023 increase reflected the high inflation of 2022; the smaller, calmer numbers since then track prices settling down.</p>

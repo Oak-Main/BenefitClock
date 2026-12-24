@@ -20,8 +20,9 @@ import { fileURLToPath } from "node:url";
 import { toRows, deriveAep } from "../scripts/build-aep-data.mjs";
 import {
   STALE, REQUIRED, findStale, stripTags, textOf, faqAnswers, checkFaqAnswer,
-  toolTerminationText, checkToolText, auditNonrenewalCopy,
+  toolTerminationText, checkToolText, phaseDays, auditNonrenewalCopy,
 } from "../scripts/lib/nonrenewal-copy.mjs";
+import { nonrenewalNextStep } from "../src/assets/js/lib/plandiff-core.js";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const src = (p) => readFileSync(join(ROOT, p), "utf8");
@@ -34,6 +35,7 @@ const TOKENS = {
   AEP_NONRENEWAL_SEP_START: aep.nonrenewalSepStartLabel,
   AEP_COVERAGE_YEAR: String(aep.coverageYear),
   AEP_MA_OEP_RANGE_LONG: aep.maOepRangeLong,
+  AEP_NONRENEWAL_NEXT_STEP: nonrenewalNextStep(aep, "2026-12-24"),
 };
 const substitute = (s) => s.replace(/\{\{\s*([A-Z0-9_]+)\s*\}\}/g, (m, k) => (k in TOKENS ? TOKENS[k] : m));
 
@@ -122,13 +124,12 @@ test("the FAQs name the ordinary deadline and the separate nonrenewal window, wi
   }
 });
 
-test("the plan tool's terminating-plan row says what the FAQs and the control say", () => {
-  const text = toolTerminationText(src("src/assets/js/plan-diff.js"));
-  assert.ok(text, "terminating-plan message not found");
-  assert.deepEqual(checkToolText(text), []);
+test("the plan tool's terminating-plan copy is right on every side of each deadline", () => {
+  for (const [phase, day] of Object.entries(phaseDays(aep))) {
+    assert.deepEqual(checkToolText(toolTerminationText(aep, day), phase), [], day);
+  }
   // Same Extra Help sentence, word for word, in the tool and in both FAQs.
   for (const [page, question] of FAQS) assert.ok(sourceFaq(page, question).visible.includes(REQUIRED.extraHelp), page);
-  assert.ok(text.includes(REQUIRED.extraHelp));
 });
 
 test("the /medicare-plan-changes control keeps the approved Terminating copy", () => {
@@ -137,13 +138,14 @@ test("the /medicare-plan-changes control keeps the approved Terminating copy", (
   assert.ok(li, "Terminating bullet not found");
   assert.ok(li.includes(REQUIRED.maDefault));
   assert.ok(li.includes(`Special Enrollment Period from ${aep.nonrenewalSepStartLabel} through the last day in February`));
-  assert.ok(li.includes(`You can choose a new plan during Open Enrollment, which ends ${aep.windowEndLabel}.`));
+  assert.ok(li.includes("Join by December 31 to have your new coverage start January 1."));
+  assert.doesNotMatch(li, /during Open Enrollment, which ends/, "a closed window must not be offered");
   assert.deepEqual(findStale(li, "html"), []);
 });
 
 /* ---- the built-output audit, end to end on a throwaway dist/ ------------- */
 
-function fakeDist({ faqAnswer, ldAnswer = faqAnswer, toolLine, controlLine }) {
+function fakeDist({ faqAnswer, ldAnswer = faqAnswer, toolLine, controlLine, core = src("src/assets/js/lib/plandiff-core.js") }) {
   const dir = mkdtempSync(join(tmpdir(), "nonrenewal-dist-"));
   const page = (q) =>
     `<details class="faq"><summary>${q}</summary><div class="faq__body"><p>${faqAnswer}</p></div></details>` +
@@ -153,10 +155,11 @@ function fakeDist({ faqAnswer, ldAnswer = faqAnswer, toolLine, controlLine }) {
   writeFileSync(join(dir, "key-dates.html"), page("What if I miss the Annual Enrollment Period?"));
   writeFileSync(join(dir, "guides", "aep-checklist.html"), page("Do I have to do something during AEP every year?"));
   writeFileSync(join(dir, "medicare-plan-changes.html"), `<ul><li>${controlLine}</li></ul>`);
-  writeFileSync(join(dir, "assets", "js", "plan-diff.js"),
-    "if (diff.status === \"termination\" && x) {\n  return `This plan is not offered in ${year}. You can choose a new plan during Open Enrollment, which ends ${end}. ` +\n" +
-    "    `Because the plan isn't renewing, Medicare also gives you a Special Enrollment Period from ${start} through the last day in February to switch to another plan. ` +\n" +
-    "    `" + toolLine + " `;\n}\nreturn `This plan is not offered in ${year}. Use Medicare Plan Finder or your county's plan list.`;\n");
+  writeFileSync(join(dir, "assets", "js", "plan-diff.js"), "const m = `" + toolLine + "`;\n");
+  mkdirSync(join(dir, "assets", "js", "lib"));
+  mkdirSync(join(dir, "data"));
+  writeFileSync(join(dir, "assets", "js", "lib", "plandiff-core.js"), core);
+  writeFileSync(join(dir, "data", "aep.json"), JSON.stringify(aep));
   return dir;
 }
 
@@ -175,7 +178,8 @@ test("auditNonrenewalCopy fails a built site carrying the #41 copy, a JSON-LD dr
   const cases = [
     [{ faqAnswer: `${GOOD_FAQ} ${pr41}`, toolLine: GOOD_TOOL, controlLine: GOOD_CONTROL }, /stale nonrenewal copy/],
     [{ faqAnswer: GOOD_FAQ, ldAnswer: GOOD_FAQ.replace(REQUIRED.extraHelp, ""), toolLine: GOOD_TOOL, controlLine: GOOD_CONTROL }, /disagree/],
-    [{ faqAnswer: GOOD_FAQ, toolLine: pr41, controlLine: GOOD_CONTROL }, /plan-diff\.js: (missing|stale)/],
+    [{ faqAnswer: GOOD_FAQ, toolLine: pr41, controlLine: GOOD_CONTROL }, /plan-diff\.js: stale/],
+    [{ faqAnswer: GOOD_FAQ, toolLine: GOOD_TOOL, controlLine: GOOD_CONTROL, core: "export {};" }, /differs from the source/],
     [{ faqAnswer: GOOD_FAQ, toolLine: GOOD_TOOL, controlLine: "Terminating — the plan won't be offered next year." }, /control|Terminating bullet/],
   ];
   for (const [opts, expected] of cases) {
