@@ -14,29 +14,27 @@ changefreq: monthly
   <div class="wrap">
     <p class="eyebrow">Guide · Medicare</p>
     <h1>What changed across Medicare for {{PLAN_YEAR_NEXT}}</h1>
-    <p class="lead prose">Every year Medicare's plan menu is reshuffled: some plans disappear, others merge, premiums move, and the list of extras like dental and vision gets rewritten. This guide steps back from any one plan to show you the big picture for {{PLAN_YEAR_NEXT}} — fewer plans on offer, a new cap on drug costs, and why plans keep changing. Once you've read it, our tool shows exactly what happened to <em>your</em> plan.</p>
+    <p class="lead prose">Every year Medicare's plan menu is reshuffled: some plans disappear, others merge, premiums move, and the list of extras like dental and vision gets rewritten. This guide steps back from any one plan to show you the big picture for {{PLAN_YEAR_NEXT}} — fewer plans on offer, a new cap on drug costs, and why plans keep changing. Once you've read it, our tool shows what happened to <em>your</em> plan's costs.</p>
     {{> last-updated}}
-    <p class="prose"><span class="badge badge--info">Big picture, plain language</span> <span class="muted">Every figure here comes from public CMS files.</span></p>
+    <p class="prose"><span class="badge badge--info">Big picture, plain language</span> <span class="muted">Plan counts come from KFF; the other figures come from public government files.</span></p>
     <figure class="lead-fig">
       <img src="/assets/img/guide-changes.jpg" width="1600" height="900" loading="lazy" decoding="async" alt="Two plain blank cards laid side by side on a slate surface with a brass magnifying glass resting beside them.">
     </figure>
   </div>
 </section>
 
-{{> ad-leaderboard }}
-
 <section class="section" style="padding-top:1.75rem;">
   <div class="wrap prose">
     <h2>Fewer plans on the menu</h2>
-    <p>The first thing to know about {{PLAN_YEAR_NEXT}} is that the number of Medicare plans has been shrinking. After years of the plan menu growing wider and wider, carriers have started to pull back — trimming plans that didn't attract enough members or cost too much to run. You can already see the trend in the move from 2025 to 2026.</p>
+    <p>The first thing to know about {{PLAN_YEAR_NEXT}} is that the number of Medicare plans has been shrinking. After years of the plan menu growing wider and wider, carriers have started to pull back — trimming plans that didn't attract enough members or cost too much to run. The drop from 2026 to 2027 is the latest step.</p>
 
     <div class="grid grid--2">
       <div>{{CHART_PLANS_MAPD}}</div>
       <div>{{CHART_PLANS_PDP}}</div>
     </div>
-    <p class="muted" style="font-size:0.95rem;">Source: CMS Medicare Advantage and Part D Landscape files. "The average person" figure is the count of MA-PD plans available where a typical beneficiary lives, not the total number of plans in the country.</p>
+    <p class="muted" style="font-size:0.95rem;">{{PLAN_COUNT_SOURCE}} "The average person" figure is the count of MA-PD plans available where a typical beneficiary lives, not the total number of plans in the country.</p>
 
-    <p>The sharpest drop is in <strong>stand-alone Part D drug plans</strong> — the plans people on Original Medicare buy just for their prescriptions. They fell from 474 in 2025 to 367 in 2026, a bit more than one in five gone. Medicare Advantage plans with built-in drug coverage narrowed too, from an average of 34 choices down to 32.</p>
+    <p>One drop is in <strong>stand-alone Part D drug plans</strong>, the plans people on Original Medicare buy just for their prescriptions. They fell from 360 in 2026 to 316 in 2027, about one in eight gone. Medicare Advantage plans with built-in drug coverage narrowed by the same share, from an average of 32 choices down to 28.</p>
 
     <p><strong>What this means if you're renewing:</strong> a smaller menu doesn't automatically mean your plan is gone — most plans still renew year to year. But plan contraction is exactly why the fall check-up matters. When a carrier trims its lineup, your specific plan is more likely to be one of the ones being ended or folded into another plan. If that happens and you don't act, you can be moved automatically into a replacement plan — or, for a terminating drug plan, left without prescription coverage. If you get Extra Help, Medicare may reassign you to a new drug plan instead, but compare plans yourself rather than counting on it. Fewer plans also means the ones that remain may have adjusted their prices and benefits to absorb members from the plans that went away.</p>
 
@@ -52,8 +50,6 @@ changefreq: monthly
 
     <p>There's also a payment option worth knowing about. Because of the redesign, you can choose to <strong>spread your out-of-pocket drug costs across the year in monthly installments</strong> instead of paying a large amount at the pharmacy counter all at once. It doesn't lower your total — it just smooths the timing.</p>
 
-    {{> ad-inline }}
-
     <h2>Why premiums and benefits are shifting</h2>
     <p>Put the two forces together — a narrower plan menu and a redesigned drug benefit with a firm yearly ceiling on drug costs — and you get a year of real movement. When plans have to absorb more of the cost of expensive prescriptions, that pressure has to go somewhere. Plans respond by adjusting three things:</p>
     <ul>
@@ -65,11 +61,11 @@ changefreq: monthly
 
     <div class="callout callout--warn">
       <p class="callout__title">Read the ANOC your plan mailed you</p>
-      <p style="margin:0;">Every September, your plan sends an <strong>Annual Notice of Change (ANOC)</strong> spelling out what's different for next year. It's easy to set aside unopened. Don't — it's the single document that tells you whether your premium, deductible, drug tiers, or extra benefits changed. Our tool pulls the same public numbers together so you can see the comparison at a glance.</p>
+      <p style="margin:0;">Every September, your plan sends an <strong>Annual Notice of Change (ANOC)</strong> spelling out what's different for next year. It's easy to set aside unopened. Don't — it's the single document that tells you whether your premium, deductible, drug tiers, or extra benefits changed. Our tool compares the premium, drug deductible, yearly limit and star rating; only the notice covers drug tiers and extra benefits.</p>
     </div>
 
     <h2>How to see YOUR changes</h2>
-    <p>This guide is the map; the next step is checking your own address on it. Every fall, CMS publishes the <strong>Landscape</strong> and <strong>Crosswalk</strong> files — the public records of what happens to every Medicare Advantage and Part D plan, including which ones renew, merge, shrink, or end. Our <strong>What Changed</strong> tool turns those files into a plain-English, side-by-side comparison of your plan's premium, deductible, maximum out-of-pocket, star rating, and extra benefits from one year to the next. No form, no phone number, and no one calls you.</p>
+    <p>This guide is the map; the next step is checking your own address on it. Every fall, CMS publishes the <strong>Landscape</strong> and <strong>Crosswalk</strong> files — the public records of what happens to every Medicare Advantage and Part D plan, including which ones renew, merge, shrink, or end. Our <strong>What Changed</strong> tool turns those files into a plain-English, side-by-side comparison of your Medicare Advantage plan's premium, drug deductible, yearly spending limit, plan type and star rating from one year to the next. It can't show dental, vision or hearing changes, because those files don't list them. No form, no phone number, and no one calls you.</p>
   </div>
 </section>
 
@@ -81,14 +77,14 @@ changefreq: monthly
       <a class="card card--link" href="/medicare-plan-changes">
         <div class="card__icon" aria-hidden="true"><svg class="icon" focusable="false"><use href="#ic-magnifier-diff" xlink:href="#ic-magnifier-diff"/></svg></div>
         <h3>See what changed in my plan</h3>
-        <p class="muted">Pick your state, county, and plan to compare premium, deductible, max out-of-pocket, star rating, and extras for {{PLAN_YEAR_NEXT}}.</p>
+        <p class="muted">Pick your state, county, and plan to compare the premium, drug deductible, yearly spending limit and star rating for {{PLAN_YEAR_NEXT}}.</p>
         <span class="badge badge--info">Open the What&nbsp;Changed tool →</span>
       </a>
       <a class="card card--link" href="/guides/medicare-aep-2026">
         <div class="card__icon" aria-hidden="true"><svg class="icon" focusable="false"><use href="#ic-calendar-check" xlink:href="#ic-calendar-check"/></svg></div>
         <h3>When can I make a change?</h3>
         <p class="muted">Medicare's Annual Enrollment Period runs {{AEP_WINDOW_RANGE}}. Here's how the window works and what you can switch.</p>
-        <span class="badge badge--info">Read the AEP guide →</span>
+        <span class="badge badge--info">Read the enrollment guide →</span>
       </a>
     </div>
     <p class="center" style="margin-top:1.75rem;">
@@ -100,7 +96,7 @@ changefreq: monthly
     <details class="faq">
       <summary>Does a smaller plan menu mean my plan is going away?</summary>
       <div class="faq__body">
-        <p>Not necessarily. Most plans still renew from one year to the next. But because carriers are trimming their lineups — the average person's Medicare Advantage choices went from 34 in 2025 to 32 in 2026, and stand-alone Part D plans dropped from 474 to 367 — the odds that <em>your</em> plan is one of the ones ending or merging are higher than in years past. The only way to know for sure is to check your specific plan. Our <a href="/medicare-plan-changes">What Changed tool</a> tells you whether yours is renewing, consolidated, shrinking, or terminating.</p>
+        <p>Not necessarily. Most plans still renew from one year to the next. But because carriers are trimming their lineups — the average person's Medicare Advantage choices went from 32 in 2026 to 28 in 2027, and stand-alone Part D plans dropped from 360 to 316 — it is worth finding out whether <em>your</em> plan is one of the ones ending or merging. The only way to know for sure is to check your specific plan. Our <a href="/medicare-plan-changes">What Changed tool</a> tells you whether yours is renewing, consolidated, shrinking, or terminating.</p>
       </div>
     </details>
 
@@ -121,14 +117,14 @@ changefreq: monthly
     <details class="faq">
       <summary>Why did my plan's premium or benefits change if the plan is the same?</summary>
       <div class="faq__body">
-        <p>A plan can keep its name and plan ID while still changing its premium, deductible, drug tiers, or extra benefits like dental and vision. Cost pressures from the Part D redesign and a narrower market push plans to adjust these year to year. That's why we compare the public numbers side by side — so a quiet change to your dental coverage or a drug copay doesn't slip past you.</p>
+        <p>A plan can keep its name and plan ID while still changing its premium, deductible, drug tiers, or extra benefits like dental and vision. Cost pressures from the Part D redesign and a narrower market push plans to adjust these year to year. Our tool compares the premium, drug deductible, yearly limit and star rating. For dental coverage or a drug copay, read the Annual Notice of Change your plan mailed you.</p>
       </div>
     </details>
 
     <details class="faq">
       <summary>Where does BenefitDial get this information?</summary>
       <div class="faq__body">
-        <p>From public government files: the CMS <a href="https://www.cms.gov/" rel="nofollow noopener" target="_blank">Landscape, Crosswalk, and plan benefit files</a> for Medicare plan details. BenefitDial is independent — we're not a broker or agent, we take no commissions, we sell no data, and we never ask for your phone number. To enroll or compare officially, use the <a href="https://www.medicare.gov/plan-compare/" rel="nofollow noopener" target="_blank">Medicare Plan Finder</a> or call 1-800-MEDICARE. See <a href="/how-it-works">how it works</a>.</p>
+        <p>From public government files: the CMS <a href="https://www.cms.gov/" rel="nofollow noopener" target="_blank">Landscape and Crosswalk files</a> for Medicare plan details. The plan counts are KFF's, worked out from the same CMS files. BenefitDial is independent — we're not a broker or agent, we take no commissions, we sell no data, and we never ask for your phone number. To enroll or compare officially, use the <a href="https://www.medicare.gov/plan-compare/" rel="nofollow noopener" target="_blank">Medicare Plan Finder</a> or call 1-800-MEDICARE. See <a href="/how-it-works">how it works</a>.</p>
       </div>
     </details>
   </div>
@@ -167,11 +163,11 @@ changefreq: monthly
   "@context": "https://schema.org",
   "@type": "FAQPage",
   "mainEntity": [
-    { "@type": "Question", "name": "Does a smaller plan menu mean my plan is going away?", "acceptedAnswer": { "@type": "Answer", "text": "Not necessarily. Most plans still renew from one year to the next. But because carriers are trimming their lineups — the average person's Medicare Advantage choices went from 34 in 2025 to 32 in 2026, and stand-alone Part D plans dropped from 474 to 367 — the odds that your plan is one of the ones ending or merging are higher than in years past. The only way to know for sure is to check your specific plan. Our What Changed tool tells you whether yours is renewing, consolidated, shrinking, or terminating." } },
+    { "@type": "Question", "name": "Does a smaller plan menu mean my plan is going away?", "acceptedAnswer": { "@type": "Answer", "text": "Not necessarily. Most plans still renew from one year to the next. But because carriers are trimming their lineups — the average person's Medicare Advantage choices went from 32 in 2026 to 28 in 2027, and stand-alone Part D plans dropped from 360 to 316 — it is worth finding out whether your plan is one of the ones ending or merging. The only way to know for sure is to check your specific plan. Our What Changed tool tells you whether yours is renewing, consolidated, shrinking, or terminating." } },
     { "@type": "Question", "name": "How does the Part D drug cap work?", "acceptedAnswer": { "@type": "Answer", "text": "Starting in 2025, Part D limits what you pay out of pocket for covered prescription drugs in a calendar year. The limit is raised a little each year, so it is not a fixed amount — for {{MEDICARE_FIGURES_YEAR}} it is ${{PART_D_OOP_CAP}} and for {{PLAN_YEAR_NEXT}} it is ${{PART_D_OOP_CAP_NEXT}}. Once your own spending on covered drugs reaches that amount, you pay nothing more for them for the rest of the year, and the old coverage gap (\"doughnut hole\") is gone. The cap covers deductibles, copays, and coinsurance on covered drugs — it doesn't include your monthly premium or drugs your plan doesn't cover." } },
     { "@type": "Question", "name": "What is the CY2027 Final Rule?", "acceptedAnswer": { "@type": "Answer", "text": "It's the set of Medicare rules for 2027 that CMS finalized and published in April 2026. Among other things, it finalized changes to the Manufacturer Discount Program — the program that determines how much drug manufacturers contribute toward prescription costs under the redesigned Part D benefit. You don't need to track the details; what reaches you is that plans adjust their premiums and drug lists to fit the new rules." } },
-    { "@type": "Question", "name": "Why did my plan's premium or benefits change if the plan is the same?", "acceptedAnswer": { "@type": "Answer", "text": "A plan can keep its name and plan ID while still changing its premium, deductible, drug tiers, or extra benefits like dental and vision. Cost pressures from the Part D redesign and a narrower market push plans to adjust these year to year. That's why we compare the public numbers side by side — so a quiet change to your dental coverage or a drug copay doesn't slip past you." } },
-    { "@type": "Question", "name": "Where does BenefitDial get this information?", "acceptedAnswer": { "@type": "Answer", "text": "From public government files: the CMS Landscape, Crosswalk, and plan benefit files for Medicare plan details. BenefitDial is independent — we're not a broker or agent, we take no commissions, we sell no data, and we never ask for your phone number. To enroll or compare officially, use the Medicare Plan Finder or call 1-800-MEDICARE. See how it works." } }
+    { "@type": "Question", "name": "Why did my plan's premium or benefits change if the plan is the same?", "acceptedAnswer": { "@type": "Answer", "text": "A plan can keep its name and plan ID while still changing its premium, deductible, drug tiers, or extra benefits like dental and vision. Cost pressures from the Part D redesign and a narrower market push plans to adjust these year to year. Our tool compares the premium, drug deductible, yearly limit and star rating. For dental coverage or a drug copay, read the Annual Notice of Change your plan mailed you." } },
+    { "@type": "Question", "name": "Where does BenefitDial get this information?", "acceptedAnswer": { "@type": "Answer", "text": "From public government files: the CMS Landscape and Crosswalk files for Medicare plan details. The plan counts are KFF's, worked out from the same CMS files. BenefitDial is independent — we're not a broker or agent, we take no commissions, we sell no data, and we never ask for your phone number. To enroll or compare officially, use the Medicare Plan Finder or call 1-800-MEDICARE. See how it works." } }
   ]
 }
 </script>

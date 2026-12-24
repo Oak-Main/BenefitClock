@@ -1,10 +1,11 @@
 # Cloudflare Pages headers — security + caching.
 /*
-  # Content-Security-Policy: the only third-party script is the GA4 tag loader (googletagmanager.com) (the ad
-  # loader in layout.html is commented out). 'unsafe-inline' in style-src covers
+  # Content-Security-Policy: the only third-party script is Cloudflare Web Analytics, which
+  # Cloudflare adds to each page as it is served (it is not in this repository). It reports to
+  # /cdn-cgi/rum on this domain, so connect-src needs no other host. 'unsafe-inline' in style-src covers
   # the inline style="" attributes; data: in img-src covers the CSS select arrow.
   # When an ad network is enabled, add its hosts to script-src/frame-src/connect-src.
-  Content-Security-Policy: default-src 'self'; base-uri 'none'; object-src 'none'; frame-ancestors 'none'; script-src 'self' https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com; form-action 'self'
+  Content-Security-Policy: default-src 'self'; base-uri 'none'; object-src 'none'; frame-ancestors 'none'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; form-action 'self'
   X-Content-Type-Options: nosniff
   X-Frame-Options: DENY
   Referrer-Policy: strict-origin-when-cross-origin

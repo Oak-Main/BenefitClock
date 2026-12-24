@@ -112,11 +112,11 @@
       "whatItPowers": "The next-year half of the 'What Changed' comparison: 2,137 county-scoped CY2027 plan rows.",
       "showsOn": ["/medicare-plan-changes", "/guides/what-changed-medicare-2027"],
       "knownNewerRelease": {
-        "releaseLabel": "CY2027 Landscape (202611) (ZIP)",
-        "url": "https://www.cms.gov/files/zip/cy2027-landscape-202611.zip",
-        "published": "2026-11-03",
-        "checkedOn": "2026-12-04",
-        "status": "OPEN - not applied. The site is pinned to 'CY2027 Landscape (202610) (ZIP)' (downloaded 2026-10-29). CMS has since published a month-stamped revision of the same contract year; the archive is 12,580,399 bytes with HTTP Last-Modified 2026-11-03, checked 2026-12-04. Taking it is a data change (re-download, re-normalise, re-commit) and was out of scope for the inventory lane, so no figure was changed. The age gate below does NOT catch in-season revisions: it measures age against the annual contract-year release, which is the interval the source is evidenced to publish on."
+        "releaseLabel": "CY2027 Landscape (202612) (ZIP)",
+        "url": "https://www.cms.gov/files/zip/cy2027-landscape-202612.zip",
+        "published": "2026-12-15",
+        "checkedOn": "2026-12-24",
+        "status": "OPEN - not applied. The site is pinned to 'CY2027 Landscape (202610) (ZIP)' (downloaded 2026-10-29). CMS now lists (202612) as its only CY2027 download, on a page last modified 2026-12-15 (used as the published date; the archive's own date was not read), checked 2026-12-24. The owner approved taking it on 2026-12-24; the build machine cannot download from www.cms.gov, so it waits for the archive to be supplied. The page shows which file month it uses. The age gate below does NOT catch in-season revisions: it measures age against the annual contract-year release."
       },
       "source": {
         "name": "CMS - Medicare Advantage / Part D Landscape Source File (one per contract year, plus month-stamped in-season revisions)",

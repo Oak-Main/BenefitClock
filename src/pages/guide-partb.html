@@ -23,8 +23,6 @@ changefreq: monthly
   </div>
 </section>
 
-{{> ad-leaderboard }}
-
 <section class="section" style="padding-top:1.75rem;">
   <div class="wrap prose">
     <h2>Why the two are linked</h2>
@@ -87,8 +85,6 @@ changefreq: monthly
     </div>
     <p class="muted" style="font-size:0.95rem;">Every dollar figure above is round and made up, purely to show how the subtraction works. The 3% raise and the $180 and $195 Part B amounts are <strong>not</strong> official. The real standard Part B premium for {{MEDICARE_FIGURES_YEAR}} is <strong>${{PART_B_PREMIUM}}</strong> a month, CMS resets it each fall, and {{#projected}}the {{COLA_PROJECTED}}% {{COLA_PROJECTED_YEAR}} COLA stays an early estimate until the Social Security Administration announces the official number, expected {{COLA_ANNOUNCE_DATE_LONG}}.{{/projected}}{{#official}}the {{CYCLE_YEAR}} COLA of {{CYCLE_COLA}}% is official, announced by the Social Security Administration on {{CYCLE_ANNOUNCE_DATE_LONG}}.{{/official}}</p>
     <p>Notice the two figures the example produces. The <strong>gross raise</strong> was $60 a month. But because Part B also went up — from $180 to $195 in this example — the <strong>raise you keep</strong> was only $45. The $15 Part B increase quietly clawed back part of the raise. Your benefit still rose by the full 3%; your <em>deposit</em> rose by less. That gap is the entire point of this page.</p>
-
-    {{> ad-inline }}
 
     <h2>The hold-harmless provision</h2>
     <p>There's an important protection built into the law, and it has a slightly stuffy name: the <strong>hold-harmless provision</strong>. In plain terms, it means that for most people, the dollar increase in the Part B premium can't be larger than the dollar increase in their Social Security benefit. Put simply: <strong>your net Social Security deposit shouldn't go down from one year to the next just because Part B went up.</strong></p>

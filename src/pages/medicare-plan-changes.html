@@ -1,6 +1,6 @@
 <!--
 title: What Changed in My Medicare Plan for {{PLAN_YEAR_NEXT}}? | BenefitDial
-description: See exactly what changed in your Medicare Advantage or Part D plan from {{PLAN_YEAR_CURRENT}} to {{PLAN_YEAR_NEXT}} — premium, deductible, max out-of-pocket, star rating, and benefits.
+description: See exactly what changed in your Medicare Advantage plan from {{PLAN_YEAR_CURRENT}} to {{PLAN_YEAR_NEXT}}: premium, drug deductible, yearly spending limit, plan type and star rating.
 slug: medicare-plan-changes
 nav: medicare
 scripts: plan-diff.js
@@ -8,23 +8,19 @@ ogtype: website
 priority: 1.0
 changefreq: weekly
 -->
-<section class="section" style="padding-bottom:1.5rem;">
+<section class="section tool-header">
   <div class="wrap">
-    <p class="eyebrow">Medicare · Annual Enrollment</p>
     <h1>What changed in <span style="color:var(--bc-teal-600)">your</span> Medicare plan for <span data-year-next>{{PLAN_YEAR_NEXT}}</span>?</h1>
-    <p class="lead prose">Pick your state, county, and current plan. We'll show you — instantly and side by side — how your premium, deductible, maximum out-of-pocket, star rating, and extra benefits changed for <span data-year-next>{{PLAN_YEAR_NEXT}}</span>. No forms. No phone number. No one calls you.</p>
+    <p class="lead prose">Pick your plan to see its <span data-year-next>{{PLAN_YEAR_NEXT}}</span> costs. For Medicare Advantage in {{PLAN_COUNTY_COUNT}} counties in {{PLAN_STATE_COUNT}} states.</p>
     {{> last-updated}}
   </div>
 </section>
 
-{{> ad-leaderboard }}
-
-<section class="section" style="padding-top:1.75rem;">
+<section class="section tool-section">
   <div class="wrap">
     <div class="tool">
       <div class="tool__head">
-        <h2>The "What Changed" plan checker</h2>
-        <p class="muted" style="margin:0.35rem 0 0;">Your plan ID (like <code>H1234-001</code>) is on your member card and on the Annual Notice of Change (ANOC) your plan mailed you.</p>
+        <h2>Plan checker</h2>
       </div>
       <div class="tool__body">
         <!-- Sample-data warning. The build keeps this block only when ANY part
@@ -42,14 +38,6 @@ changefreq: weekly
           <p style="margin:0;"><strong>Do not use these numbers to make a decision about your coverage.</strong> For your real plan, use the official <a href="https://www.medicare.gov/plan-compare/" rel="nofollow noopener" target="_blank">Medicare Plan Finder</a> or call 1‑800‑MEDICARE (TTY 1‑877‑486‑2048).</p>
         </div>{{/sample}}
 
-        <!-- Page-local provenance line: it must be able to say "sample" while the
-             dataset is sample, which the shared provenance-strip partial cannot. -->
-        <p class="datasource" id="pd-provenance" data-verified="{{DATA_UPDATED}}">
-          {{#sample}}<span class="badge badge--warn">Sample data — not real plan figures</span>
-          <span class="badge badge--neutral">Built to match the CMS Landscape &amp; Crosswalk layout</span>{{/sample}}{{#real}}<span class="badge badge--info">Source: CMS Landscape &amp; Crosswalk files</span>
-          <span class="badge badge--neutral">Public CMS plan data</span>{{/real}}
-        </p>
-
         <form id="plandiff-form" novalidate>
           <div class="field-row field-row--2">
             <div class="field">
@@ -57,7 +45,7 @@ changefreq: weekly
               <select class="input" id="f-state" name="state" disabled>
                 <option value="">Loading the plan list…</option>
               </select>
-              <span class="hint" id="pd-coverage">This checker covers a limited list of counties. If yours is not listed, use the official <a href="https://www.medicare.gov/plan-compare/" rel="nofollow noopener" target="_blank">Medicare Plan Finder</a> or call 1‑800‑MEDICARE.</span>
+              <span class="hint" id="pd-coverage">Right now this checker covers {{PLAN_COUNTY_COUNT}} counties in {{PLAN_STATE_COUNT}} states: {{PLAN_STATE_LIST}}. If yours is not listed, use the official <a href="https://www.medicare.gov/plan-compare/" rel="nofollow noopener" target="_blank">Medicare Plan Finder</a> or call 1‑800‑MEDICARE.</span>
             </div>
             <div class="field">
               <label for="f-county">2. Your county</label>
@@ -78,7 +66,7 @@ changefreq: weekly
           <div class="field">
             <label for="f-planid">Know your plan ID? <span class="muted">(optional shortcut)</span></label>
             <input class="input" id="f-planid" name="planid" type="text" inputmode="text" placeholder="e.g. H1234-001" autocomplete="off" style="max-width:22rem;">
-            <span class="hint">Type it and we'll jump straight to your plan in the list above.</span>
+            <span class="hint">It looks like <code>H1234-001</code>, and it's on your member card and the Annual Notice of Change your plan mailed you.</span>
           </div>
 
           <p class="muted" id="plandiff-status" role="status" aria-live="polite" style="min-height:1.2em;"></p>
@@ -87,7 +75,7 @@ changefreq: weekly
         <!-- Empty state -->
         <div class="callout callout--info" id="plandiff-empty">
           <p class="callout__title">Your side-by-side comparison will appear here</p>
-          <p style="margin:0;">Choose your plan above to see what's different for <span data-year-next>{{PLAN_YEAR_NEXT}}</span>. We compare only the public numbers CMS publishes — we never ask who you are.</p>
+          <p style="margin:0;">Choose your plan above to see what's different for <span data-year-next>{{PLAN_YEAR_NEXT}}</span>. We compare the premium, drug deductible, yearly spending limit, plan type and star rating. We never ask who you are.</p>
         </div>
 
         <!-- Error state -->
@@ -123,7 +111,7 @@ changefreq: weekly
                  a table cell this text ran off the side of a phone screen. -->
             <p id="pd-nocompare" hidden></p>
             <div class="table-scroll" id="pd-table">
-              <table class="data">
+              <table class="data data--stack">
                 <caption class="visually-hidden">Year-over-year plan comparison</caption>
                 <thead>
                   <tr>
@@ -136,11 +124,19 @@ changefreq: weekly
                 <tbody id="pd-tbody"></tbody>
               </table>
             </div>
+            <p id="pd-not-shown" style="margin:1.1rem 0 0;"><strong>We can't show dental, vision or hearing changes.</strong> The CMS file we use doesn't include them, so check your plan's Annual Notice of Change.</p>
             <ul id="pd-notes" style="margin:1.1rem 0 0;padding-left:1.2rem;" hidden></ul>
             <p style="margin:1.1rem 0 0;"><button class="btn btn--ghost" id="pd-print" type="button"><svg class="icon" aria-hidden="true" focusable="false"><use href="#ic-doc-gov" xlink:href="#ic-doc-gov"/></svg> Print or save these numbers</button></p>
-            <p class="muted" style="margin:1rem 0 0;font-size:0.95rem;">Red means the change costs you more or drops a benefit; green means it's in your favor. A change shown in plain dark text — such as a switch from PPO to HMO — is neither, but it still matters: read it. Always confirm on the official <a href="https://www.medicare.gov/plan-compare/" rel="nofollow noopener" target="_blank">Medicare Plan Finder</a> before enrolling.</p>
+            <p class="muted" style="margin:1rem 0 0;font-size:0.95rem;">Red means the change costs you more or the star rating fell; green means it's in your favor. A change shown in plain dark text — such as a switch from PPO to HMO — is neither, but it still matters: read it. Always confirm on the official <a href="https://www.medicare.gov/plan-compare/" rel="nofollow noopener" target="_blank">Medicare Plan Finder</a> before enrolling.</p>
           </div>
         </div>
+        <!-- Page-local provenance line: it must be able to say "sample" while the
+             dataset is sample, which the shared provenance-strip partial cannot. -->
+        <p class="datasource" id="pd-provenance" data-verified="{{DATA_UPDATED}}">
+          {{#sample}}<span class="badge badge--warn">Sample data — not real plan figures</span>
+          <span class="badge badge--neutral">Built to match the CMS Landscape &amp; Crosswalk layout</span>{{/sample}}{{#real}}<span class="badge badge--info">Source: CMS Landscape &amp; Crosswalk files</span>
+          <span class="badge badge--neutral">{{PLAN_NEXT_RELEASE}}</span>{{/real}}
+        </p>
         <p class="visually-hidden" id="pd-live" aria-live="polite"></p>
       </div>
     </div>
@@ -155,7 +151,7 @@ changefreq: weekly
       <a class="card card--link" href="/guides/what-changed-medicare-2027">
         <div class="card__icon" aria-hidden="true"><svg class="icon" focusable="false"><use href="#ic-doc-gov" xlink:href="#ic-doc-gov"/></svg></div>
         <h3>What changed across Medicare for {{PLAN_YEAR_NEXT}}</h3>
-        <p class="muted">Fewer plans, formulary shifts, and the new Part D out-of-pocket cap — the big picture in plain language.</p>
+        <p class="muted">Fewer plans, changing drug lists and the higher yearly drug spending limit, in plain language.</p>
         <span class="badge badge--info">Read the guide →</span>
       </a>
     </div>
@@ -166,7 +162,7 @@ changefreq: weekly
   <div class="wrap prose">
     <p class="eyebrow">The big picture</p>
     <h2>Why checking matters: the menu is shrinking</h2>
-    <p>Plans aren't just changing their prices — there are fewer of them. For <span data-year-current>{{PLAN_YEAR_CURRENT}}</span>, the average beneficiary can choose from about <strong>32</strong> Medicare Advantage prescription-drug plans, down from 34 a year earlier. Stand-alone Part D drug plans fell even more sharply. When plans consolidate or leave, "doing nothing" can quietly move you onto different coverage — which is exactly why a year-over-year check is worth 60 seconds.</p>
+    <p>Plans aren't just changing their prices. There are fewer of them. For 2027, the average person can choose from <strong>28</strong> Medicare Advantage plans with drug coverage, down from 32 in 2026. Stand-alone Part D drug plans fell from 360 to 316. When a plan merges or leaves, doing nothing can move you onto different coverage, so a quick check is worth it. {{PLAN_COUNT_SOURCE}}</p>
     <div class="grid grid--2">
       <div>{{CHART_PLANS_MAPD}}</div>
       <div>{{CHART_PLANS_PDP}}</div>
@@ -177,16 +173,14 @@ changefreq: weekly
 <section class="section section--wash">
   <div class="wrap prose">
     <h2>How to read your result</h2>
-    <p>Every fall, CMS publishes the <strong>Landscape</strong> and <strong>Crosswalk</strong> files that spell out what happens to every Medicare Advantage and Part D plan. We turn those public files into a plain-English comparison. Your plan will fall into one of these categories:</p>
+    <p>Every fall, CMS publishes the <strong>Landscape</strong> and <strong>Crosswalk</strong> files that spell out what happens to every Medicare Advantage and Part D plan. We turn the Medicare Advantage part of those files into a plain-English comparison. Your plan will fall into one of these categories:</p>
     <ul>
-      <li><strong><span class="badge badge--good">Renewing</span></strong> — your plan continues, but the premium, deductible, or benefits may have moved. Check the table.</li>
+      <li><strong><span class="badge badge--good">Renewing</span></strong> — your plan continues, but the premium, deductible or yearly limit may have moved. Check the table, and check your plan's notice for benefits.</li>
       <li><strong><span class="badge badge--warn">Consolidated</span></strong> — CMS is merging your plan into a successor plan. Your coverage maps to the new plan ID shown.</li>
       <li><strong><span class="badge badge--warn">Service-area reduction</span></strong> — the plan is shrinking where it's offered. We check your county and tell you whether the {{PLAN_YEAR_NEXT}} file still lists it. If your county is being dropped, Medicare treats that as a nonrenewal for you, so the Special Enrollment Period described under Terminating applies.</li>
       <li><strong><span class="badge badge--warn">More than one possible plan</span></strong> — CMS lists several plans that could follow yours in your county. Your plan's letter names the one that is yours, so we ask you to choose it rather than guess.</li>
       <li><strong><span class="badge badge--bad">Terminating</span></strong> — the plan won't be offered next year. {{AEP_NONRENEWAL_NEXT_STEP}} You'll be enrolled in Original Medicare if you don't join another Medicare Advantage Plan before your current plan ends. See Medicare's official <a href="https://www.medicare.gov/basics/get-started-with-medicare/get-more-coverage/joining-a-plan/special-enrollment-periods" rel="nofollow noopener" target="_blank">Special Enrollment Periods</a> page.</li>
     </ul>
-
-    {{> ad-inline }}
 
     <h2>Frequently asked questions</h2>
 
@@ -217,7 +211,7 @@ changefreq: weekly
         <p>CMS releases the <span data-year-next>{{PLAN_YEAR_NEXT}}</span> Landscape and Crosswalk files in late September or early October. Until the official files are published, this tool runs on a structurally identical sample dataset so you can see exactly how the comparison works. The moment CMS posts the real files, we load them and the numbers become live. See <a href="/how-it-works">How it works</a>.</p>
       </div>{{/sample}}{{#real}}<summary>Where do the {{PLAN_YEAR_NEXT}} numbers come from?</summary>
       <div class="faq__body">
-        <p>From CMS's {{PLAN_YEAR_NEXT}} Landscape and Plan Crosswalk files, published in October {{AEP_SEASON_YEAR}}. The Landscape file gives each plan's premium, drug deductible, out-of-pocket limit and star rating by county; the Crosswalk file says whether your plan renews, merges into another plan, changes its service area or ends. The tool covers Medicare Advantage plans in the counties you can pick in the tool. See <a href="/how-it-works">How it works</a>.</p>
+        <p>From CMS's {{PLAN_YEAR_NEXT}} Landscape and Plan Crosswalk files. The plan figures come from the release CMS labels {{PLAN_NEXT_RELEASE}}. The Landscape file gives each plan's premium, drug deductible, out-of-pocket limit and star rating by county; the Crosswalk file says whether your plan renews, merges into another plan, changes its service area or ends. Neither file lists dental, vision or hearing benefits. The tool covers Medicare Advantage plans in the counties you can pick in the tool. See <a href="/how-it-works">How it works</a>.</p>
       </div>{{/real}}
     </details>
   </div>
@@ -231,7 +225,7 @@ changefreq: weekly
   "applicationCategory": "HealthApplication",
   "operatingSystem": "Any (web browser)",
   "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
-  "description": "Compare your Medicare Advantage or Part D plan year over year — premium, deductible, MOOP, star rating, and benefits.",
+  "description": "Compare your Medicare Advantage plan year over year: premium, drug deductible, yearly spending limit, plan type and star rating.",
   "url": "{{SITE_URL}}/medicare-plan-changes"
 }
 </script>
@@ -243,7 +237,7 @@ changefreq: weekly
     { "@type": "Question", "name": "Where do I find my plan ID?", "acceptedAnswer": { "@type": "Answer", "text": "It's on your plan member ID card and on the Annual Notice of Change (ANOC) your plan mails every September. It looks like H1234-001 (or S/R followed by four digits for some plans). You can also just pick your plan by name from the dropdown." } },
     { "@type": "Question", "name": "Is this the official government tool?", "acceptedAnswer": { "@type": "Answer", "text": "No — and we say so proudly. BenefitDial is an independent utility. We use the same public CMS data the government publishes, but we're not affiliated with Medicare or CMS. For enrollment, always use the official Medicare Plan Finder or call 1-800-MEDICARE." } },
     { "@type": "Question", "name": "Will you ask for my phone number or sell my information?", "acceptedAnswer": { "@type": "Answer", "text": "Never. This tool doesn't collect your name, phone number, or email — there's no form to fill in and nothing is sent to a call center. That's the whole point of BenefitDial. Read our privacy pledge." } },
-    {{#sample}}{ "@type": "Question", "name": "Why don't I see {{PLAN_YEAR_NEXT}} numbers yet?", "acceptedAnswer": { "@type": "Answer", "text": "CMS releases the {{PLAN_YEAR_NEXT}} Landscape and Crosswalk files in late September or early October. Until the official files are published, this tool runs on a structurally identical sample dataset so you can see exactly how the comparison works. The moment CMS posts the real files, we load them and the numbers become live. See How it works." } }{{/sample}}{{#real}}{ "@type": "Question", "name": "Where do the {{PLAN_YEAR_NEXT}} numbers come from?", "acceptedAnswer": { "@type": "Answer", "text": "From CMS's {{PLAN_YEAR_NEXT}} Landscape and Plan Crosswalk files, published in October {{AEP_SEASON_YEAR}}. The Landscape file gives each plan's premium, drug deductible, out-of-pocket limit and star rating by county; the Crosswalk file says whether your plan renews, merges into another plan, changes its service area or ends. The tool covers Medicare Advantage plans in the counties you can pick in the tool. See How it works." } }{{/real}}
+    {{#sample}}{ "@type": "Question", "name": "Why don't I see {{PLAN_YEAR_NEXT}} numbers yet?", "acceptedAnswer": { "@type": "Answer", "text": "CMS releases the {{PLAN_YEAR_NEXT}} Landscape and Crosswalk files in late September or early October. Until the official files are published, this tool runs on a structurally identical sample dataset so you can see exactly how the comparison works. The moment CMS posts the real files, we load them and the numbers become live. See How it works." } }{{/sample}}{{#real}}{ "@type": "Question", "name": "Where do the {{PLAN_YEAR_NEXT}} numbers come from?", "acceptedAnswer": { "@type": "Answer", "text": "From CMS's {{PLAN_YEAR_NEXT}} Landscape and Plan Crosswalk files. The plan figures come from the release CMS labels {{PLAN_NEXT_RELEASE}}. The Landscape file gives each plan's premium, drug deductible, out-of-pocket limit and star rating by county; the Crosswalk file says whether your plan renews, merges into another plan, changes its service area or ends. Neither file lists dental, vision or hearing benefits. The tool covers Medicare Advantage plans in the counties you can pick in the tool. See How it works." } }{{/real}}
   ]
 }
 </script>
@@ -253,7 +247,7 @@ changefreq: weekly
   "@type": "Article",
   "headline": "What changed in your Medicare plan for {{PLAN_YEAR_NEXT}}?",
   "name": "What changed in your Medicare plan for {{PLAN_YEAR_NEXT}}?",
-  "description": "See exactly what changed in your Medicare Advantage or Part D plan from {{PLAN_YEAR_CURRENT}} to {{PLAN_YEAR_NEXT}} — premium, deductible, max out-of-pocket, star rating, and benefits.",
+  "description": "See exactly what changed in your Medicare Advantage plan from {{PLAN_YEAR_CURRENT}} to {{PLAN_YEAR_NEXT}}: premium, drug deductible, yearly spending limit, plan type and star rating.",
   "inLanguage": "en-US",
   "isAccessibleForFree": true,
   "datePublished": "{{PAGE_PUBLISHED}}",

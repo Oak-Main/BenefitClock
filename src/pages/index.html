@@ -1,6 +1,6 @@
 <!--
 title: BenefitDial — 2027 Social Security COLA & Medicare Plan Hub
-description: Calculate your official {{CYCLE_YEAR}} Social Security COLA ({{CYCLE_COLA}}%) after the ${{PART_B_PREMIUM_NEXT}} Medicare Part B premium and compare {{PLAN_YEAR_NEXT}} Medicare plans with no phone calls.
+description: Calculate your official {{CYCLE_YEAR}} Social Security COLA ({{CYCLE_COLA}}%) after the ${{PART_B_PREMIUM_NEXT}} Medicare Part B premium and compare {{PLAN_YEAR_NEXT}} Medicare Advantage plans with no phone calls.
 slug: index
 nav: home
 ogtype: website
@@ -13,24 +13,22 @@ changefreq: weekly
     <div class="wrap hero__inner">
       <div class="hero__grid">
         <div class="hero__copy">
-          <div class="eyebrow">2027 Social Security &amp; Medicare Numbers — Verified, Zero Sales Calls</div>
           <h1>Your 2027 raise and your Medicare plan — side by side.</h1>
-          <p class="aeo-meta">Last updated: <time datetime="{{PAGE_MODIFIED}}">{{PAGE_MODIFIED}}</time> · Official 2027 SSA COLA ({{CYCLE_COLA}}%), CMS Part B (${{PART_B_PREMIUM_NEXT}}/mo), and MA OEP schedule reconciled.</p>
-          <p class="lead aeo-bluf">BenefitDial calculates your net 2027 Social Security deposit after the official <strong>{{CYCLE_COLA}}% COLA</strong> and official <strong>${{PART_B_PREMIUM_NEXT}}/month</strong> CMS Medicare Part B premium, and compares year-over-year Medicare Advantage plan changes in your browser with zero phone calls or personal data collection. Fall AEP is closed; Medicare Advantage Open Enrollment runs <strong>{{AEP_MA_OEP_RANGE_LONG}}</strong>.</p>
-          <div class="hero__cta">
-            <a class="btn btn--primary btn--lg" href="/cola-calculator">Calculate my 2027 net COLA <svg class="icon" aria-hidden="true" focusable="false"><use href="#ic-arrow-right" xlink:href="#ic-arrow-right"/></svg></a>
-            <a class="btn btn--onteal btn--lg" href="/medicare-plan-changes">See what changed in my plan</a>
+          <p class="lead aeo-bluf">See what your {{CYCLE_YEAR}} Social Security deposit will be after Medicare, and what changed in your Medicare Advantage plan.</p>
+          <div class="grid grid--2 hero__choices">
+            <a class="card card--link" href="/cola-calculator">
+              <h2>What will my check be?</h2>
+              <p class="muted">Apply the {{CYCLE_COLA}}% raise and take out Part B.</p>
+              <span class="btn btn--primary">See my raise</span>
+            </a>
+            <a class="card card--link" href="/medicare-plan-changes">
+              <h2>What happens to my plan?</h2>
+              <p class="muted">Compare your {{PLAN_YEAR_CURRENT}} and {{PLAN_YEAR_NEXT}} costs. {{PLAN_COUNTY_COUNT}} counties in {{PLAN_STATE_COUNT}} states.</p>
+              <span class="btn btn--primary">Check my plan</span>
+            </a>
           </div>
-          <div class="cta-reassure"><svg class="icon" aria-hidden="true" focusable="false"><use href="#ic-shield-lock" xlink:href="#ic-shield-lock"/></svg> No sign-up. No phone number. Runs 100% in your browser.</div>
-          <aside class="aeo-key-facts" aria-label="Key facts">
-            <div class="aeo-key-facts__title">Verified 2027 Headline Figures</div>
-            <ul>
-              <li><strong>Official 2027 COLA:</strong> {{CYCLE_COLA}}% effective January 2027 (+$72.00 gross / +$65.50 net on a $2,000 check) — <a href="https://www.ssa.gov/cola/" rel="nofollow noopener" target="_blank">SSA.gov</a>.</li>
-              <li><strong>Official 2027 Part B &amp; IRMAA:</strong> ${{PART_B_PREMIUM_NEXT}}/mo standard (+$6.50), 6 IRMAA tiers up to $711.80/mo, ${{PART_B_DEDUCTIBLE_NEXT}} deductible — <a href="https://www.cms.gov/newsroom/fact-sheets/2027-medicare-parts-b-premiums-deductibles" rel="nofollow noopener" target="_blank">CMS Fact Sheet</a>.</li>
-              <li><strong>Official 2027 Part A &amp; Part D:</strong> $1,776 Part A hospital deductible and ${{PART_D_OOP_CAP_NEXT}} Part D drug cap — <a href="https://www.medicare.gov/health-drug-plans/part-d/basics/costs" rel="nofollow noopener" target="_blank">Medicare.gov</a>.</li>
-              <li><strong>Enrollment status:</strong> Fall AEP ({{AEP_WINDOW_RANGE_LONG}}) is <strong>Closed</strong>; MA OEP runs {{AEP_MA_OEP_RANGE_LONG}} — <a href="https://www.medicare.gov/basics/get-started-with-medicare/get-more-coverage/joining-a-plan" rel="nofollow noopener" target="_blank">Medicare.gov</a>.</li>
-            </ul>
-          </aside>
+          <div class="cta-reassure"><svg class="icon" aria-hidden="true" focusable="false"><use href="#ic-shield-lock" xlink:href="#ic-shield-lock"/></svg> No sign-up and no phone number. What you type stays in your browser.</div>
+          <p class="aeo-meta" style="margin-top:0.75rem;">Last updated: <time datetime="{{PAGE_MODIFIED}}">{{PAGE_MODIFIED_LONG}}</time></p>
         </div>
         <div class="hero__art">
           {{> hero-art }}
@@ -39,31 +37,26 @@ changefreq: weekly
     </div>
   </header>
 
-  <section id="free-tools" class="section">
+  <section id="official-2027-figures" class="section">
     <div class="wrap">
-      <h2>Free 2027 Social Security and Medicare planning tools</h2>
-      <p class="prose">BenefitDial provides two browser-based calculators and a verified 2027 IRMAA reference guide built directly from official Social Security Administration, Bureau of Labor Statistics, and Centers for Medicare &amp; Medicaid Services files. Every calculation executes locally on your device without logins, phone numbers, or lead-generation forms.</p>
-      <div class="grid grid--2" style="margin-top:1.5rem;">
-        <a class="card card--link" href="/cola-calculator">
-          <div class="card__icon" aria-hidden="true"><svg class="icon" focusable="false"><use href="#ic-coins-up" xlink:href="#ic-coins-up"/></svg></div>
-          <h3>What's my real 2027 Social Security raise?</h3>
-          <p class="muted">Apply the official {{CYCLE_COLA}}% COLA, choose your 6-tier 2027 IRMAA bracket (${{PART_B_PREMIUM_NEXT}}–$711.80), and see your exact monthly and annual net deposit increase.</p>
-          <span class="badge badge--info">Open the COLA calculator →</span>
-        </a>
-        <a class="card card--link" href="/medicare-plan-changes">
-          <div class="card__icon" aria-hidden="true"><svg class="icon" focusable="false"><use href="#ic-magnifier-diff" xlink:href="#ic-magnifier-diff"/></svg></div>
-          <h3>What changed in my Medicare plan?</h3>
-          <p class="muted">Pick your plan and instantly see how your premium, deductible, max out-of-pocket, star rating, and benefits moved from {{PLAN_YEAR_CURRENT}} to {{PLAN_YEAR_NEXT}}. No login, no form.</p>
-          <span class="badge badge--info">Open the What&nbsp;Changed tool →</span>
-        </a>
+      <div class="prose">
+        <h2>The official {{CYCLE_YEAR}} numbers</h2>
+        <p>Social Security benefits rise {{CYCLE_COLA}}% in January {{CYCLE_YEAR}}, and the standard Medicare Part B premium rises to ${{PART_B_PREMIUM_NEXT}} a month. On a $2,000 benefit, that adds $65 a month to the deposit after Part B. People with higher incomes pay more for Part B, through a surcharge called IRMAA.</p>
       </div>
+      <aside class="aeo-key-facts" aria-label="Key facts">
+        <div class="aeo-key-facts__title">Official 2027 figures</div>
+        <ul>
+          <li><strong>Official 2027 COLA:</strong> {{CYCLE_COLA}}% effective January 2027 (on a $2,000 benefit, $72 more before Part B and $65 more in the deposit) — <a href="https://www.ssa.gov/cola/" rel="nofollow noopener" target="_blank">SSA.gov</a>.</li>
+          <li><strong>Official 2027 Part B:</strong> ${{PART_B_PREMIUM_NEXT}} a month for most people (up $6.50), up to $711.80 for higher incomes, ${{PART_B_DEDUCTIBLE_NEXT}} deductible — <a href="https://www.cms.gov/newsroom/fact-sheets/2027-medicare-parts-b-premiums-deductibles" rel="nofollow noopener" target="_blank">CMS Fact Sheet</a>.</li>
+          <li><strong>Official 2027 Part A &amp; Part D:</strong> $1,776 Part A hospital deductible and ${{PART_D_OOP_CAP_NEXT}} yearly limit on covered drug costs — <a href="https://www.medicare.gov/health-drug-plans/part-d/basics/costs" rel="nofollow noopener" target="_blank">Medicare.gov</a>.</li>
+          <li><strong>Enrollment status:</strong> {{AEP_FALL_SUMMARY}} People already in a Medicare Advantage plan can switch once, {{AEP_MA_OEP_RANGE_LONG}} — <a href="https://www.medicare.gov/basics/get-started-with-medicare/get-more-coverage/joining-a-plan" rel="nofollow noopener" target="_blank">Medicare.gov</a>.</li>
+        </ul>
+      </aside>
       <div style="margin-top:1.5rem;">
         {{> provenance-band }}
       </div>
     </div>
   </section>
-
-  {{> ad-leaderboard }}
 
   <section id="public-utility-pledge" class="section section--wash">
     <div class="wrap" data-reveal>
@@ -96,8 +89,8 @@ changefreq: weekly
     <div class="wrap" data-reveal>
       <div class="grid grid--2" style="align-items:center;gap:2.5rem;">
         <div class="prose">
-          <div class="eyebrow">2027 Enrollment Status</div>
-          <h2>Fall AEP is closed; 2027 Medicare Advantage OEP is next.</h2>
+          <div class="eyebrow">2027 enrollment status</div>
+          <h2>Fall enrollment has closed. The January to March switch window is next.</h2>
           <p>The Fall {{AEP_SEASON_YEAR}} Medicare Annual Enrollment Period ({{AEP_WINDOW_RANGE_LONG}}) is now closed, and 2027 plan changes plus the {{CYCLE_COLA}}% COLA take effect {{AEP_COVERAGE_START_LONG}}. Beneficiaries already enrolled in a Medicare Advantage plan have one final switch window during the Medicare Advantage Open Enrollment Period from {{AEP_MA_OEP_RANGE_LONG}}.</p>
           <a class="btn btn--solid" href="/key-dates">See all key dates &amp; deadlines <svg class="icon" aria-hidden="true" focusable="false"><use href="#ic-arrow-right" xlink:href="#ic-arrow-right"/></svg></a>
         </div>
@@ -108,11 +101,11 @@ changefreq: weekly
           </li>
           <li>
             <span class="date">{{AEP_WINDOW_RANGE_LONG}} · Closed</span>
-            {{AEP_FALL_SUMMARY}} Changes made during AEP take effect {{AEP_COVERAGE_START_LONG}}.
+            {{AEP_FALL_SUMMARY}} Changes made in that window take effect {{AEP_COVERAGE_START_LONG}}.
           </li>
           <li>
             <span class="date">{{AEP_MA_OEP_RANGE_LONG}} · Upcoming</span>
-            <strong>Medicare Advantage Open Enrollment Period (MA OEP):</strong> One switch to another MA plan or back to Original Medicare for current MA enrollees.
+            <strong>Medicare Advantage Open Enrollment Period:</strong> if you are already in a Medicare Advantage plan, you can switch once, to another one or back to Original Medicare.
           </li>
         </ul>
       </div>
@@ -123,14 +116,14 @@ changefreq: weekly
     <div class="wrap prose" style="max-width:52rem;" data-reveal>
       <div class="eyebrow">How it works</div>
       <h2>Compare your 2027 net raise and Medicare options in three steps.</h2>
-      <p>Use BenefitDial when you want fast, transparent, zero-PII 2027 benefit and Medicare plan arithmetic before visiting official government portals. Check your net Social Security deposit with 2027 Part B and IRMAA, review your plan's year-over-year CMS changes, and complete any enrollment directly on Medicare.gov or via 1-800-MEDICARE.</p>
+      <p>Use BenefitDial when you want quick {{CYCLE_YEAR}} benefit and plan numbers, without giving your name or phone number, before you visit the official government sites. Check your net Social Security deposit with your 2027 Part B premium, see how your plan's costs changed, and complete any enrollment directly on Medicare.gov or via 1-800-MEDICARE.</p>
       <ol class="steps">
         <li>
           <div class="step">
             <span class="step__num" aria-hidden="true">1</span>
             <div>
               <div class="step__title">Check your 2027 net raise</div>
-              <p>Run the <a href="/cola-calculator">COLA calculator</a> with the official {{CYCLE_COLA}}% COLA and ${{PART_B_PREMIUM_NEXT}} Part B (or 6-tier IRMAA) rate.</p>
+              <p>Run the <a href="/cola-calculator">COLA calculator</a> with the official {{CYCLE_COLA}}% COLA and ${{PART_B_PREMIUM_NEXT}} Part B premium, or your higher-income amount.</p>
             </div>
           </div>
         </li>
@@ -139,7 +132,7 @@ changefreq: weekly
             <span class="step__num" aria-hidden="true">2</span>
             <div>
               <div class="step__title">Review 2027 Medicare plan changes</div>
-              <p>Inspect your plan's CMS premium, deductible, MOOP, and star rating shifts in the <a href="/medicare-plan-changes">What Changed tool</a>.</p>
+              <p>Inspect your plan's CMS premium, drug deductible, yearly spending limit and star rating in the <a href="/medicare-plan-changes">What Changed tool</a>.</p>
             </div>
           </div>
         </li>
@@ -148,14 +141,14 @@ changefreq: weekly
             <span class="step__num" aria-hidden="true">3</span>
             <div>
               <div class="step__title">Act through official channels</div>
-              <p>Use the official <a href="https://www.medicare.gov/plan-compare/" rel="nofollow noopener" target="_blank">Medicare Plan Finder</a> or 1-800-MEDICARE during MA OEP ({{AEP_MA_OEP_RANGE_LONG}}) or a qualifying Special Enrollment Period.</p>
+              <p>Use the official <a href="https://www.medicare.gov/plan-compare/" rel="nofollow noopener" target="_blank">Medicare Plan Finder</a> or 1-800-MEDICARE during the January to March switch window ({{AEP_MA_OEP_RANGE_LONG}}) or a qualifying Special Enrollment Period.</p>
             </div>
           </div>
         </li>
       </ol>
       <div class="hero__cta" style="margin-top:1.75rem;">
         <a class="btn btn--primary btn--lg" href="/cola-calculator">Calculate my 2027 raise</a>
-        <a class="btn btn--ghost btn--lg" href="/guides/2027-medicare-part-b-irmaa-brackets">View 2027 IRMAA brackets</a>
+        <a class="btn btn--ghost btn--lg" href="/guides/2027-medicare-part-b-irmaa-brackets">See the 2027 income tiers</a>
       </div>
     </div>
   </section>
@@ -178,7 +171,7 @@ changefreq: weekly
   "@context": "https://schema.org",
   "@type": "FAQPage",
   "mainEntity": [
-    { "@type": "Question", "name": "What is my net 2027 Social Security COLA increase after the $209.40 Medicare Part B premium?", "acceptedAnswer": { "@type": "Answer", "text": "With the official 3.6% 2027 COLA and the $6.50 increase in standard Medicare Part B (from $202.90 in 2026 to $209.40 in 2027), a $2,000 gross 2026 benefit rises by +$72.00 gross and +$65.50 per month (+$786.00 per year) net." } },
+    { "@type": "Question", "name": "What is my net 2027 Social Security COLA increase after the $209.40 Medicare Part B premium?", "acceptedAnswer": { "@type": "Answer", "text": "With the official 3.6% 2027 COLA and the $6.50 increase in standard Medicare Part B (from $202.90 in 2026 to $209.40 in 2027), a $2,000 benefit in 2026 rises by $72 a month before Part B, and the deposit rises by $65 a month ($780 a year)." } },
     { "@type": "Question", "name": "Is Fall 2026 Medicare Open Enrollment still open?", "acceptedAnswer": { "@type": "Answer", "text": "No. {{AEP_FALL_SUMMARY}} Beneficiaries already enrolled in a Medicare Advantage plan can make one switch during the Medicare Advantage Open Enrollment Period from {{AEP_MA_OEP_RANGE_LONG}}." } }
   ]
 }

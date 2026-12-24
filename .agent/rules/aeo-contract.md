@@ -16,6 +16,7 @@ Every indexable AEO page and guide MUST follow this exact HTML landmark structur
    - Include a visible `Last updated: YYYY-MM-DD` freshness stamp and concise changelog note inside `<header>`.
    - Include a **BLUF (Bottom Line Up Front)** summary paragraph (`class="aeo-bluf"` or first `<p>` in `<header>` / opening summary) written in clear **Subject–Predicate–Object (SPO)** syntax, strictly **<= 100 words** (hard linter ceiling: 110 words).
    - Include a 4-bullet source-linked **Key Facts `<aside>`** (`aria-label="Key facts"` or `class="aeo-key-facts"`) where each bullet states a verifiable fact and links directly to its authoritative primary source URL.
+   - **Tool pages put the tool first.** On `/cola-calculator` and `/medicare-plan-changes`, and on any new calculator page, the `<header>` holds only the `<h1>`, a one or two sentence BLUF and the `Last updated` stamp. The tool's `<section>` comes directly after it, and the longer summary and Key Facts `<aside>` go in a section below the tool. The first field must be visible without scrolling at 390x844 and 1440x900. (Owner decision, December 24, 2026.)
 3. **Chunked Topical Sections (`<section id="permanent-slug">`):**
    - Slice the body into self-contained `<section id="permanent-slug">` blocks with stable, lowercase kebab-case `id` attributes.
    - Each `<section>` MUST be **<= 400 words**.

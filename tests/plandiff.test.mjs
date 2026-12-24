@@ -405,3 +405,13 @@ test("no page or runtime copy says a nonrenewal means losing drug coverage", asy
   for (const f of files) assert.doesNotMatch(readFileSync(f, "utf8"), bad, f);
   for (const s of ["termination", "service-area-reduction"]) assert.doesNotMatch(statusInfo(s).note, bad);
 });
+
+test("a premium change under a dollar shows its cents, never $0", () => {
+  const metric = METRICS.find((m) => m.field === "premium");
+  const d = diffMetric(metric, plan({ premium: 34.6 }), plan({ premium: 34.2 }), { nextYear: 2027 });
+  assert.equal(d.priorText, "$34.60");
+  assert.equal(d.nextText, "$34.20");
+  assert.equal(d.deltaText, "−$0.40");
+  assert.equal(diffMetric(metric, plan({ premium: 30.2 }), plan({ premium: 34.1 }), { nextYear: 2027 }).deltaText, "+$3.90");
+  assert.equal(diffMetric(metric, plan({ premium: 20 }), plan({ premium: 25 }), { nextYear: 2027 }).deltaText, "+$5");
+});

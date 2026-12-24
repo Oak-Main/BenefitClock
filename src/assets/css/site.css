@@ -753,49 +753,6 @@ table.data td.num, table.data th.num { text-align: right; font-variant-numeric: 
 .callout--sample .callout__title { color: var(--bc-warn); }
 .callout__title { font-weight: 800; color: var(--bc-heading); margin-bottom: var(--bc-space-xs); }
 
-/* ----- Ad slots (the honest business model, labelled clearly) ----------- */
-.ad-slot {
-  margin-inline: auto;
-  max-width: var(--bc-maxw);
-  padding-inline: var(--bc-space-xl);
-}
-/* Reserve the REAL IAB creative height, in px, per breakpoint. The old
-   min-height was placeholder-derived (104-181px, matching no IAB unit), so
-   inserting an actual creative moved everything below it — up to 195px of
-   shove and CLS over the 0.1 threshold. Fixed height (not min-height) is the
-   point: the box must not be content-sized, or the placeholder copy sets it. */
-.ad-slot__frame {
-  display: grid;
-  place-items: center;
-  height: 100px;                /* 320x100 large mobile banner */
-  overflow: hidden;
-  border: 1px dashed var(--bc-line);
-  border-radius: var(--bc-radius);
-  background: repeating-linear-gradient(45deg, var(--bc-adstripe-a), var(--bc-adstripe-a) 12px, var(--bc-adstripe-b) 12px, var(--bc-adstripe-b) 24px);
-  color: var(--bc-ink-faint);
-  text-align: center;
-  padding: 8px 12px;
-  /* px, like the box itself: the frame is a fixed px ad rectangle, so its
-     placeholder chrome must fit it at any root font size. It is replaced
-     wholesale by the creative once a network is live. */
-  font-size: 13px;
-  line-height: 1.35;
-}
-.ad-slot--in-article .ad-slot__frame { height: 250px; }   /* 300x250 medium rectangle */
-@media (min-width: 48rem) {
-  .ad-slot__frame { height: 90px; }                        /* 728x90 leaderboard */
-  .ad-slot--in-article .ad-slot__frame { height: 280px; }  /* 336x280 large rectangle */
-}
-.ad-slot__label {
-  text-transform: uppercase;
-  letter-spacing: 0.14em;
-  font-size: 11px;
-  font-weight: 700;
-  color: var(--bc-ink-faint);
-  margin-bottom: 4px;
-}
-.ad-slot--in-article { margin-block: 2.25rem; }
-
 /* ----- Timeline --------------------------------------------------------- */
 .timeline { list-style: none; padding: 0; margin: 0; position: relative; }
 .timeline::before {
@@ -1067,7 +1024,7 @@ details.faq .faq__body > :last-child { margin-bottom: 0; }
    teal grounds have to be flattened, not just left alone. */
 @media print {
   :root { color-scheme: light; }
-  .site-header, .site-footer, .trust-bar, .ad-slot, .hero__cta,
+  .site-header, .site-footer, .trust-bar, .hero__cta, .hero__choices .btn,
   .nav-toggle, .btn, .bc-ripple { display: none !important; }
   body { font-size: 12pt; color: #000; background: #fff; }
   /* Reversed-out surfaces → flat black on white. */
@@ -1207,3 +1164,32 @@ details.faq .faq__body > :last-child { margin-bottom: 0; }
 .section--teal .aeo-key-facts ul,
 .section--teal .aeo-key-facts li { color: #e3f4f4; }
 .section--teal .aeo-key-facts a { color: #a5e3e6; }
+
+/* ----- Tool pages: the first field sits on the first screen --------------
+   The title and one sentence come before the tool; the summary, key facts and
+   sources come after it (AGENTS.md, section 2). */
+.tool-header { padding-block: 1.25rem 0.75rem; }
+.tool-header h1 { font-size: clamp(1.6rem, 1.2rem + 2vw, 2.5rem); margin-bottom: 0.4rem; }
+.tool-header .lead { font-size: var(--bc-fs-l, 1.15rem); margin-bottom: 0.4rem; }
+.tool-header .aeo-meta, .tool-header .muted { margin: 0; }
+.tool-section { padding-top: 0.75rem; }
+.hero__choices { margin-top: 1.5rem; }
+.hero__choices .card { display: flex; flex-direction: column; align-items: flex-start; }
+.hero__choices h2 { font-size: 1.3rem; color: var(--bc-heading); }
+.hero__choices .btn { margin-top: auto; }
+
+/* Plan comparison on a phone: the number columns used to sit off the right
+   edge, so each row becomes a labelled block instead. */
+@media (max-width: 40rem) {
+  .data--stack, .data--stack tbody, .data--stack tr, .data--stack th, .data--stack td { display: block; }
+  .data--stack thead { display: none; }
+  .data--stack tr { padding-block: 0.75rem; border-bottom: 1px solid var(--bc-line); }
+  .data--stack.data tbody th, .data--stack.data td.num { border: 0; padding: 0.2rem 0; white-space: normal; }
+  .data--stack.data td.num { display: flex; justify-content: space-between; gap: 1rem; }
+  .data--stack td::before { content: attr(data-label); color: var(--bc-ink-soft); font-weight: 600; }
+}
+
+/* The three promises stay on one line on a phone. */
+@media (max-width: 30rem) {
+  .trust-bar__inner { gap: 0.4rem 0.9rem; padding-inline: 0.5rem; }
+}
