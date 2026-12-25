@@ -303,6 +303,7 @@ function build() {
   const nonrenewalStep = nonrenewalNextStep(aep, enrollmentToday);
   const fallEnded = enrollmentToday > aep.windowEnd;
   const oepEnded = enrollmentToday > aep.maOepEnd;
+  const oepOpen = !oepEnded && enrollmentToday >= aep.maOepStart;
   /* Shown at the top of the two fall-enrollment guides once the window shuts. */
   const fallClosedNotice = !fallEnded ? "" : `<div class="callout callout--warn">
       <p class="callout__title">Fall Open Enrollment ended ${aep.windowEndLong}</p>
@@ -396,6 +397,9 @@ function build() {
     AEP_WINDOW_RANGE_LONG: requireFigure(aep.windowRangeLong, "AEP_WINDOW_RANGE_LONG", "The current row in src/data/aep.csv needs window_start and window_end."),
     AEP_COVERAGE_START: requireFigure(aep.coverageStartLabel, "AEP_COVERAGE_START", "The current row in src/data/aep.csv needs an ma_oep_start."),
     AEP_COVERAGE_START_LONG: requireFigure(aep.coverageStartLong, "AEP_COVERAGE_START_LONG", "The current row in src/data/aep.csv needs an ma_oep_start."),
+    // The badge on the January window. The daily deploy moves it on with the date.
+    AEP_MA_OEP_STATUS: oepEnded ? "Ended" : oepOpen ? "Open now" : "Upcoming",
+    AEP_MA_OEP_LABEL: oepEnded ? "Last window" : oepOpen ? "Open now" : "Next active window",
     AEP_MA_OEP_RANGE_LONG: requireFigure(aep.maOepRangeLong, "AEP_MA_OEP_RANGE_LONG", "The current row in src/data/aep.csv needs ma_oep_start and ma_oep_end."),
     AEP_NONRENEWAL_SEP_START: requireFigure(aep.nonrenewalSepStartLabel, "AEP_NONRENEWAL_SEP_START", "The current row in src/data/aep.csv needs a nonrenewal_sep_start."),
 
