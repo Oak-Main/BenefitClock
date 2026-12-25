@@ -62,10 +62,10 @@ scripts: open-enrollment.js
         <li class="oeh-date oeh-date--primary">
           <div class="oeh-date__cal"><span class="oeh-date__month">Jan</span><span class="oeh-date__day">1</span></div>
           <div class="oeh-date__body">
-            <div class="oeh-date__label">Next active window</div>
+            <div class="oeh-date__label">{{AEP_MA_OEP_LABEL}}</div>
             <h3>2027 Medicare Advantage Open Enrollment ({{AEP_MA_OEP_RANGE_LONG}})</h3>
             <p>Current Medicare Advantage enrollees may make one change: switch to another MA plan or return to Original Medicare (with optional Part D).</p>
-            <p class="oeh-status oeh-status--confirmed"><span class="oeh-dot" aria-hidden="true"></span>Upcoming &mdash; CMS, <a href="https://www.medicare.gov/basics/get-started-with-medicare/get-more-coverage/joining-a-plan" target="_blank" rel="noopener">medicare.gov</a></p>
+            <p class="oeh-status oeh-status--confirmed"><span class="oeh-dot" aria-hidden="true"></span>{{AEP_MA_OEP_STATUS}} &mdash; CMS, <a href="https://www.medicare.gov/basics/get-started-with-medicare/get-more-coverage/joining-a-plan" target="_blank" rel="noopener">medicare.gov</a></p>
           </div>
         </li>
       </ol>
@@ -77,7 +77,7 @@ scripts: open-enrollment.js
   <section id="ma-oep-what-you-can-change" class="section oeh-canchange" aria-labelledby="oeh-canchange-title">
     <div class="wrap">
       <h2 id="oeh-canchange-title">What you can &mdash; and can&rsquo;t &mdash; change in the January to March window</h2>
-      <p class="lead">Because fall enrollment ({{AEP_WINDOW_RANGE}}) is closed, the upcoming Medicare Advantage Open Enrollment Period ({{AEP_MA_OEP_RANGE_LONG}}) applies strictly to beneficiaries already enrolled in a Medicare Advantage plan and allows one switch. Original Medicare beneficiaries generally need a qualifying Special Enrollment Period until the next autumn AEP, and Medigap guaranteed-issue protections remain separate from both windows.</p>
+      <p class="lead">Because fall enrollment ({{AEP_WINDOW_RANGE}}) is closed, the Medicare Advantage Open Enrollment Period ({{AEP_MA_OEP_RANGE_LONG}}) applies strictly to beneficiaries already enrolled in a Medicare Advantage plan and allows one switch. Original Medicare beneficiaries generally need a qualifying Special Enrollment Period until the next autumn AEP, and Medigap guaranteed-issue protections remain separate from both windows.</p>
       <div class="oeh-canchange__grid">
         <div class="oeh-canchange__col oeh-canchange__col--can">
           <h3><span aria-hidden="true">&#10003;</span> Allowed in the January to March switch window ({{AEP_MA_OEP_RANGE_LONG}})</h3>
