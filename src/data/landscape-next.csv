@@ -1464,7 +1464,7 @@ H5472,004,0,Alignment Health Plan,MAPD,HMO-POS C-SNP,Alignment Health Heart & Di
 H5472,007,0,Alignment Health Plan,MAPD,HMO-POS D-SNP,Alignment Health Duals+ 007 (HMO-POS D-SNP),6.3,700,2900,4.5,1,,,,TX,Bexar,48029
 H5472,011,0,Alignment Health Plan,MAPD,HMO-POS,Alignment Health ONE 011 (HMO-POS),0,700,2800,4.5,1,,,,TX,Bexar,48029
 H5472,012,0,Alignment Health Plan,MAPD,HMO-POS,Alignment Health Smart 012 (HMO-POS),0,700,6450,4.5,1,,,,TX,Bexar,48029
-H5472,013,0,Alignment Health Plan,MAPD,HMO-POS,Alignment Health BRIDGE 013 (HMO-POS),0,700,2800,4.5,1,,,,TX,Bexar,48029
+H5472,013,0,Alignment Health Plan,MAPD,HMO-POS,Alignment Health + Weight Watchers BRIDGE 013 (HMO-POS),0,700,2800,4.5,1,,,,TX,Bexar,48029
 H5496,005,0,"Imperial Health Plan of California, Inc.",MAPD,HMO C-SNP,Imperial Senior Value (HMO C-SNP),0,0,295,4.0,1,,,,CA,Los Angeles,06037
 H5496,005,0,"Imperial Health Plan of California, Inc.",MAPD,HMO C-SNP,Imperial Senior Value (HMO C-SNP),0,0,295,4.0,1,,,,CA,Orange,06059
 H5496,005,0,"Imperial Health Plan of California, Inc.",MAPD,HMO C-SNP,Imperial Senior Value (HMO C-SNP),0,0,295,4.0,1,,,,CA,San Diego,06073
@@ -1728,7 +1728,7 @@ H6697,001,0,Alignment Health Plan,MAPD,HMO,Central Health Harmony 001 (HMO),0,70
 H6697,001,0,Alignment Health Plan,MAPD,HMO,Central Health Harmony 001 (HMO),0,700,498,,1,,,,CA,Orange,06059
 H6697,002,0,Alignment Health Plan,MAPD,HMO C-SNP,Central Health Harmony Plus 002 (HMO C-SNP),7.3,700,9850,,1,,,,CA,Los Angeles,06037
 H6697,002,0,Alignment Health Plan,MAPD,HMO C-SNP,Central Health Harmony Plus 002 (HMO C-SNP),7.3,700,9850,,1,,,,CA,Orange,06059
-H6697,003,0,Alignment Health Plan,MAPD,HMO,Alignment Health BRIDGE 003 (HMO),0,700,499,,1,,,,CA,Los Angeles,06037
+H6697,003,0,Alignment Health Plan,MAPD,HMO,Alignment Health + Weight Watchers BRIDGE 003 (HMO),0,700,499,,1,,,,CA,Los Angeles,06037
 H6697,004,0,Alignment Health Plan,MAPD,HMO,Alignment Health Platinum Preferred 004 (HMO),0,700,999,,1,,,,CA,Orange,06059
 H6697,005,0,Alignment Health Plan,MAPD,HMO,Alignment Health Platinum Preferred+ 005 (HMO),99,700,1499,,1,,,,CA,Orange,06059
 H6723,001,1,Medical Mutual of Ohio,MAPD,HMO-POS,MedMutual Advantage Classic (HMO-POS),0,315,5500,3.5,1,,,,OH,Cuyahoga,39035
@@ -2015,9 +2015,7 @@ H8902,012,0,SCAN Health Plan,MAPD,HMO,SCAN Walmart Health Advantage (HMO),0,450,
 H8902,012,0,SCAN Health Plan,MAPD,HMO,SCAN Walmart Health Advantage (HMO),0,450,3500,,1,,,,TX,Harris,48201
 H8902,013,0,SCAN Health Plan,MAPD,HMO C-SNP,SCAN Walmart Medicare Complete (HMO C-SNP),6.3,700,4400,,1,,,,TX,Bexar,48029
 H8902,013,0,SCAN Health Plan,MAPD,HMO C-SNP,SCAN Walmart Medicare Complete (HMO C-SNP),6.3,700,4400,,1,,,,TX,Harris,48201
-H9066,001,0,Nascentia Health Plus,MAPD,HMO D-SNP,Nascentia Medicaid Advantage Plus (HMO D-SNP),30.3,700,9850,,1,,,,NY,Erie,36029
 H9066,002,0,Nascentia Health Plus,MAPD,HMO I-SNP,Nascentia Skilled Nursing Facility (HMO I-SNP),25.4,700,9850,,1,,,,NY,Erie,36029
-H9066,003,0,Nascentia Health Plus,MAPD,HMO D-SNP,Nascentia Dual Advantage (HMO D-SNP),27,700,9850,,1,,,,NY,Erie,36029
 H9147,001,0,Blue Cross and Blue Shield of North Carolina,MAPD,HMO-POS D-SNP,Healthy Blue + Medicare (HMO-POS D-SNP),13.2,700,9850,3.0,1,,,,NC,Mecklenburg,37119
 H9147,001,0,Blue Cross and Blue Shield of North Carolina,MAPD,HMO-POS D-SNP,Healthy Blue + Medicare (HMO-POS D-SNP),13.2,700,9850,3.0,1,,,,NC,Wake,37183
 H9207,002,0,Jefferson Health Plans,MAPD,HMO,Jefferson Health Plans Prime (HMO),12.8,0,6500,3.0,1,,,,PA,Philadelphia,42101

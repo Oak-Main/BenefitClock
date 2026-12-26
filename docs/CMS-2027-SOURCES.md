@@ -14,7 +14,7 @@ plus a provenance sidecar per file:
 | Shipped file | Provenance sidecar | Rows |
 |---|---|---|
 | `src/data/landscape-current.csv` (CY2026) | `src/data/landscape-current.provenance.json` | 2,288 |
-| `src/data/landscape-next.csv` (CY2027) | `src/data/landscape-next.provenance.json` | 2,137 |
+| `src/data/landscape-next.csv` (CY2027) | `src/data/landscape-next.provenance.json` | 2,135 |
 | `src/data/crosswalk.csv` (CY2026 → CY2027) | `src/data/crosswalk.provenance.json` | 1,845 |
 
 `src/data/manifest.json` quotes all three records under `parts`, and its
@@ -28,31 +28,45 @@ data.
 | | |
 |---|---|
 | **Page URL** | https://www.cms.gov/medicare/coverage/prescription-drug-coverage |
-| **Link on that page** | `CY2027 Landscape (202610) (ZIP)` → `/files/zip/cy2027-landscape-202610.zip` |
-| **Direct download URL** | https://www.cms.gov/files/zip/cy2027-landscape-202610.zip |
-| **CMS release label** | `CY2027 Landscape (202610) (ZIP)` |
-| **Download date** | 2026-10-29 |
-| **ZIP SHA-256** | `7681605e98b518e3e5c93b9a9424cc148451a60fdcf0f3273c409b85570e40db` |
-| **ZIP size** | 12,746,875 bytes |
-| **Extracted CSV** | `CY2027_Landscape_202610.csv` (inside `CY2027_Landscape_202610/`) |
-| **Extracted CSV SHA-256** | `b1c8f33deb7a37c44eea003a49f24669ff2e11b73332d69f95225bc5ccbd8227` |
+| **Link on that page** | `CY2027 Landscape (202612) (ZIP)` → `/files/zip/cy2027-landscape-202612.zip` |
+| **Direct download URL** | https://www.cms.gov/files/zip/cy2027-landscape-202612.zip |
+| **CMS release label** | `CY2027 Landscape (202612) (ZIP)` |
+| **Download date** | 2026-12-25 |
+| **ZIP SHA-256** | `728958c39a9a2f26815880aed580192e0776ce44b0672b77a51e0105375a2b16` |
+| **ZIP size** | 12,715,889 bytes |
+| **Extracted CSV** | `CY2027_Landscape_202612.csv` (inside `CY2027_Landscape_202612/`) |
+| **Extracted CSV SHA-256** | `0592d4e3d41c2eda227fea94877354fbfa84f45052bc8a7319df1383137d6ffe` |
 
 Reproduce:
 
 ```
-curl -L -o cy2027-landscape-202610.zip \
-  https://www.cms.gov/files/zip/cy2027-landscape-202610.zip
-sha256sum cy2027-landscape-202610.zip
-unzip cy2027-landscape-202610.zip
+curl -L -o cy2027-landscape-202612.zip \
+  https://www.cms.gov/files/zip/cy2027-landscape-202612.zip
+sha256sum cy2027-landscape-202612.zip
+unzip cy2027-landscape-202612.zip
 
 node scripts/normalize-landscape.mjs --year 2027 \
-  --src  raw-cms/landscape-2027/CY2027_Landscape_202610/CY2027_Landscape_202610.csv \
+  --src  raw-cms/landscape-2027/CY2027_Landscape_202612/CY2027_Landscape_202612.csv \
   --out  landscape-next.csv \
-  --zip  raw-cms/cy2027-landscape-202610.zip \
-  --file-name cy2027-landscape-202610.zip \
-  --release-label "CY2027 Landscape (202610) (ZIP)" \
-  --download-date 2026-10-29
+  --zip  raw-cms/cy2027-landscape-202612.zip \
+  --file-name cy2027-landscape-202612.zip \
+  --release-label "CY2027 Landscape (202612) (ZIP)" \
+  --download-date 2026-12-25
 ```
+
+### What the December release changed (against 202610)
+
+Two rows removed and two plan names changed. No premium, deductible, yearly
+limit or star rating moved in the site's counties.
+
+- Removed: `H9066-001` Nascentia Medicaid Advantage Plus and `H9066-003`
+  Nascentia Dual Advantage (Erie, NY). The December file lists neither plan in
+  any county, while the CMS crosswalk (October 1, 2026) still marks both as
+  renewing. The checker says "Not listed in your county for 2027" and tells the
+  reader to confirm with their plan's letter or 1-800-MEDICARE.
+- Renamed: `H5472-013` and `H6697-003` now include "+ Weight Watchers".
+- CMS marks contract `H1993` (Astiva Health) as sanctioned in this release. The
+  site does not import or show that column.
 
 ### Field mapping (Landscape Source File → `src/data/landscape-next.csv`)
 
@@ -104,7 +118,7 @@ error rather than a rounding difference:
 So the consolidated column wins **whenever it parses as a number**, and
 `Part C Premium` is used only where the consolidated column reads
 `Not Applicable` — which is exactly the set of plans with no Part D at all
-(209 of the 2,137 CY2027 scoped rows, 237 of the 2,288 CY2026 rows).
+(209 of the 2,135 CY2027 scoped rows, 237 of the 2,288 CY2026 rows).
 
 The choice is made on **parsability, not truthiness**. `money()` returns the
 string `"0"` for a `$0.00` cell, and `"0"` is truthy in JavaScript, so a `||`
@@ -135,10 +149,10 @@ CMS writes text into money and rating cells. These must land as *empty*
 dash) and never as `0` (which reads as a genuinely free plan):
 
 - `Not Applicable` — e.g. the Part D deductible on a plan with no Part D
-  (209 of the 2,137 CY2027 scoped rows), and the consolidated Part C+D
+  (209 of the 2,135 CY2027 scoped rows), and the consolidated Part C+D
   premium on those same rows.
 - `Plan Too New To Be Measured` / `Not Enough Data Available` — star ratings
-  for plans with no rating history (182 of the 2,137 CY2027 scoped rows).
+  for plans with no rating history (180 of the 2,135 CY2027 scoped rows).
 
 This is why the premium comes from `Monthly Consolidated Premium (Part C + D)`
 whenever CMS publishes a number in it, falling back to `Part C Premium` only

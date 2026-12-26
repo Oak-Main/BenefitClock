@@ -7,7 +7,7 @@
    Run once per plan year:
 
      node scripts/normalize-landscape.mjs --year 2027 \
-       --src  raw-cms/landscape-2027/CY2027_Landscape_202610/CY2027_Landscape_202610.csv \
+       --src  raw-cms/landscape-2027/CY2027_Landscape_202612/CY2027_Landscape_202612.csv \
        --out  landscape-next.csv
 
      node scripts/normalize-landscape.mjs --year 2026 \
@@ -54,7 +54,7 @@ const YEAR = String(argOf('--year', '2026')).trim();
    used for the years this repo carries; --src always wins over them. */
 const DEFAULT_SRC = {
   2026: 'CY2026_Landscape_202609.csv',
-  2027: 'CY2027_Landscape_202610.csv',
+  2027: 'CY2027_Landscape_202612.csv',
 };
 const DEFAULT_OUT = { 2026: 'landscape-current.csv', 2027: 'landscape-next.csv' };
 
