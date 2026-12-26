@@ -35,7 +35,7 @@ Pacific = 2026-12-05 02:12–02:30 UTC).
 | 4 | `src/data/part-b-irmaa-2027.csv` | Same CMS fact sheet (the IRMAA table) | 365 d + 45 d | 2026-11-19 (`verified`; `source_updated` 2026-11-17) | 15 d | §2.4 — **rendered nowhere** |
 | 5 | `src/data/aep.csv` | 42 CFR 422.62 (statutory) + CMS MA/Part D Enrollment & Disenrollment Guidance | 365 d + 45 d | 2026-10-15 (`source_updated`, the `current` row) | 50 d | §2.5 |
 | 6 | `src/data/landscape-current.csv` (+ `landscape-current.provenance.json`) | CMS Landscape Source File, CY2026 | 365 d + 45 d | 2026-10-29 (`downloadDate`) | 36 d | §2.6 |
-| 7 | `src/data/landscape-next.csv` (+ `landscape-next.provenance.json`) | CMS Landscape Source File, CY2027 | 365 d + 45 d | 2026-10-29 (`downloadDate`) | 36 d | §2.6 |
+| 7 | `src/data/landscape-next.csv` (+ `landscape-next.provenance.json`) | CMS Landscape Source File, CY2027 | 365 d + 45 d | 2026-12-25 (`downloadDate`) | 0 d | §2.6 |
 | 8 | `src/data/crosswalk.csv` (+ `crosswalk.provenance.json`) | CMS Contract Year Plan Crosswalk | 365 d + 45 d | 2026-10-29 (`downloadDate`) | 36 d | §2.6 |
 
 Intervals, the URL that evidences each one and the date that URL was checked
@@ -126,7 +126,7 @@ Shown on `/`, `/about`, `/guides`, `/guides/aep-checklist`,
 | File | Release the site is pinned to | Rows | What it feeds |
 |---|---|---|---|
 | `landscape-current.csv` (CY2026) | `CY2026 Landscape (202609) (ZIP)` | 2,288 | the prior-year half of the plan comparison |
-| `landscape-next.csv` (CY2027) | `CY2027 Landscape (202610) (ZIP)` | 2,137 | the next-year half |
+| `landscape-next.csv` (CY2027) | `CY2027 Landscape (202612) (ZIP)`, downloaded 2026-12-25 | 2,135 | the next-year half |
 | `crosswalk.csv` (CY2026 → CY2027) | `Contract Year (CY) 2027 Plan Crosswalk: Read Me, October 1, 2026` | 1,845 | the identity mapping and status: renewal 938, consolidation 313, termination 235, new 201, service-area-reduction 158 |
 
 Each carries a provenance sidecar with the source URL, release label, download
@@ -134,8 +134,8 @@ date and SHA-256 of the archive and of the normalised output. The two plan
 files and the crosswalk feed `/medicare-plan-changes` (at runtime, through
 `/data/*.json`) and `/guides/what-changed-medicare-2027`.
 
-**The site is pinned one CMS release behind on `landscape-next`** — see
-OPEN-1.
+`landscape-next` holds the newest CMS release as of 2026-12-24 (see the closed
+OPEN-1).
 
 ### 2.7 The runtime feeds (`/data/*.json`, fetched by the browser)
 
@@ -147,9 +147,9 @@ All seven are byte-identical between the local build and production
 | `/data/cola.json` | 4,166 | 2026-10-14 | the COLA cycle, its history and the dollar examples |
 | `/data/medicare-figures.json` | 2,568 | 2026-11-19 | Part B / Part D figures and their history |
 | `/data/aep.json` | 1,805 | 2026-10-15 | the enrolment season and its history |
-| `/data/manifest.json` | 3,498 | 2026-10-29 | the plan years, the per-part provenance, the sample flag |
+| `/data/manifest.json` | 3,498 | 2026-12-25 | the plan years, the per-part provenance, the sample flag |
 | `/data/plans-current.json` | 875,099 | 2026-10-29 | 2,288 CY2026 plan rows |
-| `/data/plans-next.json` | 817,871 | 2026-10-29 | 2,137 CY2027 plan rows |
+| `/data/plans-next.json` | 817,120 | 2026-12-25 | 2,135 CY2027 plan rows |
 | `/data/crosswalk.json` | 196,969 | 2026-10-29 | 1,845 crosswalk rows |
 
 ### 2.8 Per page — the distinct data values each page shows
@@ -211,30 +211,14 @@ Each row is a figure the site states that this lane could **not** confirm
 against a current primary source, or that a newer source release has
 superseded. **None was changed.**
 
-### OPEN-1 — the site is pinned one CMS release behind on the CY2027 plan data
+### CLOSED 2026-12-25 — was OPEN-1: the CY2027 plan data was behind CMS's file
 
-- **Figure:** every plan premium, drug deductible, maximum out-of-pocket
-  amount and star rating for 2027 on `/medicare-plan-changes` (2,137 rows).
-- **Shipped:** `CY2027 Landscape (202610) (ZIP)`, downloaded 2026-10-29.
-- **Update 2026-12-24:** CMS now lists `(202612)` as its only CY2027 file, on a
-  page last modified 12/15/2026. The owner approved taking it; it waits for the
-  archive, because the build machine cannot download from www.cms.gov.
-- **Source's latest release:** `CY2027 Landscape (202611) (ZIP)` —
-  <https://www.cms.gov/files/zip/cy2027-landscape-202611.zip>, 12,580,399
-  bytes, HTTP `Last-Modified: 2026-11-03`. It is the first item in CMS's
-  download list at <https://www.cms.gov/medicare/coverage/prescription-drug-coverage>
-  (page last modified 11/03/2026 04:06 PM). **Checked 2026-12-04.**
-- **The shipped archive is intact:** `cy2027-landscape-202610.zip` is still
-  12,746,875 bytes with `Last-Modified: 2026-10-20` — the same size this repo
-  recorded, i.e. CMS has not silently replaced it.
-- **What settling it needs:** re-download the (202611) archive, re-run
-  `scripts/normalize-landscape.mjs`, re-commit `landscape-next.csv` and its
-  provenance sidecar. That is a **data change**, so it was not made here.
-- **Consequence for the gate:** the gate measures age against the source's
-  publishing interval (the annual contract-year release). It does **not**
-  detect that a newer release of the same cycle exists. That gap is recorded
-  in `docs/data-freshness.json` under `knownNewerRelease` and printed in the
-  CI log on every run.
+- The site now holds `CY2027 Landscape (202612) (ZIP)`, supplied by the owner.
+  What changed is listed in `docs/CMS-2027-SOURCES.md`, section 1.
+- **Still true of the gate:** it measures age against the annual contract-year
+  release and does **not** detect a newer month of the same file. When one is
+  seen, record it in `docs/data-freshness.json` under `knownNewerRelease`, and
+  the CI log prints it on every run.
 
 ### CLOSED 2026-12-24 — was OPEN-2: the plan-count figures had no source
 
@@ -294,12 +278,12 @@ superseded. **None was changed.**
 
 - CMS publishes one Landscape file per contract year and then issues
   month-stamped revisions of the in-season file — which is exactly what
-  OPEN-1 is. The gate therefore uses the **annual contract-year release**
+  the closed OPEN-1 was. The gate therefore uses the **annual contract-year release**
   (365 days) as the interval, which is the interval the source is evidenced to
   publish on, and records the revision cadence separately rather than letting
   an unevidenced shorter interval make the gate red for a condition this lane
   is forbidden to fix. The cost of that choice is stated plainly: **the gate
-  would not have caught OPEN-1.**
+  would not have caught it.**
 
 ---
 
@@ -357,7 +341,7 @@ future, and when a committed data file has no declared interval — so a new
 dataset cannot be added without one and go stale silently.
 
 What it deliberately does not do: read the network, or know whether the
-source has published something newer than what the repo holds (OPEN-1).
+source has published something newer than what the repo holds (see the closed OPEN-1).
 
 **The failure path is proven, not assumed.** The in-suite test
 "the gate fails on stale data, on a missing date, and on a future date" runs

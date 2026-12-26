@@ -109,20 +109,13 @@
       "dateField": "downloadDate",
       "intervalDays": 365,
       "graceDays": 45,
-      "whatItPowers": "The next-year half of the 'What Changed' comparison: 2,137 county-scoped CY2027 plan rows.",
+      "whatItPowers": "The next-year half of the 'What Changed' comparison: 2,135 county-scoped CY2027 plan rows.",
       "showsOn": ["/medicare-plan-changes", "/guides/what-changed-medicare-2027"],
-      "knownNewerRelease": {
-        "releaseLabel": "CY2027 Landscape (202612) (ZIP)",
-        "url": "https://www.cms.gov/files/zip/cy2027-landscape-202612.zip",
-        "published": "2026-12-15",
-        "checkedOn": "2026-12-24",
-        "status": "OPEN - not applied. The site is pinned to 'CY2027 Landscape (202610) (ZIP)' (downloaded 2026-10-29). CMS now lists (202612) as its only CY2027 download, on a page last modified 2026-12-15 (used as the published date; the archive's own date was not read), checked 2026-12-24. The owner approved taking it on 2026-12-24; the build machine cannot download from www.cms.gov, so it waits for the archive to be supplied. The page shows which file month it uses. The age gate below does NOT catch in-season revisions: it measures age against the annual contract-year release."
-      },
       "source": {
         "name": "CMS - Medicare Advantage / Part D Landscape Source File (one per contract year, plus month-stamped in-season revisions)",
         "url": "https://www.cms.gov/medicare/coverage/prescription-drug-coverage",
-        "evidence": "The pinned archive is 'CY2027 Landscape (202610) (ZIP)' (https://www.cms.gov/files/zip/cy2027-landscape-202610.zip), still 12,746,875 bytes with HTTP Last-Modified 2026-10-20 - i.e. unmodified since this repo downloaded it on 2026-10-29 (checked 2026-12-04). CMS releases one file per contract year in the late-September / early-October window, which makes the annual publishing interval 365 days; CMS additionally issues month-stamped revisions of the in-season file (see knownNewerRelease).",
-        "checkedOn": "2026-12-04"
+        "evidence": "The pinned archive is 'CY2027 Landscape (202612) (ZIP)' (https://www.cms.gov/files/zip/cy2027-landscape-202612.zip), 12,715,889 bytes; its read-me says the data was last updated 12/14/2026. It was the only CY2027 file CMS listed on 2026-12-24. CMS releases one file per contract year in the late-September / early-October window, which makes the annual publishing interval 365 days; CMS additionally issues month-stamped revisions of the in-season file.",
+        "checkedOn": "2026-12-24"
       }
     },
     {
