@@ -48,6 +48,7 @@ jobs:
 
       - name: Run Symbiotic aeo-geo-lint (AGL-001..AGL-006)
         env:
+          SITE_URL: ${{ vars.SITE_URL }}
           PR_LABELS: ${{ join(github.event.pull_request.labels.*.name, ',') }}
           GITHUB_REPO: ${{ github.repository }}
           RUN_ID: gh_${{ github.run_id }}_${{ github.run_attempt }}
@@ -57,7 +58,7 @@ jobs:
             --workspace-dir . \
             --dist-dir dist \
             --domain-id dom_benefitdial \
-            --canonical-origin https://benefitdial.com \
+            --canonical-origin "${SITE_URL:-https://benefitdial.com}" \
             --vertical CALCULATOR_UTILITY \
             --layout-lock-status STANDARD \
             --indexnow-key-filename d390aee0a606d453b3585684871efd3e.txt \

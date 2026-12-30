@@ -971,8 +971,11 @@ export function runAeoGeoLint(rawOptions = {}) {
   let hasIndexNowKey = false;
   if (explicitIndexNowName) {
     const keyPath = path.join(distDir, explicitIndexNowName);
+    const expectedKeyStem = path.basename(explicitIndexNowName, '.txt');
     hasIndexNowKey =
-      (fs.existsSync(keyPath) && fs.readFileSync(keyPath, 'utf8').trim().length > 0) ||
+      (INDEXNOW_KEY_FILE_RE.test(path.basename(explicitIndexNowName)) &&
+        fs.existsSync(keyPath) &&
+        fs.readFileSync(keyPath, 'utf8').trim() === expectedKeyStem) ||
       (deliveryMode === 'EDGE_INJECTED' && Boolean(edgeManifest.indexnow_key_filename));
   } else if (fs.existsSync(distDir) && fs.statSync(distDir).isDirectory()) {
     const rootEntries = fs.readdirSync(distDir, { withFileTypes: true });
@@ -1137,7 +1140,19 @@ export function runAeoGeoLint(rawOptions = {}) {
       }
     }
 
-    if (!canonicalHref || !canonicalHref.startsWith('https://')) {
+    let parsedCanonicalUrl = null;
+    if (canonicalHref && canonicalHref.startsWith('https://')) {
+      try {
+        const u = new URL(canonicalHref);
+        if (u.protocol === 'https:' && u.hostname && u.hostname.includes('.')) {
+          parsedCanonicalUrl = u;
+        }
+      } catch {
+        parsedCanonicalUrl = null;
+      }
+    }
+
+    if (!parsedCanonicalUrl) {
       recordFinding({
         pageUrl,
         layer: 'AEO',
@@ -1152,7 +1167,7 @@ export function runAeoGeoLint(rawOptions = {}) {
     } else if (canonicalOrigin) {
       let originMatches = false;
       try {
-        originMatches = new URL(canonicalHref).origin === new URL(canonicalOrigin).origin;
+        originMatches = parsedCanonicalUrl.origin === new URL(canonicalOrigin).origin;
       } catch {
         originMatches = false;
       }

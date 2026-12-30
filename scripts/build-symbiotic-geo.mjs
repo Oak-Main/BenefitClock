@@ -546,7 +546,7 @@ export function enrichStaticBuildWithSymbioticGeo({
       route,
       title: pageTitle,
       vertical,
-      date_modified_utc: dateModifiedUtc,
+      date_modified_utc: effectiveDateModified,
       answer_lead: answerLead,
       citations: uniqueCitations,
       substantive_body_sha256: substantiveBodySha256,
