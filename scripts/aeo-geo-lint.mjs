@@ -117,15 +117,19 @@ function toPosixPath(p) {
 
 function decodeHtmlEntities(str) {
   if (!str) return '';
-  return str
-    .replace(/&nbsp;/gi, ' ')
-    .replace(/&amp;/gi, '&')
-    .replace(/&lt;/gi, '<')
-    .replace(/&gt;/gi, '>')
-    .replace(/&quot;/gi, '"')
-    .replace(/&#39;|&apos;/gi, "'")
-    .replace(/&#x([0-9a-f]+);/gi, (_, hex) => String.fromCodePoint(parseInt(hex, 16)))
-    .replace(/&#([0-9]+);/g, (_, dec) => String.fromCodePoint(parseInt(dec, 10)));
+  return String(str).replace(
+    /&(?:(nbsp)|(amp)|(lt)|(gt)|(quot)|(?:#39|apos)|#x([0-9a-f]+)|#([0-9]+));/gi,
+    (_m, nbsp, amp, lt, gt, quot, hex, dec) => {
+      if (nbsp) return ' ';
+      if (amp) return '&';
+      if (lt) return '<';
+      if (gt) return '>';
+      if (quot) return '"';
+      if (hex) return String.fromCodePoint(parseInt(hex, 16));
+      if (dec) return String.fromCodePoint(parseInt(dec, 10));
+      return "'";
+    },
+  );
 }
 
 function normalizeWhitespace(str) {
@@ -1553,7 +1557,7 @@ export function runAeoGeoLint(rawOptions = {}) {
         } catch {
           localPathname = null;
         }
-      } else if (href && !href.startsWith('mailto:') && !href.startsWith('javascript:')) {
+      } else if (href && !/^(?:mailto|tel|javascript|data|vbscript|blob):/i.test(href)) {
         const baseUrl = `https://local.invalid${page.route.endsWith('/') ? page.route : `${page.route}/`}`;
         localPathname = new URL(href, baseUrl).pathname;
       }
@@ -1603,7 +1607,7 @@ export function runAeoGeoLint(rawOptions = {}) {
 
     for (const aEl of anchors) {
       const href = aEl.attrs.href.trim();
-      if (!href || href.startsWith('#') || /^(?:mailto:|tel:|javascript:|data:)/i.test(href)) {
+      if (!href || href.startsWith('#') || /^(?:mailto|tel|javascript|data|vbscript|blob):/i.test(href)) {
         continue;
       }
       let targetPathname = null;

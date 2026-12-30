@@ -275,6 +275,48 @@ export function buildConnectedSymbioticGraph({
   };
 }
 
+function stripExistingJsonLdScripts(html) {
+  const source = String(html);
+  const lower = source.toLowerCase();
+  let out = '';
+  let cursor = 0;
+
+  while (cursor < source.length) {
+    const start = lower.indexOf('<script', cursor);
+    if (start === -1) {
+      out += source.slice(cursor);
+      break;
+    }
+    const tagEnd = lower.indexOf('>', start + 7);
+    if (tagEnd === -1) {
+      out += source.slice(cursor);
+      break;
+    }
+    const openTag = lower.slice(start, tagEnd + 1);
+    const isJsonLd =
+      openTag.includes('application/ld+json') &&
+      /\btype\s*=\s*["']?application\/ld\+json["']?/i.test(openTag);
+    if (!isJsonLd) {
+      out += source.slice(cursor, tagEnd + 1);
+      cursor = tagEnd + 1;
+      continue;
+    }
+    out += source.slice(cursor, start);
+    const closeStart = lower.indexOf('</script', tagEnd + 1);
+    if (closeStart === -1) {
+      cursor = source.length;
+      break;
+    }
+    const closeEnd = lower.indexOf('>', closeStart + 8);
+    cursor = closeEnd === -1 ? source.length : closeEnd + 1;
+    while (cursor < source.length && (source[cursor] === ' ' || source[cursor] === '\t' || source[cursor] === '\r' || source[cursor] === '\n')) {
+      cursor += 1;
+    }
+  }
+
+  return out;
+}
+
 function listHtmlFiles(distDir) {
   const results = [];
   const skip = new Set(['_aeo_kv', 'node_modules', '.git']);
@@ -452,8 +494,8 @@ export function enrichStaticBuildWithSymbioticGeo({
       existingEntities,
     });
 
-    // Replace existing ld+json scripts with single synchronized connected @graph
-    rawHtml = rawHtml.replace(/<script\b[^>]*type=["']application\/ld\+json["'][^>]*>[\s\S]*?<\/script>\s*/gi, '');
+    // Replace existing ld+json scripts with synchronized connected @graph using linear index scanner
+    rawHtml = stripExistingJsonLdScripts(rawHtml).replace(/\r\n/g, '\n');
 
     const headInjections = [];
     if (!/<link\b[^>]*rel=["']canonical["']/i.test(rawHtml)) {
