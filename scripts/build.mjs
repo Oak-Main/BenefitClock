@@ -731,7 +731,51 @@ ${exampleRows.map((r) => `          <tr>
   writeFileSync(join(DIST, "sitemap.xml"), sitemap);
 
   // robots.txt — generated from SITE_URL so it can never drift from the domain.
-  writeFileSync(join(DIST, "robots.txt"), `User-agent: *\nAllow: /\n\nSitemap: ${SITE.url}/sitemap.xml\n`);
+  writeFileSync(
+    join(DIST, "robots.txt"),
+    [
+      "User-agent: Googlebot",
+      "User-agent: Bingbot",
+      "User-agent: OAI-SearchBot",
+      "User-agent: ChatGPT-User",
+      "User-agent: PerplexityBot",
+      "User-agent: ClaudeBot",
+      "Allow: /",
+      "",
+      "User-agent: *",
+      "Allow: /",
+      "",
+      `Sitemap: ${SITE.url}/sitemap.xml`,
+      "",
+    ].join("\n")
+  );
+
+  // Symbiotic GEO connected @graph, /data/page-facts.json, and deterministic IndexNow key
+  execFileSync(
+    process.execPath,
+    [
+      join(__dirname, "build-symbiotic-geo.mjs"),
+      "--dist-dir",
+      DIST,
+      "--domain-id",
+      "dom_benefitdial",
+      "--canonical-origin",
+      SITE.url,
+      "--brand-name",
+      SITE.name,
+      "--vertical",
+      "CALCULATOR_UTILITY",
+      "--date-modified",
+      `${SITE.buildDate}T00:00:00Z`,
+      "--indexnow-key",
+      "d390aee0a606d453b3585684871efd3e",
+      "--citation",
+      "https://www.ssa.gov/cola/",
+      "--citation",
+      "https://www.cms.gov/newsroom/fact-sheets/2027-medicare-parts-b-premiums-deductibles",
+    ],
+    { stdio: "inherit" }
+  );
 
   console.log(`\n✓ Built ${built.length} pages to dist/  (site: ${SITE.url})`);
 }

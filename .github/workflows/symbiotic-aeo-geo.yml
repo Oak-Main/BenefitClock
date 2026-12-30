@@ -1,0 +1,75 @@
+# Symbiotic AEO + GEO CI Gate for BenefitDial (Oak-Main/BenefitClock — STANDALONE_SITE)
+# Public repositories execute the synced zero-dependency Node 22 toolkit directly because
+# GitHub Actions forbids public repos from invoking workflow_call on private repositories.
+name: Symbiotic AEO + GEO Gate
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: symbiotic-aeo-geo-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  aeo-geo-lint:
+    name: Symbiotic AEO + GEO (AGL-001..AGL-006)
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: ".nvmrc"
+
+      - name: Build static site
+        env:
+          SITE_URL: ${{ vars.SITE_URL }}
+        run: npm run build
+
+      - name: Capture PR git diff for AGL-001
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          if [ -n "$BASE_SHA" ] && git cat-file -e "${BASE_SHA}^{commit}" 2>/dev/null; then
+            git diff --unified=0 "${BASE_SHA}...HEAD" > /tmp/caller-pr.diff
+          else
+            : > /tmp/caller-pr.diff
+          fi
+
+      - name: Run Symbiotic aeo-geo-lint (AGL-001..AGL-006)
+        env:
+          SITE_URL: ${{ vars.SITE_URL }}
+          PR_LABELS: ${{ join(github.event.pull_request.labels.*.name, ',') }}
+          GITHUB_REPO: ${{ github.repository }}
+          RUN_ID: gh_${{ github.run_id }}_${{ github.run_attempt }}
+          EVIDENCE_SOURCE_REF: commit:${{ github.sha }}
+        run: |
+          node scripts/aeo-geo-lint.mjs \
+            --workspace-dir . \
+            --dist-dir dist \
+            --domain-id dom_benefitdial \
+            --canonical-origin "${SITE_URL:-https://benefitdial.com}" \
+            --vertical CALCULATOR_UTILITY \
+            --layout-lock-status STANDARD \
+            --indexnow-key-filename d390aee0a606d453b3585684871efd3e.txt \
+            --diff-file /tmp/caller-pr.diff \
+            --report-out /tmp/aeo-geo-lint-report.json
+
+      - name: Upload D1-ready aeo-geo-lint JSON report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: aeo-geo-lint-report-dom_benefitdial
+          path: /tmp/aeo-geo-lint-report.json
+          retention-days: 7
+          if-no-files-found: warn
