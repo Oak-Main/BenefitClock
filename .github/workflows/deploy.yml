@@ -12,7 +12,8 @@ name: Deploy to Cloudflare Pages
 # the artifact deploy ships is byte-for-byte the one that was verified.
 #
 # Required repository secrets:
-#   CLOUDFLARE_API_TOKEN   — API token with the "Cloudflare Pages: Edit" permission
+#   CLOUDFLARE_API_TOKEN   — API token with the "Cloudflare Pages: Edit" and
+#                            "Workers KV Storage: Edit" permissions
 #   CLOUDFLARE_ACCOUNT_ID  — from the Cloudflare dashboard (right sidebar of any zone)
 # Optional repository variables:
 #   CLOUDFLARE_PAGES_PROJECT — Pages project name (defaults to "benefitdial")
@@ -42,6 +43,12 @@ on:
 permissions:
   contents: read
 
+env:
+  # AEO_MD_KV. master-aeo-edge-worker answers every /*.md and /llms.txt request from
+  # this namespace, so a Pages upload alone never changes those responses. About 70
+  # hostnames share it: only benefitdial.com/ keys may be written.
+  AEO_MD_KV_ID: acdfe3e449874e9482758b647bac0559
+
 concurrency:
   group: deploy-production
   cancel-in-progress: false
@@ -60,6 +67,16 @@ jobs:
       name: production
       url: https://benefitdial.com
     steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: ".nvmrc"
+
       - name: Download the verified dist/
         uses: actions/download-artifact@v4
         with:
@@ -78,9 +95,26 @@ jobs:
           fi
           echo "Cloudflare credentials present."
 
+      # CI compiled the mirrors from this same build. The KV bundle moves out of dist/ so
+      # Pages never publishes it as a file.
+      - name: Take the Markdown mirror bundle out of dist/
+        run: |
+          mv dist/_aeo_kv/kv_upload.json "$RUNNER_TEMP/kv_upload.json"
+          rm -rf dist/_aeo_kv
+          node scripts/md-mirrors-kv.mjs check benefitdial.com "$RUNNER_TEMP/kv_upload.json"
+
       - name: Deploy dist/ to Cloudflare Pages
         uses: cloudflare/wrangler-action@v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command: pages deploy dist --project-name=${{ vars.CLOUDFLARE_PAGES_PROJECT || 'benefitdial' }}
+          command: pages deploy dist --project-name=${{ vars.CLOUDFLARE_PAGES_PROJECT || 'benefitdial' }} --branch=main
+
+      - name: Publish Markdown mirrors to KV
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: npx --yes wrangler@4.177.0 kv bulk put "$RUNNER_TEMP/kv_upload.json" --namespace-id "$AEO_MD_KV_ID" --remote
+
+      - name: Verify live Markdown matches this build
+        run: node scripts/md-mirrors-kv.mjs verify benefitdial.com "$RUNNER_TEMP/kv_upload.json"

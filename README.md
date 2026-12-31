@@ -195,9 +195,9 @@ There are two deploy paths. Either can publish on its own, but **only the CI dep
    deployments only**; its automatic production branch deployments are turned off.
 2. **CI deploy (`.github/workflows/deploy.yml`)** — pushes `dist/` to Pages with
    wrangler on every push to `main`, independent of the Git integration. Enable it
-   by adding two repository secrets: `CLOUDFLARE_API_TOKEN` (Pages: Edit permission)
-   and `CLOUDFLARE_ACCOUNT_ID`; optionally set the `CLOUDFLARE_PAGES_PROJECT`
-   repository variable if the Pages project isn't named `benefitdial`, and
+   by adding two repository secrets: `CLOUDFLARE_API_TOKEN` (Cloudflare Pages: Edit
+   and Workers KV Storage: Edit permissions) and `CLOUDFLARE_ACCOUNT_ID`;
+   optionally set the `CLOUDFLARE_PAGES_PROJECT` repository variable if the Pages project isn't named `benefitdial`, and
    `SITE_URL` if the origin isn't `https://benefitdial.com`.
 
    **If those secrets are missing the workflow fails.** It used to finish green
@@ -205,6 +205,12 @@ There are two deploy paths. Either can publish on its own, but **only the CI dep
    production kept serving the previous build. If you do not want CI deploys yet,
    disable the workflow (Settings → Actions) rather than leaving it reporting a
    success it never performed.
+
+   After the Pages upload it also publishes the Markdown mirrors (`/*.md` and
+   `/llms.txt`) to the shared KV namespace `AEO_MD_KV`, which is where
+   `master-aeo-edge-worker` serves them from. The run fails if any live mirror
+   differs from the build. If only the KV step fails, the pages are already live:
+   fix the token and re-run the job.
 
 ### How CI gates the deploy
 
