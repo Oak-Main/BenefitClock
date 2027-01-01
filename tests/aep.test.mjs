@@ -191,13 +191,33 @@ test("the AEP data layer is reached through tokens, not filenames", () => {
   for (const f of aepBoundPages()) assert.ok(f.endsWith(".html"));
 });
 
+// The COLA FAQ and its JSON-LD describe SSA payments, not enrollment
+// deadlines. Match only the payment phrases, keeping the rest of each line
+// in scope for the same enrollment checks as every other page.
+function enrollmentDateLiterals(body) {
+  const text = body
+    .replace(/<a href="https:\/\/www\.ssa\.gov\/pubs\/EN-05-10031-2026\.pdf"[^>]*>December 31, 2026<\/a>/g, "December 31, 2026")
+    .replace(/\bDecember 2026 Social Security benefit\b/g, "")
+    .replace(/\bJanuary 2027 benefit, which SSA scheduled for December 31, 2026\b/g, "")
+    .replace(/\bSSA scheduled the January 2027 SSI benefit for December 31, 2026\b/g, "")
+    .replace(/\bSSA also moved your January 3 payment to December 31, 2026\b/g, "");
+  return text.match(/October \d+|December \d+|November \d{4}|March 31|January 1(?!\d)/g) || [];
+}
+
+test("SSA payment dates do not hide enrollment dates in the same paragraph", () => {
+  const payment = "SSA scheduled the January 2027 SSI benefit for December 31, 2026.";
+  assert.deepEqual(enrollmentDateLiterals(payment), []);
+  assert.deepEqual(enrollmentDateLiterals(payment + " Enroll October 15 through December 7."), ["October 15", "December 7"]);
+  assert.deepEqual(enrollmentDateLiterals("Enroll by December 31, 2026."), ["December 31"]);
+});
+
 test("no page states an enrolment date except through the data layer", () => {
   const offenders = [];
   for (const f of pageFiles) {
     const src = readFileSync(join(PAGES, f), "utf8");
     // The AEP guide's own slug carries a year — that is a URL, not a date.
     const body = src.split("\n").filter((l) => !l.includes("/guides/medicare-aep-2026")).join("\n");
-    const literals = body.match(/October \d+|December \d+|November \d{4}|March 31|January 1(?!\d)/g) || [];
+    const literals = enrollmentDateLiterals(body);
     if (literals.length) offenders.push(`${f}: ${literals.join(", ")}`);
   }
   assert.deepEqual(
